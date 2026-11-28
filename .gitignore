@@ -14,3 +14,5 @@ __pycache__/
 .idea/
 *.user
 Thumbs.db
+# toolchain scratch (IL post processor)
+src/CS2Od/Library/
