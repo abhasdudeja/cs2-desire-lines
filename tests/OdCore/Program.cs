@@ -7,7 +7,7 @@ using CS2Od;
 // Game-free self test of the OD module: compiles src/CS2Od/Od/*.cs (except the ECS side) and exercises zones, typology, JSON, the day store (save, reload,
 // retention, atomic write), the recorder core (dedupe, weights, day rollover) and the five analyses on a synthetic city. Prints one line per failure and
 // "OD OK <n>" at the end, exit code 1 on any failure. Run by tests/test_od_store_csharp.py.
-internal static class Program
+internal static partial class Program
 {
     private static int _checks, _fails;
 
@@ -95,6 +95,7 @@ internal static class Program
             StoreAndQueryTests(Path.Combine(root, "main"));
             WeightTests(Path.Combine(root, "weights"));
             PendingTests(Path.Combine(root, "pending"));
+            SettingsTests(Path.Combine(root, "settings"));
         }
         finally
         {

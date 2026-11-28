@@ -10,15 +10,15 @@ It is now the source of truth for the OD code. Release blockers and open decisio
 
 ## Features
 
-* **Recorder.** Every N game minutes (default 20) it visits ALL movers of the wanted classes, time-sliced under a per-tick budget (default 2.5 ms, at most 3 ms), decodes class, purpose, origin and
+* **Recorder.** ON by default (a first-run notice says what it records and what it costs). Every N game minutes (default 20) it visits ALL movers of the wanted classes, time-sliced under a per-tick budget (default 2 ms, at most 3 ms), decodes class, purpose, origin and
   destination (district zone, 500 m cell or outside connection, building typology), transit lines and passengers, counts each trip once per day, and keeps one compressed file per game day.
-* **Panel** (toolbar button, hotkey **Ctrl+Shift+O**, rebindable in the options): ranked OD table with filters (day or range, 2-hour slices, zones, mode, purpose, origin / destination typology,
+* **Panel** (toolbar button, hotkey **Ctrl+Shift+O**, rebindable in the game's Options, Mods, OD Analyzer, which also holds the recorder, class and overlay settings): ranked OD table with filters (day or range, 2-hour slices, zones, mode, purpose, origin / destination typology,
   transit line, measure), spider (desire-line) map, radar charts, day A against day B comparison, recorder status and switch, CSV / JSON export.
 * **World tab.** Draws the panel's current view as desire lines (arcs) in the 3D city, up to 150 curves, coloured by mode; off until switched on.
 * **Road flow.** Draws, on the roads themselves, how many distinct trips used each road piece over a rolling window of recorder cycles, with a colour legend; off until switched on.
 * No HTTP server, no write actions, nothing written into the save.
 
-Details: [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
+Details: [docs/OPTIONS.md](docs/OPTIONS.md) (options page, defaults, first-run notice, demo city), [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
 [docs/OD_FLOW.md](docs/OD_FLOW.md) (road flow), [docs/GAME_CLOCK.md](docs/GAME_CLOCK.md) (why the hour comes from the game's clock), [docs/OD_LIVE_TEST_REPORT.md](docs/OD_LIVE_TEST_REPORT.md) (first live run).
 
 ## Screenshots
@@ -50,7 +50,7 @@ dotnet build src/CS2Od -c Release -p:LocalModsPath=<scratch dir>
 deploy: without it the toolchain empties and refills the live `Mods\CS2Od` folder (`CSII_LOCALMODSPATH`). If `ui/dist/CS2Od.mjs` does not exist the DLL still builds, but the panel then has no front end:
 build the UI first. The build runs the toolchain's post processor and the Burst compiler, which takes about 20 seconds.
 
-Browser preview of the panel on the synthetic demo city (no game needed): `cd ui && npm run build:preview && npm run preview`, then open `http://127.0.0.1:5178/preview/index.html`
+Browser preview of the panel on the synthetic demo city (no game needed; the demo city exists only here, in the tests and behind a hidden option): `cd ui && npm run build:preview && npm run preview`, then open `http://127.0.0.1:5178/preview/index.html`
 (`?scale=2` for 4K). The road-flow section has its own page, see [docs/OD_FLOW.md](docs/OD_FLOW.md) section 10.
 
 ## Tests
@@ -71,8 +71,8 @@ tracker and trip-filter parity), and `node --test` in `ui/` (needs `npm install`
   A walker is seen once, usually before its transit leg is known, and after boarding it is a rider aboard a vehicle (skipped by design). Zone, typology, mode and purpose are unaffected.
 * **`est` / `coverage`.** For walkers (any mover without a path duration) the expansion estimate equals the count, so coverage reads 1.0 trivially: it is not a completeness measure.
 * A recorder cycle is a snapshot: trips shorter than the interval can be missed. Entity ids change on a load, so a trip under way across a save load is counted again.
-* Data is not yet keyed by city or save: two cities, or a restored older save, mix in the same day file ([docs/TODO_RELEASE.md](docs/TODO_RELEASE.md) item 1). The synthetic demo city is still
-  reachable when no real store exists. All text is English literals (no localisation yet). The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
+* Data is not yet keyed by city or save: two cities, or a restored older save, mix in the same day file ([docs/TODO_RELEASE.md](docs/TODO_RELEASE.md) item 1). The synthetic demo city is
+  hidden in the game (a hidden advanced option; the panel shows an empty state instead). All text is English literals (no localisation yet). The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
 
 The full list: [docs/OD_STORE.md](docs/OD_STORE.md) section 5.
 

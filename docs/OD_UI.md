@@ -23,7 +23,8 @@ An in-game window (toolbar button at the top left + a hotkey) on top of the OD r
 | Real data | `OdUiDataReal.cs` + `OdUiDataService.cs` | `CS2Od.OdService.Instance` through the query dictionary of its reads (`OdUiQuery.Parse`) |
 | Demo data | `OdUiDataSynthetic.cs` | a deterministic demo city (10 districts + outside, days 20..23, gravity model) loaded into an in-memory `OdStore`; the real OD query code runs over it, so every filter behaves like the real thing |
 | UI system | `OdUiSystem.cs` | `UISystemBase` at `SystemUpdatePhase.UIUpdate`, bindings below, hotkey poll, export writer |
-| Settings | `OdUiSettings.cs` | options page "CS2Od panel": hotkey (Ctrl+Shift+O) and "Always show demo data" |
+| Settings | `OdUiSettings.cs` | options page "OD Analyzer": recorder, classes, overlay defaults, hotkey (Ctrl+Shift+O), data buttons, hidden "Demo data"; see `OPTIONS.md` |
+| First-run notice | `OdNoticeUiSystem.cs`, `ui/src/ui/FirstRunBanner.js`, `ui/src/lib/notice.js` | banner at the top of the panel + one-time game notification; bindings group `CS2OdNotice` (`Dismiss()`, `OpenOptions()`, values `pending`, `info`) |
 | Registration | `OdUiRegistration.cs`, called from `Mod.cs`; the `OdUiCopyDist` target in `CS2Od.csproj` | all wrapped in try/catch: a failure costs the panel, never the mod |
 | Export | `OdUiExport.cs` | game-free, sanitised file names, atomic write, 32 MB cap |
 | Front end | `ui/` | `src/lib` pure logic, `src/ui` React components, `src/host` game and preview hosts, `build.mjs`, `test/`, `preview/`, `tools/OdUiHost` |
@@ -92,6 +93,8 @@ random offset, drops anything that is not its in-flight `seq`, and drops stale r
 
 ## 5. Real and demo data, and how the real store is wired (done)
 
+**Superseded by `OPTIONS.md` section 5:** the demo city is only shown when the hidden advanced option "Demo data" is on; with no running store the panel shows an empty state. The text below is the original design.
+
 `OdUiSystem.Data` picks per call: the demo city when the options page says "Always show demo data", when `SetDemo(true)` was sent from the Recorder tab, or when
 `CS2Od.OdService.Instance` is null (no city yet / module not created); otherwise `OdUiDataReal`. The `source` binding changes when the choice changes and the panel resets its data.
 
@@ -144,7 +147,7 @@ python -m unittest tests.test_od_ui          # node tests + bundle banner + C# h
 
 1. That the module loads from `Mods/CS2Od/CS2Od.mjs` of a LOCAL mod the way the pdx ones do (the log pattern says yes; confirm "Registered UI Module ... CS2Od" in `Logs/Modding.log`).
 2. That `GameTopLeft` mounts the button and that the game `Panel` renders our width/height (`.od-panel` 1180 rem) without clipping; the fallback frame is used only if `ui.Panel` is missing.
-3. The hotkey: usages `DefaultTool` and `Tool`, default Ctrl+Shift+O; the binding may clash with another mod's (rebind in Options, CS2Od panel).
+3. The hotkey: usages `DefaultTool` and `Tool`, default Ctrl+Shift+O; the binding may clash with another mod's (rebind in Options, Mods, OD Analyzer).
 4. `ValueBinding<string>` carrying 0.3-1.1 MB replies (a 5-dimension 3-day matrix is about 1.1 MB in the synthetic city) and the CPU of one read on a big real store (the status line shows ms per read).
 5. Pointer behaviour inside the game (dropdown overlay is `position: fixed` inside the panel; the game's `Panel` may transform, which then limits the click-away area to the panel).
 6. SVG details in cohtml: `stroke-dasharray`, `text` with stroke, `style` font sizes; flexbox without `gap`; `rem` in SVG-adjacent HTML. Layout uses only features other mods use.
@@ -170,7 +173,7 @@ Build first: `npm run build` in `ui`, `dotnet build src/CS2Od -c Release` (deplo
 | 11 | Radar: change the axes (type, mode, purpose, time, compass, partner zones) | polygons blue (leaving) and orange (arriving); hover an axis for numbers |
 | 12 | Compare: choose two recorded days | KPIs, gains and losses, mode shift, delta table; a day with no data warns |
 | 13 | Export CSV / Export JSON on each tab | path shown in the footer; open the file: header + one line per row; JSON has the filter text and the raw reply |
-| 14 | Options, Mods, "CS2Od panel": rebind the key; tick "Always show demo data" | key works; badge becomes DEMO DATA |
+| 14 | Options, Mods, "OD Analyzer": rebind the key; switch on the advanced options and tick "Demo data" | key works; badge becomes DEMO DATA |
 | 15 | Load a different save | panel still opens; filters remembered; no UI error in `Player.log` |
 | 16 | Resolution 1080p and 4K | same proportions, text readable |
 | 17 | With no recorded day (fresh install, recorder OFF) and demo off | friendly "No trips match" / "Loading" messages, no console errors |

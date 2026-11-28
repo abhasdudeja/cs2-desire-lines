@@ -157,7 +157,7 @@ Build: `npm run build` in `ui`, then `dotnet build src/CS2Od -c Release` (deploy
 | 9 | Toggle the arcs off, then on again; close the panel | off: nothing drawn and nothing read (status Off); closing the panel keeps the arcs |
 | 10 | Frame time with 150 arcs on | compare fps with the arcs off; the tab shows read / build ms |
 | 11 | Photo mode / hide UI | note whether the arcs hide with the other overlays |
-| 12 | "Always show demo data" on in Options | status "Needs recorded data", nothing drawn |
+| 12 | "Demo data" (advanced option) on in Options | status "Needs recorded data", nothing drawn |
 | 13 | Load another save | the arcs switch stays as set, redraws after the first read |
 
 If nothing is drawn although the status says "Drawing": look at `Logs/CS2Od.log` for `OD world arcs` warnings (the guard logs the exception that switched it off); unverified items 1, 2 and 4 in section 4 are the

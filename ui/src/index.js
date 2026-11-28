@@ -5,6 +5,10 @@ import { h } from "./ui/jsx.js";
 import { createStore } from "./lib/store.js";
 import { createGameHost } from "./host/gameHost.js";
 import { createRoot } from "./ui/App.js";
+// NOTICE begin: the first-run notice (banner at the top of the panel)
+import { createNoticeStore } from "./lib/notice.js";
+import { createNoticeGameHost } from "./host/noticeHost.js";
+// NOTICE end
 // LEGEND begin: the in-world legend card (shown while an OD overlay is on)
 import { OverlayLegend } from "./ui/OverlayLegend.js";
 // LEGEND end
@@ -29,6 +33,13 @@ function build() {
     console.error("[CS2Od] the World tab is unavailable", e);
   }
   // WORLD end
+  // NOTICE begin: the first-run banner's store. A failure here only costs the banner.
+  try {
+    store.notice = createNoticeStore(createNoticeGameHost(api));
+  } catch (e) {
+    console.error("[CS2Od] the first-run notice is unavailable", e);
+  }
+  // NOTICE end
   storeRef = store;
   Root = createRoot(store, ui);
 }

@@ -42,12 +42,15 @@ namespace CS2Od
         public const int SliceHours = 2;
         public const int Slices = 24 / SliceHours;
 
+        /// <summary>The recorder is ON for a new install (docs/OPTIONS.md section 2); a first-run notice says so.</summary>
+        public const bool DefaultEnabled = true;
         public const int DefaultIntervalMin = 20;
         public const int MinIntervalMin = 5;
         public const int MaxIntervalMin = 720;
         public const int DefaultKeepDays = 14;
         public const int MaxKeepDays = 120;
-        public const double DefaultBudgetMs = 2.5;
+        public const double MinBudgetMs = 0.5;
+        public const double DefaultBudgetMs = 2.0;
         public const double MaxBudgetMs = 3.0;
         public const int DefaultMemoryDays = 4;
 
@@ -205,7 +208,7 @@ namespace CS2Od
     /// <summary>Settings of the recorder (persisted in od_settings.json).</summary>
     public sealed class OdSettings
     {
-        public bool Enabled;
+        public bool Enabled = OdConst.DefaultEnabled;
         public int IntervalMin = OdConst.DefaultIntervalMin;
         public int KeepDays = OdConst.DefaultKeepDays;
         public double BudgetMs = OdConst.DefaultBudgetMs;

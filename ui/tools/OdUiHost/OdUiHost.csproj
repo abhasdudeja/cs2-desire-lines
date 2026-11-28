@@ -21,6 +21,7 @@
     <Compile Include="../../../src/CS2Od/Od/OdTypology.cs" Link="Od/OdTypology.cs" />
     <Compile Include="../../../src/CS2Od/Od/OdStore.cs" Link="Od/OdStore.cs" />
     <Compile Include="../../../src/CS2Od/Od/OdRecorder.cs" Link="Od/OdRecorder.cs" />
+    <Compile Include="../../../src/CS2Od/Od/OdUserSettings.cs" Link="Od/OdUserSettings.cs" />
     <Compile Include="../../../src/CS2Od/Od/OdFilter.cs" Link="Od/OdFilter.cs" />
     <Compile Include="../../../src/CS2Od/Od/OdQueries.cs" Link="Od/OdQueries.cs" />
     <Compile Include="../../../src/CS2Od/Od/OdService.cs" Link="Od/OdService.cs" />
