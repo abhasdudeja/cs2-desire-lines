@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Game-free self test of the in-world OD arcs (src/CS2Od/World/, docs/OD_WORLD.md): geometry core, scene parser, controller and failure guard, run over the OD module's own
+    synthetic city (the real OD query code) so the parsers see real od_spider / od_matrix replies. No Game.dll, no Unity. Run by tests/test_od_world_csharp.py.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/CS2Od/Od/OdModel.cs" Link="Od/OdModel.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdJson.cs" Link="Od/OdJson.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdZones.cs" Link="Od/OdZones.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdTypology.cs" Link="Od/OdTypology.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdStore.cs" Link="Od/OdStore.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdRecorder.cs" Link="Od/OdRecorder.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdFilter.cs" Link="Od/OdFilter.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdQueries.cs" Link="Od/OdQueries.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdService.cs" Link="Od/OdService.cs" />
+    <Compile Include="../../src/CS2Od/Ui/IOdUiData.cs" Link="OdUi/IOdUiData.cs" />
+    <Compile Include="../../src/CS2Od/Ui/OdUiQuery.cs" Link="OdUi/OdUiQuery.cs" />
+    <Compile Include="../../src/CS2Od/Ui/OdUiDataService.cs" Link="OdUi/OdUiDataService.cs" />
+    <Compile Include="../../src/CS2Od/Ui/OdUiDataSynthetic.cs" Link="OdUi/OdUiDataSynthetic.cs" />
+    <Compile Include="../../src/CS2Od/World/OdWorldTypes.cs" Link="World/OdWorldTypes.cs" />
+    <Compile Include="../../src/CS2Od/World/OdWorldScene.cs" Link="World/OdWorldScene.cs" />
+    <Compile Include="../../src/CS2Od/World/OdWorldGeometry.cs" Link="World/OdWorldGeometry.cs" />
+    <Compile Include="../../src/CS2Od/World/OdWorldController.cs" Link="World/OdWorldController.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

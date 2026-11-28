@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using Colossal.UI.Binding;
+using CS2Od;
+using Game;
+using Game.UI;
+
+namespace CS2Od.Ui
+{
+    /// <summary>
+    /// The OD panel's UI system (UISystemBase, registered at SystemUpdatePhase.UIUpdate in Mod.cs). It owns the bindings the JS module reads and the triggers it calls
+    /// (group "CS2Od"; names and shapes in docs/OD_UI.md) and talks to the data only through IOdUiData.
+    ///
+    ///   values  (C# to JS): panelOpen bool, source string, state string, days / matrix / spider / compare / status / recorder / exportResult (each an envelope JSON string)
+    ///   triggers (JS to C#): Toggle(), SetOpen(bool), Request(int seq, string kind, string filterJson), Export(int seq, string kind, string stem, string content), SaveState(string json), SetDemo(bool)
+    ///
+    /// Envelope of an answer: {"seq":N,"kind":"matrix","ms":1.2,"source":"real","body":{the od_matrix body}}; the JS side matches seq to drop stale answers.
+    /// A failed read is {"error","kind"} inside "body", never an exception. Everything runs on the game's main thread, as the OD module requires.
+    /// </summary>
+    public sealed partial class OdUiSystem : UISystemBase
+    {
+        public const string Group = "CS2Od";
+
+        /// <summary>Survives the system being recreated by a city reload within one session: the panel's last filters (JSON written by the JS side).</summary>
+        private static string s_State = "";
+        private static bool s_Open;
+        private static bool s_Demo;
+        // the in-world arcs read this to stay off while the panel is forced onto the demo city (docs/OD_WORLD.md)
+        public static bool DemoForced => s_Demo || (OdUiSettings.Instance != null && OdUiSettings.Instance.ForceDemoData);
+
+        private ValueBinding<bool> _panelOpen;
+        private ValueBinding<string> _source;
+        private ValueBinding<string> _state;
+        private ValueBinding<string> _days, _matrix, _spider, _compare, _status, _recorder, _exportResult;
+
+        private IOdUiData _real;
+        private IOdUiData _synthetic;
+        private bool _toggleDown;
+
+        public override GameMode gameMode => GameMode.Game;
+
+        /// <summary>The data source in use: the real module, or the demo city when the module is not running or the demo is forced.</summary>
+        public IOdUiData Data
+        {
+            get
+            {
+                bool forced = s_Demo || (OdUiSettings.Instance != null && OdUiSettings.Instance.ForceDemoData);
+                if (!forced && OdUiDataReal.Available)
+                    return _real ?? (_real = new OdUiDataReal());
+                return _synthetic ?? (_synthetic = new OdUiDataSynthetic());
+            }
+        }
+
+        protected override void OnCreate()
+        {
+            base.OnCreate();
+            _panelOpen = new ValueBinding<bool>(Group, "panelOpen", s_Open);
+            _source = new ValueBinding<string>(Group, "source", "synthetic");
+            _state = new ValueBinding<string>(Group, "state", s_State);
+            _days = Str("days");
+            _matrix = Str("matrix");
+            _spider = Str("spider");
+            _compare = Str("compare");
+            _status = Str("status");
+            _recorder = Str("recorder");
+            _exportResult = Str("exportResult");
+            AddBinding(_panelOpen);
+            AddBinding(_source);
+            AddBinding(_state);
+            AddBinding(_days);
+            AddBinding(_matrix);
+            AddBinding(_spider);
+            AddBinding(_compare);
+            AddBinding(_status);
+            AddBinding(_recorder);
+            AddBinding(_exportResult);
+            AddBinding(new TriggerBinding(Group, "Toggle", Toggle));
+            AddBinding(new TriggerBinding<bool>(Group, "SetOpen", SetOpen));
+            AddBinding(new TriggerBinding<int, string, string>(Group, "Request", Request));
+            AddBinding(new TriggerBinding<int, string, string, string>(Group, "Export", Export));
+            AddBinding(new TriggerBinding<string>(Group, "SaveState", SaveState));
+            AddBinding(new TriggerBinding<bool>(Group, "SetDemo", SetDemo));
+            Mod.log.Info("CS2Od panel: UI system created (bindings group " + Group + ")");
+        }
+
+        private ValueBinding<string> Str(string name) => new ValueBinding<string>(Group, name, "");
+
+        protected override void OnUpdate()
+        {
+            base.OnUpdate();
+            // hotkey: edge detection on the proxy action (the pattern of BetterTransitView)
+            ProxyActionPoll();
+            string src = Data.Source;
+            if (_source.value != src)
+                _source.Update(src);
+        }
+
+        private void ProxyActionPoll()
+        {
+            try
+            {
+                if (OdUiSettings.ToggleAction == null)
+                    return;
+                bool down = OdUiSettings.ToggleAction.IsPressed();
+                if (down && !_toggleDown)
+                    Toggle();
+                _toggleDown = down;
+            }
+            catch (Exception ex)
+            {
+                OdUiSettings.ToggleAction = null;
+                Mod.log.Warn("CS2Od panel: hotkey polling disabled: " + ex.Message);
+            }
+        }
+
+        private void Toggle() => SetOpen(!_panelOpen.value);
+
+        private void SetOpen(bool open)
+        {
+            s_Open = open;
+            _panelOpen.Update(open);
+        }
+
+        private void SetDemo(bool demo)
+        {
+            s_Demo = demo;
+            _source.Update(Data.Source);
+        }
+
+        private void SaveState(string json)
+        {
+            if (json != null && json.Length <= 200000)
+            {
+                s_State = json;
+                _state.Update(json);
+            }
+        }
+
+        // ---------------------------------------------------------------------------------------------- requests
+
+        private void Request(int seq, string kind, string filterJson)
+        {
+            var sw = Stopwatch.StartNew();
+            IOdUiData data = Data;
+            string body;
+            ValueBinding<string> target;
+            try
+            {
+                switch (kind)
+                {
+                    case "days": body = data.Days(); target = _days; break;
+                    case "matrix": body = data.Matrix(filterJson); target = _matrix; break;
+                    case "spider": body = data.Spider(filterJson); target = _spider; break;
+                    case "compare": body = data.Compare(filterJson); target = _compare; break;
+                    case "status": body = data.Status(); target = _status; break;
+                    case "recorder": body = data.SetRecorder(filterJson); target = _recorder; break;
+                    default: throw new InvalidOperationException("unknown request kind '" + kind + "'");
+                }
+            }
+            catch (Exception ex)
+            {
+                // IOdUiData never throws by contract; this is the net under a faulty implementation. Answer the matching binding with an error body.
+                body = OdUiQuery.Error("internal", ex.Message);
+                target = kind == "days" ? _days : kind == "matrix" ? _matrix : kind == "spider" ? _spider : kind == "compare" ? _compare : kind == "recorder" ? _recorder : _status;
+            }
+            target.Update(Envelope(seq, kind, sw.Elapsed.TotalMilliseconds, data.Source, body));
+        }
+
+        private static string Envelope(int seq, string kind, double ms, string source, string body)
+        {
+            var w = new OdJsonWriter();
+            w.Obj().P("seq", seq).P("kind", kind).P("ms", ms, 2).P("source", source).Key("body").Raw(string.IsNullOrEmpty(body) ? "null" : body).EndObj();
+            return w.ToString();
+        }
+
+        // ---------------------------------------------------------------------------------------------- export
+
+        public static string ExportDirectory => Path.Combine(UnityEngine.Application.persistentDataPath, "ModsData", "CS2Od", "od_exports");
+
+        private void Export(int seq, string kind, string stem, string content)
+        {
+            string result = OdUiExport.Write(ExportDirectory, kind, stem, content, DateTime.Now);
+            var w = new OdJsonWriter();
+            w.Obj().P("seq", seq).P("kind", "export").Key("body").Raw(result).EndObj();
+            _exportResult.Update(w.ToString());
+        }
+    }
+}

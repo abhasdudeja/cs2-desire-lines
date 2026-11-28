@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the game-free sources of the OD module (everything under src/CS2Od/Od/ except the OdRecorderSystem*.cs ECS side) -->
+    <Compile Include="../../src/CS2Od/Od/OdModel.cs" Link="OdModel.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdJson.cs" Link="OdJson.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdZones.cs" Link="OdZones.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdTypology.cs" Link="OdTypology.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdStore.cs" Link="OdStore.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdRecorder.cs" Link="OdRecorder.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdFilter.cs" Link="OdFilter.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdQueries.cs" Link="OdQueries.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdService.cs" Link="OdService.cs" />
+    <!-- the game-free core of the road-flow overlay (src/CS2Od/Flow/): the tracker, the key, the ramp, the settings, the legend and the trip-filter adapter -->
+    <Compile Include="../../src/CS2Od/Flow/OdFlowKey.cs" Link="OdFlowKey.cs" />
+    <Compile Include="../../src/CS2Od/Flow/OdFlowSettings.cs" Link="OdFlowSettings.cs" />
+    <Compile Include="../../src/CS2Od/Flow/OdFlowRamp.cs" Link="OdFlowRamp.cs" />
+    <Compile Include="../../src/CS2Od/Flow/OdFlowTripFilter.cs" Link="OdFlowTripFilter.cs" />
+    <Compile Include="../../src/CS2Od/Flow/OdFlowTracker.cs" Link="OdFlowTracker.cs" />
+    <Compile Include="../../src/CS2Od/Flow/OdFlowLegend.cs" Link="OdFlowLegend.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

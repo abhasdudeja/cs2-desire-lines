@@ -1,0 +1,182 @@
+// Small building blocks of the panel. Plain DOM elements and flexbox only: nothing here depends on a game component, so a change in the game's UI library
+// cannot break the layout. Clicks only (no text input, no native select): typing into a game UI would also trigger the game's hotkeys.
+import { h, useState } from "./jsx.js";
+import { modeColor, cap, modeLabelOrder } from "./widgetsFormat.js";
+import { modeEntries } from "../lib/aggregate.js";
+
+export function Section({ title, right, children }) {
+  return (
+    <div className="od-sec">
+      <div className="od-sec-t">
+        <span>{title}</span>
+        <span className="od-spacer" />
+        {right}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function Chip({ label, on, onClick, color, title }) {
+  return (
+    <div className={"od-chip" + (on ? " on" : "")} onClick={onClick} title={title}>
+      {color ? <span className="od-dot" style={{ background: color }} /> : null}
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export function Btn({ children, onClick, primary, disabled, small, title }) {
+  return (
+    <div className={"od-btn" + (primary ? " pri" : "") + (disabled ? " off" : "") + (small ? " sm" : "")} onClick={disabled ? undefined : onClick} title={title}>
+      {children}
+    </div>
+  );
+}
+
+export function Seg({ options, value, onChange }) {
+  return (
+    <div className="od-seg">
+      {options.map((o) => (
+        <div key={o.value} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)} title={o.title}>
+          {o.label}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A dropdown that opens a list under (or over) its button; closes on a click anywhere else. options: [{ value, label, color? }]. */
+export function Dropdown({ value, options, onChange, width, up, disabled, placeholder }) {
+  const [open, setOpen] = useState(false);
+  const cur = options.find((o) => o.value === value);
+  return (
+    <div className="od-dd" style={width ? { width: width + "rem" } : undefined}>
+      <div className={"od-dd-b" + (disabled ? " off" : "")} onClick={() => !disabled && setOpen(!open)}>
+        <span>{cur ? cur.label : placeholder || "-"}</span>
+        <span className="car">{"▼"}</span>
+      </div>
+      {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
+      {open ? (
+        <div className={"od-dd-l" + (up ? " up" : "")}>
+          {options.map((o) => (
+            <div
+              key={String(o.value)}
+              className={"od-dd-i" + (o.value === value ? " on" : "")}
+              onClick={() => {
+                setOpen(false);
+                onChange(o.value);
+              }}
+            >
+              {o.color ? <span className="od-dot" style={{ background: o.color }} /> : null}
+              {o.label}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Multi-select dropdown: a list of check boxes that stays open until a click elsewhere. selected: string[]; summary: label when nothing / many are chosen. */
+export function MultiDropdown({ selected, options, onChange, anyLabel, width, up, summaryNoun }) {
+  const [open, setOpen] = useState(false);
+  const label =
+    selected.length === 0
+      ? anyLabel
+      : selected.length === 1
+        ? (options.find((o) => o.value === selected[0]) || { label: selected[0] }).label
+        : selected.length + " " + (summaryNoun || "selected");
+  const toggle = (v) => onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]);
+  return (
+    <div className="od-dd" style={width ? { width: width + "rem" } : undefined}>
+      <div className="od-dd-b" onClick={() => setOpen(!open)}>
+        <span className={selected.length ? "" : "od-small"}>{label}</span>
+        <span className="car">{"▼"}</span>
+      </div>
+      {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
+      {open ? (
+        <div className={"od-dd-l" + (up ? " up" : "")}>
+          <div className="od-dd-i" onClick={() => onChange([])}>
+            <span className="od-small">{"Clear (" + anyLabel + ")"}</span>
+          </div>
+          {options.map((o) => {
+            const on = selected.includes(o.value);
+            return (
+              <div key={o.value} className={"od-dd-i" + (on ? " on" : "")} onClick={() => toggle(o.value)}>
+                <span className={"od-ck" + (on ? " on" : "")}>{on ? "✓" : ""}</span>
+                {o.color ? <span className="od-dot" style={{ background: o.color }} /> : null}
+                {o.label}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function Check({ on, label, onChange }) {
+  return (
+    <div className="od-row" style={{ cursor: "pointer", marginBottom: "4rem" }} onClick={() => onChange(!on)}>
+      <span className={"od-ck" + (on ? " on" : "")}>{on ? "✓" : ""}</span>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/** Stacked bar of a mode map { mode: value }. */
+export function ModeBar({ modes, title }) {
+  const entries = modeEntries(modes);
+  return (
+    <div className="od-bar" title={title || entries.map((e) => cap(e[0]) + " " + Math.round(e[2] * 100) + "%").join("  ")}>
+      {entries.map(([m, , s]) => (
+        <div key={m} style={{ width: s * 100 + "%", background: modeColor(m) }} />
+      ))}
+    </div>
+  );
+}
+
+/** Colour key for the modes present in a map (or the given list). */
+export function ModeLegend({ modes, list }) {
+  const names = list || modeEntries(modes).map((e) => e[0]);
+  return (
+    <div className="od-legend">
+      {modeLabelOrder(names).map((m) => (
+        <div key={m}>
+          <span className="od-dot" style={{ background: modeColor(m) }} />
+          {cap(m)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ShareBar({ share, text }) {
+  const w = Math.max(0, Math.min(1, share));
+  return (
+    <div className="od-share">
+      <i style={{ width: w * 100 + "%" }} />
+      <span>{text}</span>
+    </div>
+  );
+}
+
+export function Message({ kind, title, children }) {
+  return (
+    <div className={"od-msg" + (kind ? " " + kind : "")}>
+      {title ? <h4>{title}</h4> : null}
+      <div>{children}</div>
+    </div>
+  );
+}
+
+export function Kpi({ label, value, sub, cls }) {
+  return (
+    <div className="od-kpi">
+      <div className="l">{label}</div>
+      <div className={"v" + (cls ? " " + cls : "")}>{value}</div>
+      {sub ? <div className="s">{sub}</div> : null}
+    </div>
+  );
+}

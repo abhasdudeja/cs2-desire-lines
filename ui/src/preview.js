@@ -1,0 +1,26 @@
+// Entry of the browser preview bundle (preview/preview.js): the same panel on the preview host (OdUiHost web server), mounted by ReactDOM.
+import { h } from "./ui/jsx.js";
+import { createStore } from "./lib/store.js";
+import { createPreviewHost } from "./host/previewHost.js";
+import { createRoot } from "./ui/App.js";
+// WORLD begin
+import { createWorldStore } from "./lib/worldStore.js";
+import { createWorldPreviewHost } from "./host/worldHost.js";
+// WORLD end
+
+const params = new URLSearchParams(window.location.search);
+const host = createPreviewHost({ latencyMs: Number(params.get("latency") || 0) });
+if (params.get("fresh")) {
+  try { window.localStorage.removeItem("od_preview_state"); } catch (e) { /* ignore */ }
+  host.initial.state = "";
+}
+const store = createStore(host, { seqStart: 100 });
+window.__odStore = store; // for the screenshots and for poking in the console
+if (params.get("view")) { try { store.setView(params.get("view")); } catch (e) { /* unknown view: keep the default */ } } // ?view=table|spider|radar|compare|recorder|world, for scripted screenshots
+// WORLD begin: the World tab on a stub host (no game to draw into)
+store.world = createWorldStore(createWorldPreviewHost(), store);
+// WORLD end
+const Root = createRoot(store, null);
+const rootEl = document.getElementById("root");
+window.ReactDOM.createRoot(rootEl).render(h(Root, null));
+if (host.initial.open) store.onOpened();

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OD panel preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Browser preview of the in-game OD panel. Serve it with the OdUiHost web server (npm run preview), which runs the real OD query code over the synthetic city:
+    http://127.0.0.1:5178/preview/index.html
+  Query options:  ?scale=2  (4K: the game scales rem with the screen height; 1 rem = 1 px at 1080p)   ?fresh=1  (forget saved filters)   ?latency=300 (slow answers, ms)
+-->
+<style>
+  html { font-size: 1px; }
+  body { margin: 0; background: #0b1020 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%230b1020'/><path d='M0 0H40V40' fill='none' stroke='%23141c33'/></svg>"); color: #e8edf7; font-family: "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+  #root { width: 100vw; height: 100vh; }
+</style>
+<script>
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var s = Number(p.get("scale") || 1);
+    document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="/node_modules/react/umd/react.development.js"></script>
+<script src="/node_modules/react-dom/umd/react-dom.development.js"></script>
+<script src="/preview/preview.js"></script>
+</body>
+</html>

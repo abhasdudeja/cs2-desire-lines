@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Road flow section preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Browser preview of the road-flow section on a fake game host (no game, no C#). Serve the ui folder with any static server, for example
+    python -m http.server 5179      then   http://127.0.0.1:5179/preview/flow.html?state=showing
+  Build the bundle first:  node build.mjs --preview
+  Query options:  ?state=showing|off|recorder_off|waiting|outside_slice|frozen|faulted|no_city   ?scale=2 (4K: rem scales with the screen)
+-->
+<style>
+  html { font-size: 1px; }
+  body { margin: 0; background: #0b1020; color: #e8edf7; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  #root { width: 100vw; min-height: 100vh; }
+</style>
+<script>
+  (function () {
+    var p = new URLSearchParams(location.search);
+    document.documentElement.style.fontSize = Number(p.get("scale") || 1) + "px";
+  })();
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="../node_modules/react/umd/react.development.js"></script>
+<script src="../node_modules/react-dom/umd/react-dom.development.js"></script>
+<script src="flow_preview.js"></script>
+</body>
+</html>

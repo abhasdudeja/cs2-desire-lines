@@ -1,0 +1,121 @@
+{
+ "state": "showing",
+ "message": "Showing the last 4 cycles.",
+ "version": 7,
+ "config_version": 3,
+ "settings": {
+  "enabled": true,
+  "window": 6,
+  "decay": 1,
+  "max_edges": 20000,
+  "max_curves": 2000,
+  "max_path_elements": 800,
+  "junctions": true,
+  "riders": false,
+  "width_m": 6,
+  "opacity": 0.85,
+  "y_lift": 0.3,
+  "projected": false,
+  "scale_max": 0,
+  "scale_mode": "sqrt",
+  "min_value": 0,
+  "follow": true
+ },
+ "filter_text": "origin type res_high, dest type commercial, mode car",
+ "measure": "trips",
+ "filter": {
+  "o_type": [
+   "res_high"
+  ],
+  "d_type": [
+   "commercial"
+  ],
+  "class": [
+   "car"
+  ]
+ },
+ "recorder_enabled": true,
+ "cycle_in_progress": false,
+ "clock_slice": 3,
+ "clock_in_slice": true,
+ "window": {
+  "size": 6,
+  "in_view": 4,
+  "decay": 1,
+  "trips_in_view": 812,
+  "last_cycle_trips": 190,
+  "last_cycle_slice": 3,
+  "cycles_skipped_out_of_slice": 2
+ },
+ "legend": {
+  "measure": "trips",
+  "min": 1,
+  "median": 30.5,
+  "max": 60,
+  "total": 1830,
+  "scale_max": 60,
+  "scale_mode": "sqrt",
+  "auto_scale": true,
+  "pieces": 60,
+  "drawn": 58,
+  "stops": [
+   {
+    "t": 0,
+    "value": 0,
+    "color": "#3b6fd8",
+    "width_m": 1.8,
+    "alpha": 0.38
+   },
+   {
+    "t": 0.25,
+    "value": 3.75,
+    "color": "#19b5c8",
+    "width_m": 2.85,
+    "alpha": 0.5
+   },
+   {
+    "t": 0.5,
+    "value": 15,
+    "color": "#f2e23b",
+    "width_m": 3.9,
+    "alpha": 0.62
+   },
+   {
+    "t": 0.75,
+    "value": 33.75,
+    "color": "#ff8a1f",
+    "width_m": 4.95,
+    "alpha": 0.73
+   },
+   {
+    "t": 1,
+    "value": 60,
+    "color": "#e0201b",
+    "width_m": 6,
+    "alpha": 0.85
+   }
+  ]
+ },
+ "cost": {
+  "hook_ms_last_cycle": 41.5,
+  "hook_ms_worst_cycle": 63.2,
+  "offered_last_cycle": 21870,
+  "matched_last_cycle": 190,
+  "elements_last_cycle": 20450,
+  "truncated_trips_last_cycle": 0,
+  "unresolved_lanes_this_cycle": 12,
+  "render_build_ms": 0.31,
+  "render_build_ms_worst": 0.9,
+  "merge_step_ms_worst": 1.4,
+  "merge_pending": false,
+  "trips_counted": 812,
+  "trips_deduped": 77,
+  "pieces_overflow": 0,
+  "pieces_dropped_weak": 0,
+  "id_set": 812,
+  "cycles": 4,
+  "cycles_aborted": 0,
+  "observer_faults": 0,
+  "render_faults": 0
+ }
+}

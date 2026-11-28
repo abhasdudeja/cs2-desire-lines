@@ -1,0 +1,1 @@
+{"error":"day must be latest, latest-K, all, N or N-M (game day numbers: od_days lists them)","kind":"bad_request"}

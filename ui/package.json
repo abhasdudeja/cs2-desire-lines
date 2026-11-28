@@ -1,0 +1,19 @@
+{
+  "name": "cs2od-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "In-game origin-destination panel (UI module CS2Od.mjs) and its browser preview",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:preview": "node build.mjs --preview",
+    "test": "node --test test/*.test.js",
+    "check": "node --test test/*.test.js && node build.mjs --preview && node build.mjs",
+    "preview": "dotnet run --project tools/OdUiHost -c Release -- --serve 5178"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}
