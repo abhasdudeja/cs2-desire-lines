@@ -19,7 +19,7 @@ It is now the source of truth for the OD code. Release blockers and open decisio
 * No HTTP server, no write actions, nothing written into the save.
 
 Details: [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
-[docs/OD_FLOW.md](docs/OD_FLOW.md) (road flow), [docs/GAME_CLOCK.md](docs/GAME_CLOCK.md) (why the hour comes from the game's clock), [docs/OD_LIVE_TEST_REPORT.md](docs/OD_LIVE_TEST_REPORT.md) (first live run).
+[docs/OD_FLOW.md](docs/OD_FLOW.md) (road flow), [docs/GAME_CLOCK.md](docs/GAME_CLOCK.md) (why the hour comes from the game's clock), [docs/LOCALISATION.md](docs/LOCALISATION.md) (texts, languages, how to add one), [docs/OD_LIVE_TEST_REPORT.md](docs/OD_LIVE_TEST_REPORT.md) (first live run).
 
 ## Screenshots
 
@@ -33,7 +33,7 @@ To build the mod:
   environment variables `CSII_TOOLPATH`, `CSII_MANAGEDPATH`, `CSII_LOCALMODSPATH`, `CSII_MODPOSTPROCESSORPATH`). The project imports the toolchain's `Mod.props` / `Mod.targets` exactly like the
   game's own template does, and references the game's managed assemblies (`Game`, `Colossal.*`, `Unity.*`, `Cinemachine`, `Unity.Burst`, ...) from `CSII_MANAGEDPATH`.
 * A .NET SDK (the mod targets `net48`, C# 9; the game-free test projects target `net9.0`; developed with SDK 9.0).
-* Node.js 18 or newer with npm (the panel is a React UI module built with esbuild; `npm install` needs the registry once, then works offline from the npm cache).
+* Node.js 18.20 or newer (20.10+ / 22 / 24 fine) with npm (the panel is a React UI module built with esbuild; the language files are imported as JSON with `with { type: "json" }`; `npm install` needs the registry once, then works offline from the npm cache).
 * Python 3.9 or newer, only for the Python test wrappers and parity models.
 
 ## Build
@@ -51,7 +51,7 @@ deploy: without it the toolchain empties and refills the live `Mods\CS2Od` folde
 build the UI first. The build runs the toolchain's post processor and the Burst compiler, which takes about 20 seconds.
 
 Browser preview of the panel on the synthetic demo city (no game needed): `cd ui && npm run build:preview && npm run preview`, then open `http://127.0.0.1:5178/preview/index.html`
-(`?scale=2` for 4K). The road-flow section has its own page, see [docs/OD_FLOW.md](docs/OD_FLOW.md) section 10.
+(`?scale=2` for 4K, `?view=compare` to open a tab, `?locale=fr-FR` or `?locale=pseudo` for another language / the layout-overflow pseudo-locale). The road-flow section has its own page, see [docs/OD_FLOW.md](docs/OD_FLOW.md) section 10.
 
 ## Tests
 
@@ -72,7 +72,7 @@ tracker and trip-filter parity), and `node --test` in `ui/` (needs `npm install`
 * **`est` / `coverage`.** For walkers (any mover without a path duration) the expansion estimate equals the count, so coverage reads 1.0 trivially: it is not a completeness measure.
 * A recorder cycle is a snapshot: trips shorter than the interval can be missed. Entity ids change on a load, so a trip under way across a save load is counted again.
 * Data is not yet keyed by city or save: two cities, or a restored older save, mix in the same day file ([docs/TODO_RELEASE.md](docs/TODO_RELEASE.md) item 1). The synthetic demo city is still
-  reachable when no real store exists. All text is English literals (no localisation yet). The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
+  reachable when no real store exists. The panel and the options page are localised (en-US, plus a machine-translated fr-FR that still needs a human review: [docs/LOCALISATION.md](docs/LOCALISATION.md)); the game's language switch is not yet verified in the game. The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
 
 The full list: [docs/OD_STORE.md](docs/OD_STORE.md) section 5.
 
@@ -80,7 +80,7 @@ The full list: [docs/OD_STORE.md](docs/OD_STORE.md) section 5.
 
 ```
 src/CS2Od/      the mod: Mod.cs, CS2Od.csproj; Od/ (game-free core + recorder system), Ui/ (panel), World/ (arcs), Flow/ (road flow)
-ui/             the panel's front end (React, esbuild): src/, test/, build.mjs, preview/, tools/OdUiHost (game-free host for the tests and the preview)
+ui/             the panel's front end (React, esbuild): src/, locales/ (one JSON per language), test/, build.mjs, preview/, tools/OdUiHost (game-free host for the tests and the preview)
 tests/          OdCore, OdWorld, OdFlow (C# test projects), parity/ (Python models), test_od_*.py
 docs/           design and status documents, release plan, TODO_RELEASE.md
 ```

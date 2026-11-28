@@ -4,8 +4,10 @@ import { h } from "./ui/jsx.js";
 import { createFlowStore } from "./lib/flowStore.js";
 import { FlowSection } from "./ui/FlowSection.js";
 import { newFilter } from "./lib/filters.js";
+import { applyLocaleParam } from "./lib/i18nAll.js";
 
 const params = new URLSearchParams(window.location.search);
+applyLocaleParam(window.location.search); // ?locale=fr-FR | pseudo | en-US
 const stateName = params.get("state") || "showing";
 
 const stops = [0, 0.25, 0.5, 0.75, 1].map((t) => ({ t, value: Math.round(60 * t * t * 100) / 100, color: ["#3b6fd8", "#19b5c8", "#f2e23b", "#ff8a1f", "#e0201b"][Math.round(t * 4)], width_m: 1.8 + 4.2 * t, alpha: 0.38 + 0.47 * t }));

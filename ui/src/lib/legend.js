@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 // Pure logic of the in-world legend card: what to show for the arcs overlay and the road-flow overlay, from the two status objects the C# side publishes. No DOM, no React.
 
 function num(v, d = 0) {
@@ -19,13 +21,13 @@ export function arcsLegend(ws) {
   }));
   const pairs = st.mode === "pairs";
   return {
-    title: pairs ? "OD arcs: all pairs" : "OD arcs: " + (st.centre || "centre zone"),
+    title: pairs ? t("Legend.Arcs.Pairs") : t("Legend.Arcs.Centre", { ZONE: st.centre || t("Legend.Arcs.CentreFallback") }),
     modes,
     min: num(st.legend.min),
     max: num(st.legend.max),
     total,
     arcs: num(st.arcs),
-    note: "Line width = trips. Arrow = destination. Ring = zone total.",
+    note: t("Legend.Arcs.Note"),
   };
 }
 
@@ -35,15 +37,15 @@ export function flowLegend(fv, rawStatus) {
   const lg = fv.legend;
   if (!lg || lg.empty || !Array.isArray(lg.stops) || lg.stops.length < 2) return null;
   return {
-    title: "Road flow",
+    title: t("Legend.Flow.Title"),
     subtitle: rawStatus && rawStatus.filter_text ? String(rawStatus.filter_text) : "",
     stops: lg.stops.map((s) => ({ t: s.t, color: s.color })),
     min: lg.min,
     median: lg.median,
     max: lg.max,
     measure: lg.measure || "trips",
-    scale: lg.mode === "linear" ? "linear scale" : "square-root scale",
-    note: "Colour and width = trips per road piece in the recent window.",
+    scale: lg.mode === "linear" ? t("Legend.Flow.Linear") : t("Legend.Flow.Sqrt"),
+    note: t("Legend.Flow.Note"),
   };
 }
 

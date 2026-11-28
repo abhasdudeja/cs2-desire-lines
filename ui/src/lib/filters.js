@@ -1,5 +1,6 @@
 // The panel's filter model and its translation to the query of the OD reads (flat object, the keys of GET /state/od_*). Pure.
-import { clampInt, clampSlice, sliceRangeLabel, typeLabel, cap } from "./format.js";
+import { clampInt, clampSlice, sliceRangeLabel, typeLabel, modeLabel, purposeLabel } from "./format.js";
+import { t } from "./i18n.js";
 
 export const DIRECTIONS = ["out", "in", "both"];
 export const MEASURES = ["trips", "est", "pax"];
@@ -118,9 +119,9 @@ export function daySpec(d) {
 
 export function daySpecLabel(d) {
   const s = daySpec(d);
-  if (s === "latest") return "latest day";
-  if (s === "all") return "all days";
-  return s.includes("-") ? "days " + s : "day " + s;
+  if (s === "latest") return t("Day.LatestLower");
+  if (s === "all") return t("Day.AllLower");
+  return s.includes("-") ? t("Day.RangeLower", { RANGE: s }) : t("Day.OneLower", { DAY: s });
 }
 
 export function isFullDay(f) {
@@ -190,20 +191,20 @@ function list(a, fmt = (x) => x) {
   return a.length <= 3 ? a.map(fmt).join(", ") : a.slice(0, 3).map(fmt).join(", ") + " +" + (a.length - 3);
 }
 
-/** Human summary of the active filters, as short strings ("Origin: Downtown", "Time: 06-10"). */
+/** Human summary of the active filters, as short strings ("from Downtown", "time 06-10"), in the active language (the JSON export's `filter` field uses it too). */
 export function describe(f) {
   const out = [daySpecLabel(f.day)];
-  if (!isFullDay(f)) out.push("time " + sliceRangeLabel(f.sliceFrom, f.sliceTo));
-  if (f.origins.length) out.push("from " + list(f.origins));
-  if (f.dests.length) out.push("to " + list(f.dests));
-  if (f.oTypes.length) out.push("origin type " + list(f.oTypes, typeLabel));
-  if (f.dTypes.length) out.push("dest type " + list(f.dTypes, typeLabel));
-  if (f.classes.length) out.push("mode " + list(f.classes, cap));
-  if (f.purposes.length) out.push("purpose " + list(f.purposes, cap));
-  if (f.line.trim()) out.push("line " + f.line.trim());
-  if (f.minTrips > 0) out.push("min " + f.minTrips);
-  if (!f.internal) out.push("no intra-zone");
-  if (f.measure !== "trips") out.push("measure " + f.measure);
+  if (!isFullDay(f)) out.push(t("Describe.Time", { RANGE: sliceRangeLabel(f.sliceFrom, f.sliceTo) }));
+  if (f.origins.length) out.push(t("Describe.From", { LIST: list(f.origins) }));
+  if (f.dests.length) out.push(t("Describe.To", { LIST: list(f.dests) }));
+  if (f.oTypes.length) out.push(t("Describe.OriginType", { LIST: list(f.oTypes, typeLabel) }));
+  if (f.dTypes.length) out.push(t("Describe.DestType", { LIST: list(f.dTypes, typeLabel) }));
+  if (f.classes.length) out.push(t("Describe.Mode", { LIST: list(f.classes, modeLabel) }));
+  if (f.purposes.length) out.push(t("Describe.Purpose", { LIST: list(f.purposes, purposeLabel) }));
+  if (f.line.trim()) out.push(t("Describe.Line", { LINE: f.line.trim() }));
+  if (f.minTrips > 0) out.push(t("Describe.Min", { N: String(f.minTrips) }));
+  if (!f.internal) out.push(t("Describe.NoIntra"));
+  if (f.measure !== "trips") out.push(t("Describe.Measure", { VALUE: t("Unit.Lower." + f.measure) }));
   return out;
 }
 

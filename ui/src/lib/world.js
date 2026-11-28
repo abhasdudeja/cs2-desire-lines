@@ -1,6 +1,7 @@
 // Pure logic of the World tab (in-world OD arcs): the two queries the C# side runs for the current panel view, and the status texts. No DOM, no React, no game.
 import { toQuery } from "./filters.js";
 import { clampInt } from "./format.js";
+import { t, localizeDecimal } from "./i18n.js";
 
 export const WORLD_GROUP = "CS2OdWorld";
 export const MAX_ARCS = 150; // the C# side never draws more (OdWorldLimits.HardCapCurves)
@@ -9,14 +10,15 @@ export const WIDTH_STEPS = [50, 75, 100, 150, 200, 300];
 export const OPACITY_STEPS = [30, 50, 65, 80, 100];
 export const PARTNER_STEPS = [6, 12, 25, 50];
 
+// option lists: labelKey / titleKey are catalogue keys (the component translates them at render time)
 export const MODES = [
-  { value: "centre", label: "Centre zone", title: "Arcs from the centre zone to its partners (the panel's Spider view)" },
-  { value: "pairs", label: "All pairs", title: "The largest zone pairs of the panel's filters (the panel's table)" },
+  { value: "centre", labelKey: "World.Mode.Centre", titleKey: "World.Mode.CentreTip" },
+  { value: "pairs", labelKey: "World.Mode.Pairs", titleKey: "World.Mode.PairsTip" },
 ];
 
 export const DRAPES = [
-  { value: "lifted", label: "Lifted", title: "Absolute curves a few metres above the sampled terrain" },
-  { value: "projected", label: "Projected", title: "The game's decal style: projected onto whatever is below (roads, buildings, terrain)" },
+  { value: "lifted", labelKey: "World.Drape.Lifted", titleKey: "World.Drape.LiftedTip" },
+  { value: "projected", labelKey: "World.Drape.Projected", titleKey: "World.Drape.ProjectedTip" },
 ];
 
 /**
@@ -58,29 +60,22 @@ export function parseStatus(text) {
   }
 }
 
-const STATE_TEXT = {
-  off: "Off",
-  waiting: "Waiting for the panel",
-  ok: "Drawing",
-  empty: "Nothing to draw",
-  error: "Cannot draw",
-  demo: "Needs recorded data",
-  disabled: "Switched off after errors",
-};
+const STATE_IDS = ["off", "waiting", "ok", "empty", "error", "demo", "disabled"]; // "World.State.<id>" in the catalogues
+
+const ms1 = (v) => t("Format.Ms", { VALUE: localizeDecimal(v.toFixed(1)) });
 
 /** { tone: "ok"|"warn"|"bad"|"idle", title, detail } for the status line of the tab. */
 export function describeStatus(status, enabled) {
-  if (!status) return { tone: "idle", title: enabled ? "Waiting for the game" : "Off", detail: "" };
+  if (!status) return { tone: "idle", title: enabled ? t("World.State.unknown") : t("World.State.off"), detail: "" };
   const state = status.state || "off";
   const tone = state === "ok" ? "ok" : state === "disabled" || state === "error" ? "bad" : state === "off" ? "idle" : "warn";
   let detail = status.message || "";
-  if (state === "ok" && typeof status.fetch_ms === "number") detail += " (read " + status.fetch_ms.toFixed(1) + " ms, build " + (status.build_ms || 0).toFixed(1) + " ms)";
-  return { tone, title: STATE_TEXT[state] || state, detail };
+  if (state === "ok" && typeof status.fetch_ms === "number") detail += t("World.ReadBuild", { READ: ms1(status.fetch_ms), BUILD: ms1(status.build_ms || 0) });
+  return { tone, title: STATE_IDS.includes(state) ? t("World.State." + state) : state, detail };
 }
 
 /** A caption for the legend of what is drawn. */
 export function legendText(mode, direction) {
-  if (mode === "pairs") return "Each arc runs origin to destination; the arrowhead marks the destination. The two directions of a pair bow to opposite sides.";
-  const dir = direction === "out" ? "out of" : direction === "in" ? "into" : "out of and into";
-  return "Arcs run " + dir + " the centre zone; the arrowhead marks the destination. The two directions of a pair bow to opposite sides.";
+  if (mode === "pairs") return t("World.Legend.Pairs");
+  return t("World.Legend.Centre." + (direction === "out" || direction === "in" ? direction : "both"));
 }

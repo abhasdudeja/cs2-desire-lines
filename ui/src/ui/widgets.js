@@ -1,8 +1,9 @@
 // Small building blocks of the panel. Plain DOM elements and flexbox only: nothing here depends on a game component, so a change in the game's UI library
 // cannot break the layout. Clicks only (no text input, no native select): typing into a game UI would also trigger the game's hotkeys.
 import { h, useState } from "./jsx.js";
-import { modeColor, cap, modeLabelOrder } from "./widgetsFormat.js";
+import { modeColor, modeLabel, modeLabelOrder } from "./widgetsFormat.js";
 import { modeEntries } from "../lib/aggregate.js";
+import { t } from "./i18nUi.js";
 
 export function Section({ title, right, children }) {
   return (
@@ -79,14 +80,14 @@ export function Dropdown({ value, options, onChange, width, up, disabled, placeh
 }
 
 /** Multi-select dropdown: a list of check boxes that stays open until a click elsewhere. selected: string[]; summary: label when nothing / many are chosen. */
-export function MultiDropdown({ selected, options, onChange, anyLabel, width, up, summaryNoun }) {
+export function MultiDropdown({ selected, options, onChange, anyLabel, width, up, summaryKey }) {
   const [open, setOpen] = useState(false);
   const label =
     selected.length === 0
       ? anyLabel
       : selected.length === 1
         ? (options.find((o) => o.value === selected[0]) || { label: selected[0] }).label
-        : selected.length + " " + (summaryNoun || "selected");
+        : t(summaryKey || "Widget.Selected", { COUNT: selected.length });
   const toggle = (v) => onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]);
   return (
     <div className="od-dd" style={width ? { width: width + "rem" } : undefined}>
@@ -98,7 +99,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
       {open ? (
         <div className={"od-dd-l" + (up ? " up" : "")}>
           <div className="od-dd-i" onClick={() => onChange([])}>
-            <span className="od-small">{"Clear (" + anyLabel + ")"}</span>
+            <span className="od-small">{t("Widget.Clear", { ANY: anyLabel })}</span>
           </div>
           {options.map((o) => {
             const on = selected.includes(o.value);
@@ -129,7 +130,7 @@ export function Check({ on, label, onChange }) {
 export function ModeBar({ modes, title }) {
   const entries = modeEntries(modes);
   return (
-    <div className="od-bar" title={title || entries.map((e) => cap(e[0]) + " " + Math.round(e[2] * 100) + "%").join("  ")}>
+    <div className="od-bar" title={title || entries.map((e) => modeLabel(e[0]) + " " + Math.round(e[2] * 100) + "%").join("  ")}>
       {entries.map(([m, , s]) => (
         <div key={m} style={{ width: s * 100 + "%", background: modeColor(m) }} />
       ))}
@@ -145,7 +146,7 @@ export function ModeLegend({ modes, list }) {
       {modeLabelOrder(names).map((m) => (
         <div key={m}>
           <span className="od-dot" style={{ background: modeColor(m) }} />
-          {cap(m)}
+          {modeLabel(m)}
         </div>
       ))}
     </div>

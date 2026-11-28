@@ -17,7 +17,8 @@ Placeholders below: `NEW` = the new identifier (no spaces, a valid C# identifier
 | `OdHost.ModName` default | `src/CS2Od/Od/OdModel.cs`, set in `Mod.cs` | `CS2Od` |
 | Log message prefixes | `Mod.log.*("CS2Od panel: ...")`, `"CS2Od world arcs: ..."`, `"CS2Od road flow ..."` in `Ui/`, `World/`, `Flow/` | `CS2Od ...` |
 | Settings file and hotkey action | `src/CS2Od/Ui/OdUiSettings.cs` (`[FileLocation("CS2OdUi")]`, `kToggleAction = "CS2Od_Toggle"`), `OdUiRegistration.cs` (`LoadSettings("CS2OdUi", ...)`) | `CS2OdUi`, `CS2Od_Toggle` |
-| Options page title (display name) | `OdUiSettings.cs` locale entry `"CS2Od panel"` | `CS2Od panel` -> `New Name` |
+| Options page title (display name) and the option texts | `src/CS2Od/Ui/OdLocale.cs` tables `EnUs` / `FrFr` (`Settings.Title`, the first-run text) | `OD Analyzer` -> `New Name` |
+| Localisation ids and resource names | `gameId()` in `ui/src/lib/i18n.js` and `OdLocale.GameId` (`CS2Od.<Area>[key]`), the embedded resource names `CS2Od.lang.<locale>.json` (`CS2Od.csproj`, `OdLocale.cs`); change both ends together (a test compares the formulas) | `CS2Od.` |
 
 ## 2. Binding groups: C# and JS must change TOGETHER (a mismatch leaves the panel blank)
 
@@ -35,7 +36,7 @@ Placeholders below: `NEW` = the new identifier (no spaces, a valid C# identifier
 | Output file name | `ui/build.mjs` (`outfile`), `src/CS2Od/CS2Od.csproj` (`OdUiCopyDist` condition), `tests/test_od_ui.py`, `ui/package.json` description | `CS2Od.mjs` |
 | npm package name | `ui/package.json`, `ui/package-lock.json` (two entries) | `cs2od-ui` |
 | CSS element ids, console prefixes | `ui/src/ui/styles.js`, `flowStyles.js`, `OverlayLegend.js` (`cs2od-*`), `ui/src/index.js`, `ui/src/host/*.js` (`[CS2Od ...]`) | `cs2od-*`, `[CS2Od]` |
-| Visible texts | the panel's own English literals (`ui/src/ui/*.js`); the export hint in `ui/src/ui/App.js` names the data folder | to be localised (`docs/TODO_RELEASE.md` item 6) |
+| Visible texts | `ui/locales/*.json` (the data folder `ModsData/CS2Od/od_exports` is named in `Export.Ready.*`; the name `OD Analyzer` may appear in the `Banner.*` and options texts) | localised, see `docs/LOCALISATION.md` |
 
 ## 4. Data folders on the player's disk (changing them orphans existing data: add a migration)
 

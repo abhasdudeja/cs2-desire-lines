@@ -1,10 +1,11 @@
 // The in-world legend card: a small fixed card on the game screen that explains the colours of the OD overlays while they are on, even with the panel closed.
 // Presentational part (LegendCard, props = the model of lib/legend.js) and the container (OverlayLegend) that reads the world store and the road-flow store.
 import { h, useState, useEffect } from "./jsx.js";
-import { modeColor, cap, fmtInt } from "./widgetsFormat.js";
+import { modeColor, modeLabel, fmtInt } from "./widgetsFormat.js";
 import { legendModel } from "../lib/legend.js";
-import { viewStatus, fmtFlow } from "../lib/flowModel.js";
+import { viewStatus, fmtFlow, flowUnit } from "../lib/flowModel.js";
 import { getFlowStore } from "./FlowSection.js";
+import { t, useGameLocalization } from "./i18nUi.js";
 import { useWorldState } from "./WorldView.js";
 
 const CSS = `
@@ -49,15 +50,15 @@ function ArcsBlock({ a }) {
       {a.modes.slice(0, 6).map((m) => (
         <div className="odl-row" key={m.mode}>
           <div className="odl-dot" style={{ background: modeColor(m.mode) }} />
-          <div className="odl-nm">{cap(m.mode)}</div>
-          <div className="odl-v">{`${Math.round(m.share * 100)}% · ${m.arcs} ${m.arcs === 1 ? "arc" : "arcs"}`}</div>
+          <div className="odl-nm">{modeLabel(m.mode)}</div>
+          <div className="odl-v">{t("Legend.Arcs.ModeLine", { PCT: String(Math.round(m.share * 100)), COUNT: m.arcs })}</div>
         </div>
       ))}
       <div className="odl-width">
         <div className="odl-w1" />
         <div className="odl-nw">{fmtInt(Math.round(a.min))}</div>
         <div className="odl-w2" />
-        <div className="odl-nw">{`${fmtInt(Math.round(a.max))} trips`}</div>
+        <div className="odl-nw">{t("Legend.Arcs.MaxTrips", { N: fmtInt(Math.round(a.max)) })}</div>
       </div>
       <div className="odl-n">{a.note}</div>
     </div>
@@ -77,9 +78,9 @@ function FlowBlock({ f }) {
       <div className="odl-lab">
         <div className="odl-nw">{fmtFlow(f.min)}</div>
         <div className="odl-nw">{fmtFlow(f.median)}</div>
-        <div className="odl-nw">{`${fmtFlow(f.max)} ${f.measure}`}</div>
+        <div className="odl-nw">{fmtFlow(f.max) + " " + flowUnit(f.measure)}</div>
       </div>
-      <div className="odl-n">{`${f.note} (${f.scale})`}</div>
+      <div className="odl-n">{t("Legend.Flow.NoteScale", { NOTE: f.note, SCALE: f.scale })}</div>
     </div>
   );
 }
@@ -109,6 +110,7 @@ function useFlowStatus(flow) {
 
 /** Container: world store (arcs) + the road-flow store; the card is on screen only while at least one overlay is drawing. Never throws. */
 export function OverlayLegend({ world }) {
+  useGameLocalization();
   const ws = useWorldState(world || null);
   let flow = null;
   try {
