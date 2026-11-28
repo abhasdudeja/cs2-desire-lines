@@ -1,0 +1,68 @@
+<Publish>
+	<!--Id must be set in order to update existed mod. it is not required for publishing mod for the first time-->
+	<ModId Value="" />
+	<!--Name of the mod to display to players-->
+	<DisplayName Value="Desire Lines" />
+	<!--Short description of the mod-->
+	<ShortDescription Value="See where your citizens go: origin-destination tables, spider maps, radar charts, desire lines and road flow, in an in-game panel and drawn on your city." />
+	<!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
+	<LongDescription>
+# Desire Lines
+
+**Where do your citizens actually go?** Desire Lines records the trips in your city and shows where people start, where they end up and how they get there, in an in-game panel and drawn on your map.
+
+## What you get
+
+* **OD table:** every origin-destination pair ranked by trips, with the mode split (walking, car, bus, taxi, truck), the share of all trips and the main mode. Split the rows by purpose, building type, transit line or time of day.
+* **Spider map and radar:** pick a district and see its biggest partners, weighted by trips, plus a radar of modes, purposes, time of day and building types.
+* **Compare days:** gains, losses and the shift between modes for two recorded days.
+* **Desire lines in your city:** arcs drawn over the terrain between district centres. Width shows trips, colour shows the main mode, and a legend card explains it.
+* **Road flow:** your real streets coloured by how many of the chosen trips use them, for example cars from residential to commercial buildings.
+* **Filters:** day, two-hour time slices, origin and destination district and building type, travel mode, purpose, transit line and a minimum number of trips.
+* **Export** the current view as CSV or JSON.
+* **Languages:** English and French. The French text is a machine translation and corrections are welcome.
+
+## How to use it
+
+Open the panel with the toolbar button or **Ctrl+Shift+O** (you can rebind it in Options, Mods, Desire Lines). Let the game run for a few game hours so the recorder has data to show. The World tab switches the desire lines and the road flow on in the city.
+
+## Good to know
+
+* It only reads the simulation. Nothing is written into your save. The recorded trips are stored on your PC, in the mod's own folder, kept separately for each city.
+* Recording is on by default and spends at most 2 ms per simulation tick. You can change the interval, the budget, the days kept and the recorded modes in Options, Mods, Desire Lines, or turn recording off.
+* Trips are counted once per game day. Short walks can be missed between recorder cycles, and walkers whose origin is not known appear as a question mark zone.
+* If you load an older save of a city after recording past it, the mod keeps a separate timeline for it instead of mixing the days.
+* The transit line shown for a trip is only known for part of the riders. Use the line filter as a guide, not as ridership counts.
+* Tested on the current game version with cities up to about 160,000 inhabitants. Please report problems with larger cities.
+
+## Credits and licence
+
+Free and open source under the MIT licence.
+	</LongDescription>
+	<!--Thumbnail-->
+	<Thumbnail Value="Properties/Thumbnail.png" />
+	<!--Screenshot, can be set multiple times-->
+	<Screenshot Value="Properties/Screenshots/01_desire_lines_in_the_city.png" />
+	<Screenshot Value="Properties/Screenshots/02_od_table.png" />
+	<Screenshot Value="Properties/Screenshots/03_options.png" />
+	<!--Tag, can be set multiple times-->
+	<Tag Value="" />
+	<!--Link to the forum post where the mod can be discussed-->
+	<ForumLink Value="" />
+	<!--Version of the mod-->
+	<ModVersion Value="0.9.0" />
+	<!--Recommended version of the base game to use the mod-->
+	<GameVersion Value="1.6.*" />
+	<!--Dependency for the mod, can be set multiple times-->
+	<Dependency Id="" />
+	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture"-->
+	<RequiredDLC Value="" />
+	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
+	<ChangeLog>
+# 0.9.0
+
+* First public beta: OD table, spider map, radar, compare days, recorder, desire lines and road flow in the city, options page, English and French.
+	</ChangeLog>
+	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "twitter", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme", "bluesky"-->
+	<ExternalLink Type="" Url="" />
+</Publish>

@@ -12,6 +12,8 @@
     <!-- The working name is in RENAMING.md; the assembly name is also the folder name the toolchain deploys to. -->
     <AssemblyName>CS2Od</AssemblyName>
     <RootNamespace>CS2Od</RootNamespace>
+    <!-- The store listing (name, descriptions, thumbnail, screenshots, version) that ModPublisher uploads: see docs/PUBLISHING.md. Same property and path as the official mod template. -->
+    <PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
     <TargetFramework Condition="'$(TargetFramework)' == ''">net48</TargetFramework>
     <LangVersion Condition="'$(LangVersion)' == ''">9.0</LangVersion>
     <Nullable>disable</Nullable>
