@@ -134,7 +134,7 @@ python -m unittest tests.test_od_ui          # node tests + bundle banner + C# h
   `onSelect`), `Tooltip`. Sizes are in `rem` (the game scales the root font size).
 * Hotkey: `ModSetting` + `[SettingsUIKeyboardAction(name, ActionType.Button, usages...)]` + `[SettingsUIKeyboardBinding(BindingKeyboard.X, name, ...)]` on a `ProxyBinding`
   property, `RegisterKeyBindings()`, `GetAction(name)`, `shouldBeEnabled = true`, read with `IsPressed()` and edge detection (BetterTransitView, Anarchy).
-* Guaranteed icon `Media/Game/Icons/MapMarker.svg` (used by two installed mods) is what the toolbar button shows; no image file ships.
+* The toolbar button shows the game's own icon `Media/Game/Icons/Pathways.svg` (used by an installed mod, so the path exists; the map pin it replaced was shared with other mods' buttons and hard to tell apart); no image file ships. Hover tooltip: "Origin-destination analysis (OD panel)".
 
 ## 8. Limits (by design)
 

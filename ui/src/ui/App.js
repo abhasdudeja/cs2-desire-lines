@@ -178,6 +178,10 @@ function Frame({ ui, store, st, children }) {
   );
 }
 
+// The toolbar button shows one of the game's own icons (no image file ships). "Pathways" is used by an installed mod, so the path exists; it is not the map pin two other mods
+// already put in the same toolbar, which made the button hard to find (2026-11-28).
+const TOOLBAR_ICON = "Media/Game/Icons/Pathways.svg";
+
 /** The component the game mounts at "GameTopLeft": the toolbar button and, while open, the panel. */
 export function createRoot(store, ui) {
   return function OdRoot() {
@@ -192,7 +196,7 @@ export function createRoot(store, ui) {
     const Tooltip = ui && ui.Tooltip;
     const toggle = () => store.setOpen(!open);
     const btn = Button ? (
-      <Button src="Media/Game/Icons/MapMarker.svg" selected={open} variant="floating" onSelect={toggle} />
+      <Button src={TOOLBAR_ICON} selected={open} variant="floating" onSelect={toggle} />
     ) : (
       <div className={"od-btn" + (open ? " pri" : "")} onClick={toggle} style={{ position: "fixed", left: "8rem", top: "8rem", zIndex: 20, marginRight: 0 }}>{t("Toolbar.ButtonText")}</div>
     );
