@@ -24,7 +24,7 @@ class PublishConfigTest(unittest.TestCase):
 
     def test_the_listing_values(self):
         self.assertEqual(self.value("DisplayName"), "Desire Lines")
-        self.assertEqual(self.value("ModId"), "", "empty until the first upload; paste the id the publisher prints, then use NewVersion / Update")
+        self.assertEqual(self.value("ModId"), "170033", "the id Paradox Mods gave at the first upload (2026-11-28); NewVersion / Update need it")
         self.assertRegex(self.value("ModVersion"), r"^\d+\.\d+(\.\d+)?$")
         self.assertRegex(self.value("GameVersion"), r"^\d+\.\d+\.(\*|\d+)")
         short = self.value("ShortDescription")
