@@ -166,15 +166,15 @@ test("the banner says what is recorded, where it is stored, the cost and how to 
   const host = fakeNoticeHost();
   store.notice = createNoticeStore(host);
   const html = render(store);
-  assert.ok(html.includes("Welcome to OD Analyzer"));
+  assert.ok(html.includes("Welcome to Desire Lines"));
   assert.ok(html.includes("Every 20 game minutes"));
   assert.ok(html.includes("on this PC") && html.includes("D:/data/od"));
   assert.ok(html.includes("Nothing leaves your computer") && html.includes("nothing is written into your save"));
   assert.ok(html.includes("about 2 ms per simulation tick"));
-  assert.ok(html.includes("Options, Mods, OD Analyzer"));
+  assert.ok(html.includes("Options, Mods, Desire Lines"));
   assert.ok(html.includes("Got it") && html.includes("Turn recording off") && html.includes("Open the options"));
   store.notice.dismiss();
-  assert.ok(!render(store).includes("Welcome to OD Analyzer"));
+  assert.ok(!render(store).includes("Welcome to Desire Lines"));
 });
 
 test("the banner with the recorder switched off does not claim it is recording and offers no 'turn off'", () => {
@@ -187,9 +187,9 @@ test("the banner with the recorder switched off does not claim it is recording a
 
 test("no banner without a notice store (older build) or when nothing is pending", () => {
   const { store } = loaded("real", fx("days"));
-  assert.ok(!render(store).includes("Welcome to OD Analyzer"));
+  assert.ok(!render(store).includes("Welcome to Desire Lines"));
   store.notice = createNoticeStore(fakeNoticeHost({ pending: false, info: "" }));
-  assert.ok(!render(store).includes("Welcome to OD Analyzer"));
+  assert.ok(!render(store).includes("Welcome to Desire Lines"));
 });
 
 test("real source without any recorded day: the empty state, not tables and not the demo city", () => {

@@ -39,7 +39,7 @@ How: copy the OD paths with their history (`git filter-repo --path ...`), then r
 Research harness, HTTP bridge, census and planner tools, `od_live_test.py` (it drives the game over HTTP, so the standalone mod is tested with the bridge as a dev tool), screenshot capture for store images.
 
 ## 5. Decisions (2026-11-28, owner: "let's do this your way": the recommendations above were adopted)
-1. **Name:** working name "OD Analyzer" (repo `cs2-od-analyzer`, namespace `CS2Od`) until the owner picks the final store name; everything that carries the name is listed in RENAMING.md of the new repo, so the change is mechanical. **Licence:** MIT, copyright holder to be filled in by the owner (LICENSE stays a placeholder until then).
+1. **Name:** working name "Desire Lines" (repo `cs2-od-analyzer`, namespace `CS2Od`) until the owner picks the final store name; everything that carries the name is listed in RENAMING.md of the new repo, so the change is mechanical. **Licence:** MIT, copyright holder to be filled in by the owner (LICENSE stays a placeholder until then).
 2. **Repo:** private until 1.0, then the owner decides on public.
 3. **Defaults:** recorder ON at 20 game minutes, 2 ms budget, with a first-run notice; overlays OFF.
 4. **Beta first:** publish 0.9, collect feedback for one to two weeks, then 1.0.

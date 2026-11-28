@@ -1,9 +1,9 @@
-# OD Analyzer (working name, repository `cs2-od-analyzer`)
+# Desire Lines (working name, repository `cs2-od-analyzer`)
 
 An origin-destination (OD) analysis mod for **Cities: Skylines II**. It records where the city's movers (pedestrians, cars, buses, taxis, trucks) go, game day by game day, and lets you explore it
 in an in-game panel and in the 3D city. It reads the simulation only, writes only its own files under the mod's data folder, and opens no network port.
 
-The final name is not chosen: the working name is `OD Analyzer`, the assembly and namespace root is `CS2Od`. Every place that carries the name is listed in [RENAMING.md](RENAMING.md).
+The final name is not chosen: the working name is `Desire Lines`, the assembly and namespace root is `CS2Od`. Every place that carries the name is listed in [RENAMING.md](RENAMING.md).
 
 This repository was extracted from a private research repository (a game-analysis lab with an HTTP bridge) at commit `af807a2` (tag `od-fork-point`), keeping only what the OD mod needs.
 It is now the source of truth for the OD code. Release blockers and open decisions: [docs/TODO_RELEASE.md](docs/TODO_RELEASE.md).
@@ -12,7 +12,7 @@ It is now the source of truth for the OD code. Release blockers and open decisio
 
 * **Recorder.** ON by default (a first-run notice says what it records and what it costs). Every N game minutes (default 20) it visits ALL movers of the wanted classes, time-sliced under a per-tick budget (default 2 ms, at most 3 ms), decodes class, purpose, origin and
   destination (district zone, 500 m cell or outside connection, building typology), transit lines and passengers, counts each trip once per day, and keeps one compressed file per game day.
-* **Panel** (toolbar button, hotkey **Ctrl+Shift+O**, rebindable in the game's Options, Mods, OD Analyzer, which also holds the recorder, class and overlay settings): ranked OD table with filters (day or range, 2-hour slices, zones, mode, purpose, origin / destination typology,
+* **Panel** (toolbar button, hotkey **Ctrl+Shift+O**, rebindable in the game's Options, Mods, Desire Lines, which also holds the recorder, class and overlay settings): ranked OD table with filters (day or range, 2-hour slices, zones, mode, purpose, origin / destination typology,
   transit line, measure), spider (desire-line) map, radar charts, day A against day B comparison, recorder status and switch, CSV / JSON export.
 * **Data per city.** Every city (playthrough) records into its own folder `ModsData/CS2Od/od/<city key>/`, keyed by the game's session id, so two cities never mix; loading an older save of the same city starts a new timeline
   instead of adding to the old days. The Recorder tab lists all cities (name, days, size, last played), deletes one city's data or all (with a confirm step) and sets the overall disk cap (default 500 MB, the oldest days of the

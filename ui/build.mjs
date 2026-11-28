@@ -16,7 +16,7 @@ const banner = `/*!
  * Cities: Skylines II UI Module
  *
  * Id: CS2Od
- * Author: TBD
+ * Author: Abhas Dudeja
  * Version: ${version}
  * Dependencies:
  */`;

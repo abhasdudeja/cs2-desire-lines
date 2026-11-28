@@ -41,7 +41,7 @@ namespace CS2Od.Ui
         // ------------------------------------------------------------------------------------------------------------------------ the options page, en-US
         private static readonly string[,] EnUs = new string[,]
         {
-            { "Settings.Title", "OD Analyzer" },
+            { "Settings.Title", "Desire Lines" },
             { "SettingsTab.Main", "Main" },
             { "SettingsGroup.Recorder", "Recorder" },
             { "SettingsGroup.Classes", "Recorded movers" },
@@ -49,7 +49,7 @@ namespace CS2Od.Ui
             { "SettingsGroup.Hotkey", "Hotkey" },
             { "SettingsGroup.Data", "Data" },
             { "SettingsGroup.Advanced", "Advanced" },
-            { "Notice.Title", "OD Analyzer is recording trips" },
+            { "Notice.Title", "Desire Lines is recording trips" },
             { "Notice.Text", "It counts trips per district (stored on this PC only, nothing is written into your save) and uses about 2 ms per tick. Click to review or switch it off." },
             { "Binding.CS2Od_Toggle", "Open the OD panel" },
             { "Enum.DrapeStyle.Lifted", "Lifted above the terrain" },
@@ -92,7 +92,7 @@ namespace CS2Od.Ui
             { "Option.ResetHotkey.Desc", "Puts the panel hotkey back to Ctrl+Shift+O." },
             { "Option.ClearAllData.Label", "Clear all recorded data" },
             { "Option.ClearAllData.Desc", "Deletes every recorded day of every city from this PC. Your settings stay." },
-            { "Option.ClearAllData.Warning", "This deletes all trips recorded by OD Analyzer, for every city. It cannot be undone. Continue?" },
+            { "Option.ClearAllData.Warning", "This deletes all trips recorded by Desire Lines, for every city. It cannot be undone. Continue?" },
             { "Option.OpenDataFolder.Label", "Open data folder" },
             { "Option.OpenDataFolder.Desc", "Opens the folder with the recorded days and the settings file in the file explorer." },
             { "Option.ShowNoticeAgain.Label", "Show the first-run notice again" },
@@ -107,7 +107,7 @@ namespace CS2Od.Ui
         // MACHINE TRANSLATION, UNTRUSTED: written by an AI model as a proof of the mechanism; a native speaker must review every row before this language is released.
         private static readonly string[,] FrFr = new string[,]
         {
-            { "Settings.Title", "OD Analyzer" },
+            { "Settings.Title", "Desire Lines" },
             { "SettingsTab.Main", "Principal" },
             { "SettingsGroup.Recorder", "Enregistreur" },
             { "SettingsGroup.Classes", "Déplacements enregistrés" },
@@ -115,7 +115,7 @@ namespace CS2Od.Ui
             { "SettingsGroup.Hotkey", "Raccourci clavier" },
             { "SettingsGroup.Data", "Données" },
             { "SettingsGroup.Advanced", "Avancé" },
-            { "Notice.Title", "OD Analyzer enregistre les trajets" },
+            { "Notice.Title", "Desire Lines enregistre les trajets" },
             { "Notice.Text", "Il compte les trajets par quartier (stockés uniquement sur ce PC, rien n'est écrit dans votre sauvegarde) et utilise environ 2 ms par tick. Cliquez pour le consulter ou le désactiver." },
             { "Binding.CS2Od_Toggle", "Ouvrir le panneau OD" },
             { "Enum.DrapeStyle.Lifted", "Surélevé au-dessus du terrain" },
@@ -158,7 +158,7 @@ namespace CS2Od.Ui
             { "Option.ResetHotkey.Desc", "Remet le raccourci du panneau sur Ctrl+Maj+O." },
             { "Option.ClearAllData.Label", "Effacer toutes les données enregistrées" },
             { "Option.ClearAllData.Desc", "Supprime de ce PC tous les jours enregistrés de toutes les villes. Vos réglages restent." },
-            { "Option.ClearAllData.Warning", "Cela supprime tous les trajets enregistrés par OD Analyzer, pour toutes les villes. Cette action est irréversible. Continuer ?" },
+            { "Option.ClearAllData.Warning", "Cela supprime tous les trajets enregistrés par Desire Lines, pour toutes les villes. Cette action est irréversible. Continuer ?" },
             { "Option.OpenDataFolder.Label", "Ouvrir le dossier de données" },
             { "Option.OpenDataFolder.Desc", "Ouvre dans l'explorateur de fichiers le dossier des jours enregistrés et du fichier de réglages." },
             { "Option.ShowNoticeAgain.Label", "Afficher à nouveau la notice de premier lancement" },

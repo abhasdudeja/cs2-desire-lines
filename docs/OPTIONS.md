@@ -3,7 +3,7 @@
 What the player can configure, what a new install does, what it tells the player, and why the synthetic demo city is not part of the product. Written with the game closed: the game-free parts
 are tested (`tests/OdCore/SettingsTests.cs`, `tests/OdWorld`, `ui/test/notice.test.js`, `tests/test_od_settings.py`); what only the game can show is listed in section 7.
 
-## 1. The options page (Options, Mods, OD Analyzer)
+## 1. The options page (Options, Mods, Desire Lines)
 
 Built with the game's own settings API, the way the installed mods do it (`Game.Modding.ModSetting`, `[SettingsUI...]` attributes, one widget per public property; code in `src/CS2Od/Ui/OdUiSettings.cs`).
 
@@ -69,7 +69,7 @@ a broken file gives the defaults and is replaced. Tests: `Migration()` and `Brok
 Shown the first time the mod runs (no settings file), in two places, until the player acts:
 
 1. **Banner at the top of the panel** (`ui/src/ui/FirstRunBanner.js`, state in `ui/src/lib/notice.js`, bindings of group `CS2OdNotice` from `src/CS2Od/Ui/OdNoticeUiSystem.cs`). It says: the mod records trips between districts (how many, by mode and purpose) every N
-   game minutes; only totals are kept, on this PC, in the data folder; nothing leaves the PC and nothing is written into the save; it costs about the budget (2 ms) per tick at most; how to turn it off (a button right there, the Recorder tab, or Options, Mods, OD Analyzer).
+   game minutes; only totals are kept, on this PC, in the data folder; nothing leaves the PC and nothing is written into the save; it costs about the budget (2 ms) per tick at most; how to turn it off (a button right there, the Recorder tab, or Options, Mods, Desire Lines).
    Buttons: Got it, Turn recording off, Open the options. N and the budget are the live values. If the recorder is already off the text says so.
 2. **A one-time game notification**, through `Game.PSI.NotificationSystem.Push`, the public static API the game itself uses for the "mod loading failed" and "key binding conflict" notifications (verified in `Game.PSI/NotificationSystem.cs`,
    `Game.Modding/ModManager.cs`, `Game.Input/InputManager.cs`). Title and text are the `Notice.Title` / `Notice.Text` rows of `OdLocale.cs` (ids `OdNoticeIds.*`, English fallback from the same table); clicking it opens this mod's options page (`OptionsUISystem.OpenPage`, same call the key conflict notification uses).

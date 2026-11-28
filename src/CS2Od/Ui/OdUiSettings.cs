@@ -18,7 +18,7 @@ namespace CS2Od.Ui
     }
 
     /// <summary>
-    /// The options page (Options, Mods, OD Analyzer), see docs/OPTIONS.md. Built on the game's own settings API exactly like the installed mods do (verified in decompiled Anarchy, Find It,
+    /// The options page (Options, Mods, Desire Lines), see docs/OPTIONS.md. Built on the game's own settings API exactly like the installed mods do (verified in decompiled Anarchy, Find It,
     /// Network Tools and the game's Game.Modding.ModSetting / Game.UI.Menu.AutomaticSettings): ModSetting + [SettingsUI...] attributes, one widget per public property.
     ///
     /// ONE SOURCE OF TRUTH: every value on this page is a property that reads and writes through OdSettingsHub (od_settings.json, shared with the panel's Recorder tab and the
