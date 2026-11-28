@@ -43,7 +43,7 @@ An in-game window (toolbar button at the top left + a hotkey) on top of the OD r
   of the same kind waits, the newest wins; a catalog request goes first), stale `seq` dropped, a 12 s watchdog, debounced re-reads (220 ms) and persistence (500 ms).
 * `src/lib/*.js` are pure: `filters.js` (model, `toQuery`), `aggregate.js` (table grouping, shares, compare lists), `spiderLayout.js` (node/edge geometry, strands per mode, label
   separation), `radar.js` (axes, geometry), `csv.js`, `views.js` (selectors and export text), `format.js`.
-* `src/ui/*` only draw. Plain DOM + flexbox + inline SVG, **no native `<select>` or text input** (typing into the game UI would also fire game hotkeys): dropdowns are
+* `src/ui/*` only draw. Plain DOM + flexbox + inline SVG shapes, **no `<table>`, no symbol glyphs, no SVG text, no native `<select>` or text input** (the game's UI engine is not a browser: read [COHTML_NOTES.md](COHTML_NOTES.md) before adding a component) (typing into the game UI would also fire game hotkeys): dropdowns are
   our own, numbers are picked from lists. The frame is the game's `Panel` (draggable, header, close) when `window["cs2/ui"].Panel` exists, else a plain box (the preview).
 * The panel only ever calls `IOdUiData`. It opens no port and never writes game state (a test greps for both).
 
@@ -109,7 +109,7 @@ into the query dictionary and calls `OdService.Matrix(q)` / `Spider(q)` / `Compa
 cd ui
 npm install            # esbuild 0.25, react 18.3.1 + react-dom (preview and tests only)
 npm run build          # dist/CS2Od.mjs  (ES module, banner "Id: CS2Od", default export register(moduleRegistry))
-npm test               # node --test test/*.test.js   (40 tests, ~0.3 s)
+npm test               # node --test test/*.test.js   (about 140 tests, ~1 s; test/cohtml.test.js is the game-UI compatibility lint)
 npm run build:preview && npm run preview     # browser preview on http://127.0.0.1:5178/preview/index.html (needs dotnet; ?scale=2 for 4K, ?fresh=1, ?latency=300, ?view=<tab>, ?locale=fr-FR|pseudo; screenshots: LOCALISATION.md section 8)
 dotnet build src/CS2Od -c Release        # DLL; the `OdUiCopyDist` target copies dist/** into the output, the toolchain's DeployWIP then copies it into Mods/CS2Od
 python -m unittest tests.test_od_ui          # node tests + bundle banner + C# host self test + wiring checks
@@ -151,7 +151,7 @@ python -m unittest tests.test_od_ui          # node tests + bundle banner + C# h
 3. The hotkey: usages `DefaultTool` and `Tool`, default Ctrl+Shift+O; the binding may clash with another mod's (rebind in Options, Mods, OD Analyzer).
 4. `ValueBinding<string>` carrying 0.3-1.1 MB replies (a 5-dimension 3-day matrix is about 1.1 MB in the synthetic city) and the CPU of one read on a big real store (the status line shows ms per read).
 5. Pointer behaviour inside the game (dropdown overlay is `position: fixed` inside the panel; the game's `Panel` may transform, which then limits the click-away area to the panel).
-6. SVG details in cohtml: `stroke-dasharray`, `text` with stroke, `style` font sizes; flexbox without `gap`; `rem` in SVG-adjacent HTML. Layout uses only features other mods use.
+6. SVG details in cohtml: `stroke-dasharray`, shapes in the spider and radar. Chart labels are HTML over the SVG (not SVG text) since the first live look; see COHTML_NOTES.md section 5 for everything that still needs a look in the game.
 7. Export from the game writes to `ModsData/CS2Od/od_exports/` (the C# path is `Application.persistentDataPath`, the same root the monitors use).
 
 ## 10. LIVE TEST CHECKLIST (game open, a city loaded)

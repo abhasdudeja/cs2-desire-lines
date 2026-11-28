@@ -78,17 +78,19 @@ function tokenize(src) {
   return toks;
 }
 
-/** { children: string[], props: [{ name, value }], all: string[] } of a compiled source text. */
+/** { children: string[], props: [{ name, value }], all: string[], templates: string[] } of a compiled source text (templates = the raw text of the template literals, e.g. the CSS sheets). */
 export function literalsOfCode(code) {
   const toks = tokenize(code);
   const children = [];
   const props = [];
   const all = [];
+  const templates = [];
   // a stack of open brackets; for h( calls we track the argument index and the tokens of the current argument
   const stack = [];
   const closeOf = { "(": ")", "[": "]", "{": "}" };
   for (let k = 0; k < toks.length; k++) {
     const t = toks[k];
+    if (t.type === "tpl") templates.push(t.value);
     if (t.type === "str") {
       all.push(t.value);
       const prev = toks[k - 1];
@@ -107,7 +109,7 @@ export function literalsOfCode(code) {
       if (top && top.call) top.arg++;
     }
   }
-  return { children, props, all };
+  return { children, props, all, templates };
 }
 
 export async function literalsOfFile(path) {

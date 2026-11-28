@@ -1,0 +1,7 @@
+[
+  {
+    "rule": "non-ascii",
+    "file": "ui/src/lib/i18n.js",
+    "why": "The pseudo-locale (preview and tests only, ?locale=pseudo) rewrites letters into accented look-alikes and pads with a middle dot to test layouts; it is never shown in the game."
+  }
+]

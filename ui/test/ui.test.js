@@ -153,6 +153,63 @@ test("the recorder view asks for the cities, and a delete goes out as a confirme
   assert.ok(again >= 1, "the list is read again after a recorder action");
 });
 
+// ------------------------------------------------------------------------------------------------ what the game's UI engine needs (docs/COHTML_NOTES.md)
+test("the OD table is flex rows (no table element), with a drawn sort arrow on the sorted header", () => {
+  const { store } = loadedStore("table");
+  const html = render(store);
+  assert.ok(!/<(table|thead|tbody|tr|td|th)[\s>]/.test(html), "no table markup");
+  assert.ok(html.includes('class="od-gt"') && html.includes('od-gr head') && html.includes("od-gc"), "flex rows");
+  assert.ok((html.match(/class="od-gr"/g) || []).length >= 5, "one row per pair");
+  assert.ok(/od-gc num sortable sorted"[^>]*><div class="od-gsort"><span>[^<]*<\/span><i class="od-chev (up|down)"/.test(html), "the sorted header carries a drawn chevron, not a glyph");
+  // every cell has a width: a fixed one or a flex share
+  assert.ok(/style="flex:0 0 72rem;width:72rem"/.test(html) && /style="flex:3 1 0;min-width:0"/.test(html));
+  // numbers are right aligned (class num)
+  assert.ok(/od-gc num" style="flex:0 0 72rem/.test(html));
+});
+
+test("no view draws a symbol glyph: dropdown arrows, ticks, swap icon and separators are shapes", () => {
+  const { store } = loadedStore("table");
+  const html = render(store);
+  assert.ok(html.includes('class="od-chev down"'), "dropdown chevron");
+  assert.ok(html.includes('class="od-swap"'), "swap icon");
+  assert.ok(html.includes('class="od-sep"'), "summary separator");
+  assert.deepEqual([...html].filter((c) => c.codePointAt(0) > 126 && !/[À-ÿ]/.test(c)), [], "only ASCII and accented letters reach the page");
+});
+
+test("the summary line is a flex row of pieces: a text after a bold number keeps its separation", () => {
+  const { store } = loadedStore("table");
+  const html = render(store);
+  const i = html.indexOf('class="od-summary"');
+  const line = html.slice(i, i + 700);
+  assert.ok(/<span class="od-rich"><b>[^<]+<\/b><span class="od-rt" style="margin-left:0\.3em[^"]*">pairs,/.test(line), line);
+});
+
+test("the spider and the radar have their labels as HTML over the SVG (no SVG text)", () => {
+  for (const view of ["spider", "radar"]) {
+    const { store } = loadedStore(view);
+    const html = render(store);
+    assert.ok(!/<text[\s>]/.test(html), view + ": no <text>");
+    assert.ok((html.match(/class="od-lab /g) || []).length >= 3, view + ": HTML labels");
+    assert.ok(html.includes('class="od-svgbox"'));
+  }
+  const { store } = loadedStore("spider");
+  const html = render(store);
+  assert.ok(/<div class="od-lab start click"[^>]*><span[^>]*>Maple Junction/.test(html) || /<div class="od-lab end click"[^>]*><span[^>]*>Maple Junction/.test(html), "a partner label is clickable");
+});
+
+test("compare and recorder lists are flex rows too", () => {
+  for (const view of ["compare", "recorder"]) {
+    const { store } = loadedStore(view);
+    const html = render(store);
+    assert.ok(!/<(table|tr|td|th)[\s>]/.test(html), view + ": no table markup");
+  }
+  const { store, host } = loadedStore("recorder");
+  host.reply("days", fx("days"));
+  host.reply("cities", fx("cities_many"));
+  const html = render(store);
+  assert.ok(html.includes("od-gc fx") && html.includes("Springfield"), "the cities list is flex rows");
+});
+
 test("no data and error states render messages, never throw", () => {
   const host = fakeHost();
   const store = createStore(host, { timers: { set: () => 1, clear: () => {} } });

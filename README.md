@@ -21,10 +21,10 @@ It is now the source of truth for the OD code. Release blockers and open decisio
 * **Road flow.** Draws, on the roads themselves, how many distinct trips used each road piece over a rolling window of recorder cycles, with a colour legend; off until switched on.
 * No HTTP server, no write actions, nothing written into the save.
 
-Details: [docs/OPTIONS.md](docs/OPTIONS.md) (options page, defaults, first-run notice, demo city), [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
+Details: [docs/OPTIONS.md](docs/OPTIONS.md) (options page, defaults, first-run notice, demo city), [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/COHTML_NOTES.md](docs/COHTML_NOTES.md) (what the game's UI engine renders wrongly, the lint, the checklist for a component), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
 [docs/OD_FLOW.md](docs/OD_FLOW.md) (road flow), [docs/GAME_CLOCK.md](docs/GAME_CLOCK.md) (why the hour comes from the game's clock), [docs/OD_LIVE_TEST_REPORT.md](docs/OD_LIVE_TEST_REPORT.md) (first live run).
 
-Details: [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
+Details: [docs/OD_STORE.md](docs/OD_STORE.md) (recorder, store, queries), [docs/OD_UI.md](docs/OD_UI.md) (panel), [docs/COHTML_NOTES.md](docs/COHTML_NOTES.md) (what the game's UI engine renders wrongly, the lint, the checklist for a component), [docs/OD_WORLD.md](docs/OD_WORLD.md) (arcs),
 [docs/OD_FLOW.md](docs/OD_FLOW.md) (road flow), [docs/GAME_CLOCK.md](docs/GAME_CLOCK.md) (why the hour comes from the game's clock), [docs/LOCALISATION.md](docs/LOCALISATION.md) (texts, languages, how to add one), [docs/OD_LIVE_TEST_REPORT.md](docs/OD_LIVE_TEST_REPORT.md) (first live run).
 
 ## Screenshots

@@ -101,7 +101,7 @@ parts placeholders (word order differs per language). Texts built at call time (
 ## 7. fr-FR is a machine translation
 
 `ui/locales/fr-FR.json` (entry `Meta.Status`) and the `FrFr` table of `OdLocale.cs` were written by an AI model as a proof of the mechanism and to exercise a language with a different decimal comma,
-a no-break-space thousands separator, `0` as singular, and longer words. **No native speaker has reviewed them.** Before release a human must check every entry (the CS2 terms in particular:
+a space thousands separator (a plain space: the game's font may lack the no-break space), `0` as singular, and longer words. **No native speaker has reviewed them.** Before release a human must check every entry (the CS2 terms in particular:
 "surcouche", "ligne de désir", "enregistreur", the game's own French words for "pedestrian", "subway" ...). The tests only prove that the structure is identical, not that the French is right.
 
 ## 8. Looking at it: the pseudo-locale and the screenshots
@@ -152,7 +152,7 @@ Needs the running game (not verifiable here; tracked in `docs/TODO_RELEASE.md`):
    shows the French option names. Also the other direction (back to English) and a language with no file (German): English everywhere, no `[CS2Od] missing text key` console warnings.
 3. That `useLocalization().translate(id, fallback)` returns the **fallback** when the id is absent (the wiki says so; the mods rely on it) and that `Meta.Plural` / `Meta.GroupSeparator` resolve to the
    active language's values (they decide plural forms and separators).
-4. Whether the game's font renders every glyph used in French (accents, no-break space `U+00A0`, `↑ ⇅ ▼ ▲ ✓ ✕ →` already used in English) and the width of French text at 1080p and 4K in the real panel.
+4. Whether the game's font renders the accented letters of French (the English symbols `↑ ⇅ ▼ ▲ ✓ ✕ → ·` turned out to be empty boxes in the game and were replaced by drawn shapes and ASCII, see COHTML_NOTES.md; a test now keeps symbols out of the texts) and the width of French text at 1080p and 4K in the real panel.
 5. The options page: tab, group and option names in both languages, the key binding's name in Options, Controls (`GetBindingKeyLocaleID`), and that an unknown row (an option the class does not have yet)
    is harmless.
 6. Translations by other localisation mods (I18n EveryWhere style) picking up the `CS2Od.*[...]` ids.
