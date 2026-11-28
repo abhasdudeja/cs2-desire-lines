@@ -53,6 +53,13 @@ class PublishConfigTest(unittest.TestCase):
         for f in files:
             self.assertTrue((PROPS.parent / f).exists(), f)
 
+    def test_each_image_is_under_the_publisher_size_limit(self):
+        # ModPublisher refuses an image over 2.1 MB ("Image size should not exceed 2.1 MB", seen 2026-11-28); keep a margin
+        files = [self.value("Thumbnail")] + [e.get("Value") for e in self.tree.findall("Screenshot") if e.get("Value")]
+        for f in files:
+            size = (PROPS.parent / f).stat().st_size
+            self.assertLess(size, 2_000_000, f"{f} is {size} bytes")
+
     def test_the_three_publish_profiles_map_to_the_publisher_commands(self):
         want = {"PublishNewMod.pubxml": "Publish", "PublishNewVersion.pubxml": "NewVersion", "UpdatePublishedConfiguration.pubxml": "Update"}
         for name, cmd in want.items():
