@@ -111,8 +111,8 @@ namespace CS2Od.Ui
             {
                 NotificationSystem.Push(
                     ToastId,
-                    title: LocalizedString.IdWithFallback(OdUiLocaleEn.NoticeTitleId, OdUiLocaleEn.NoticeTitle),
-                    text: LocalizedString.IdWithFallback(OdUiLocaleEn.NoticeTextId, OdUiLocaleEn.NoticeText),
+                    title: LocalizedString.IdWithFallback(OdNoticeIds.NoticeTitleId, OdLocale.English("Notice.Title")),
+                    text: LocalizedString.IdWithFallback(OdNoticeIds.NoticeTextId, OdLocale.English("Notice.Text")),
                     onClicked: OnToastClicked);
                 if (NotificationSystem.Exist(ToastId))
                 {

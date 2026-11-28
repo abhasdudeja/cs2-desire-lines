@@ -23,8 +23,10 @@ namespace CS2Od.Ui
     ///        Option.&lt;Property&gt;.Desc       its description / tooltip (GetOptionDescLocaleID)
     ///        Option.&lt;Property&gt;.Warning    the confirmation text of a button marked [SettingsUIConfirmation] (GetOptionWarningLocaleID)
     ///        Binding.&lt;Action&gt;             the name of a keyboard action in the game's key binding list (GetBindingKeyLocaleID)
-    ///     Entries may exist for options that the settings class does not have (yet): the game ignores ids nothing asks for, so the table can run ahead of the page.
-    ///     To add an option: add its Label / Desc rows to EnUs AND FrFr (tests/test_od_ui.py and ui/test/i18n.test.js compare the two tables).
+    ///        Enum.DrapeStyle.&lt;Value&gt;      a value of the OdDrapeStyle dropdown (GetEnumValueLocaleID)
+    ///        Notice.Title / Notice.Text    the first-run notification (the fixed ids OdNoticeIds.NoticeTitleId / NoticeTextId, read by OdNoticeUiSystem)
+    ///     Every public property of OdUiSettings has its Label and Desc rows (tests/test_od_settings.py checks it, and that both tables have the same rows).
+    ///     To add an option: add its Label / Desc rows to EnUs AND FrFr.
     ///
     /// A language that has no table or no JSON simply gets the game's en-US fallback per key (the manager merges the fallback locale into the active one).
     /// </summary>
@@ -42,39 +44,63 @@ namespace CS2Od.Ui
             { "Settings.Title", "OD Analyzer" },
             { "SettingsTab.Main", "Main" },
             { "SettingsGroup.Recorder", "Recorder" },
-            { "SettingsGroup.Overlays", "Overlays" },
+            { "SettingsGroup.Classes", "Recorded movers" },
+            { "SettingsGroup.Overlays", "Overlay defaults" },
             { "SettingsGroup.Hotkey", "Hotkey" },
             { "SettingsGroup.Data", "Data" },
-
-            { "Option.RecorderEnabled.Label", "Record trips" },
-            { "Option.RecorderEnabled.Desc", "Records where the city's movers go, every few game minutes, and keeps one file per game day. Turn it off to stop all recording; the files already written are kept." },
-            { "Option.IntervalMinutes.Label", "Recording interval (game minutes)" },
-            { "Option.IntervalMinutes.Desc", "Game minutes between two recording passes. A shorter interval catches more short trips but costs more frame time." },
-            { "Option.BudgetMs.Label", "Frame budget (ms)" },
-            { "Option.BudgetMs.Desc", "The most milliseconds one frame may spend on recording. The recorder spreads a pass over many frames to stay under it." },
-            { "Option.KeepDays.Label", "Days kept" },
-            { "Option.KeepDays.Desc", "How many game days of data stay on disk. Older days are deleted when a day closes." },
-            { "Option.RecordClasses.Label", "Recorded modes" },
-            { "Option.RecordClasses.Desc", "Which kinds of movers are recorded: pedestrians, cars, buses, taxis and trucks by default." },
-
-            { "Option.ArcsDefault.Label", "Desire lines on at start" },
-            { "Option.ArcsDefault.Desc", "Draw the origin-destination arcs in the city (World tab of the panel) as soon as a city has loaded. Off by default." },
-            { "Option.FlowDefault.Label", "Road flow on at start" },
-            { "Option.FlowDefault.Desc", "Draw the road-flow overlay (World tab of the panel) as soon as a city has loaded. Off by default." },
-
-            { "Option.ToggleBinding.Label", "Open the OD panel" },
-            { "Option.ToggleBinding.Desc", "Opens or closes the origin-destination panel (also the OD button at the top left)." },
+            { "SettingsGroup.Advanced", "Advanced" },
+            { "Notice.Title", "OD Analyzer is recording trips" },
+            { "Notice.Text", "It counts trips per district (stored on this PC only, nothing is written into your save) and uses about 2 ms per tick. Click to review or switch it off." },
             { "Binding.CS2Od_Toggle", "Open the OD panel" },
-
-            { "Option.ForceDemoData.Label", "Always show demo data" },
-            { "Option.ForceDemoData.Desc", "Show a built-in demo city instead of the recorded trips (the panel says so in a badge)." },
+            { "Enum.DrapeStyle.Lifted", "Lifted above the terrain" },
+            { "Enum.DrapeStyle.Projected", "Projected onto the surface" },
+            { "Option.RecorderEnabled.Label", "Record trips" },
+            { "Option.RecorderEnabled.Desc", "Counts trips between districts while a city is loaded: the origin and destination district, the mode and the purpose of each trip, aggregated per game day. Stored on this PC only; nothing is written into your save and nothing is sent anywhere." },
+            { "Option.IntervalMinutes.Label", "Interval (game minutes)" },
+            { "Option.IntervalMinutes.Desc", "How often the recorder visits all movers (5 to 720 game minutes). A shorter interval catches more short trips and costs more. Default 20." },
+            { "Option.BudgetMs.Label", "Time budget per tick (ms)" },
+            { "Option.BudgetMs.Desc", "The most time one simulation tick may spend on recording (0.5 to 3 ms). The recorder spreads a cycle over many ticks so the game never stalls. Default 2." },
+            { "Option.DaysKept.Label", "Days kept" },
+            { "Option.DaysKept.Desc", "Recorded game days older than this are deleted from disk (1 to 120). Default 14." },
+            { "Option.RecordPedestrians.Label", "Pedestrians" },
+            { "Option.RecordPedestrians.Desc", "Walking trips (also the walking legs of transit trips). At least one mover class must stay on." },
+            { "Option.RecordCars.Label", "Cars" },
+            { "Option.RecordCars.Desc", "Private cars." },
+            { "Option.RecordTaxis.Label", "Taxis" },
+            { "Option.RecordTaxis.Desc", "Taxis." },
+            { "Option.RecordBuses.Label", "Buses" },
+            { "Option.RecordBuses.Desc", "Buses on transit lines." },
+            { "Option.RecordTrucks.Label", "Trucks" },
+            { "Option.RecordTrucks.Desc", "Delivery and freight trucks." },
+            { "Option.RecordRail.Label", "Trams, trains and subways" },
+            { "Option.RecordRail.Desc", "Rail vehicles." },
+            { "Option.RecordWaterAir.Label", "Ferries, ships and aircraft" },
+            { "Option.RecordWaterAir.Desc", "Water and air vehicles." },
+            { "Option.RecordOther.Label", "Bicycles, service vehicles and other" },
+            { "Option.RecordOther.Desc", "Bicycles, service vehicles and anything else the recorder cannot classify." },
+            { "Option.ArcWidthPercent.Label", "Arc width (%)" },
+            { "Option.ArcWidthPercent.Desc", "Starting width of the desire lines drawn in the 3D city. Also changes the World tab's slider now. The overlay itself always starts OFF." },
+            { "Option.ArcOpacityPercent.Label", "Arc opacity (%)" },
+            { "Option.ArcOpacityPercent.Desc", "Starting opacity of the desire lines. Also changes the World tab's slider now." },
+            { "Option.ArcRings.Label", "Rings at district centres" },
+            { "Option.ArcRings.Desc", "Draw a ring at the centre of every district the lines touch." },
+            { "Option.ArcDrape.Label", "Drape style" },
+            { "Option.ArcDrape.Desc", "Lifted: curves follow the terrain a few metres above it. Projected: the game's projected decal style." },
+            { "Option.ToggleBinding.Label", "Open the OD panel" },
+            { "Option.ToggleBinding.Desc", "Opens or closes the origin-destination panel (also the OD button at the top left). Default Ctrl+Shift+O; click to rebind." },
+            { "Option.ResetHotkey.Label", "Reset hotkey" },
+            { "Option.ResetHotkey.Desc", "Puts the panel hotkey back to Ctrl+Shift+O." },
+            { "Option.ClearAllData.Label", "Clear all recorded data" },
+            { "Option.ClearAllData.Desc", "Deletes every recorded day of every city from this PC. Your settings stay." },
+            { "Option.ClearAllData.Warning", "This deletes all trips recorded by OD Analyzer, for every city. It cannot be undone. Continue?" },
             { "Option.OpenDataFolder.Label", "Open data folder" },
-            { "Option.OpenDataFolder.Desc", "Opens the folder that holds the recorded day files and the exports." },
-            { "Option.ClearData.Label", "Delete recorded data" },
-            { "Option.ClearData.Desc", "Deletes the recorded day files of this city. This cannot be undone." },
-            { "Option.ClearData.Warning", "Delete all recorded origin-destination data of this city? This cannot be undone." },
-            { "Option.FirstRunNotice.Label", "About recording" },
-            { "Option.FirstRunNotice.Desc", "OD Analyzer records trips in your city (every 20 game minutes by default, at most about 2 ms per frame). Everything stays on this computer. Open the panel with Ctrl+Shift+O, or switch recording off here." },
+            { "Option.OpenDataFolder.Desc", "Opens the folder with the recorded days and the settings file in the file explorer." },
+            { "Option.ShowNoticeAgain.Label", "Show the first-run notice again" },
+            { "Option.ShowNoticeAgain.Desc", "Shows the introduction banner at the top of the panel again." },
+            { "Option.DataFolderPath.Label", "Data folder" },
+            { "Option.DataFolderPath.Desc", "Where recorded days and settings are kept." },
+            { "Option.DemoData.Label", "Demo data" },
+            { "Option.DemoData.Desc", "Shows a built-in demo city in the panel instead of your recorded trips. For screenshots and testing only." },
         };
 
         // ------------------------------------------------------------------------------------------------------------------------ the options page, fr-FR
@@ -84,39 +110,63 @@ namespace CS2Od.Ui
             { "Settings.Title", "OD Analyzer" },
             { "SettingsTab.Main", "Principal" },
             { "SettingsGroup.Recorder", "Enregistreur" },
-            { "SettingsGroup.Overlays", "Surcouches" },
+            { "SettingsGroup.Classes", "Déplacements enregistrés" },
+            { "SettingsGroup.Overlays", "Surcouches : valeurs par défaut" },
             { "SettingsGroup.Hotkey", "Raccourci clavier" },
             { "SettingsGroup.Data", "Données" },
-
-            { "Option.RecorderEnabled.Label", "Enregistrer les trajets" },
-            { "Option.RecorderEnabled.Desc", "Enregistre où vont les déplacements de la ville, toutes les quelques minutes de jeu, et garde un fichier par jour de jeu. Désactivez-le pour tout arrêter ; les fichiers déjà écrits sont conservés." },
-            { "Option.IntervalMinutes.Label", "Intervalle d'enregistrement (minutes de jeu)" },
-            { "Option.IntervalMinutes.Desc", "Minutes de jeu entre deux passages d'enregistrement. Un intervalle plus court capte plus de trajets courts mais coûte plus de temps par image." },
-            { "Option.BudgetMs.Label", "Budget par image (ms)" },
-            { "Option.BudgetMs.Desc", "Le maximum de millisecondes qu'une image peut consacrer à l'enregistrement. L'enregistreur répartit un passage sur de nombreuses images pour rester en dessous." },
-            { "Option.KeepDays.Label", "Jours conservés" },
-            { "Option.KeepDays.Desc", "Combien de jours de jeu de données restent sur le disque. Les jours plus anciens sont supprimés à la clôture d'un jour." },
-            { "Option.RecordClasses.Label", "Modes enregistrés" },
-            { "Option.RecordClasses.Desc", "Quels types de déplacements sont enregistrés : piétons, voitures, bus, taxis et camions par défaut." },
-
-            { "Option.ArcsDefault.Label", "Lignes de désir actives au démarrage" },
-            { "Option.ArcsDefault.Desc", "Dessine les arcs origine-destination dans la ville (onglet Monde du panneau) dès qu'une ville est chargée. Désactivé par défaut." },
-            { "Option.FlowDefault.Label", "Flux routier actif au démarrage" },
-            { "Option.FlowDefault.Desc", "Dessine la surcouche de flux routier (onglet Monde du panneau) dès qu'une ville est chargée. Désactivé par défaut." },
-
-            { "Option.ToggleBinding.Label", "Ouvrir le panneau OD" },
-            { "Option.ToggleBinding.Desc", "Ouvre ou ferme le panneau origine-destination (comme le bouton OD en haut à gauche)." },
+            { "SettingsGroup.Advanced", "Avancé" },
+            { "Notice.Title", "OD Analyzer enregistre les trajets" },
+            { "Notice.Text", "Il compte les trajets par quartier (stockés uniquement sur ce PC, rien n'est écrit dans votre sauvegarde) et utilise environ 2 ms par tick. Cliquez pour le consulter ou le désactiver." },
             { "Binding.CS2Od_Toggle", "Ouvrir le panneau OD" },
-
-            { "Option.ForceDemoData.Label", "Toujours afficher les données de démo" },
-            { "Option.ForceDemoData.Desc", "Affiche une ville de démonstration intégrée au lieu des trajets enregistrés (le panneau l'indique par un badge)." },
+            { "Enum.DrapeStyle.Lifted", "Surélevé au-dessus du terrain" },
+            { "Enum.DrapeStyle.Projected", "Projeté sur la surface" },
+            { "Option.RecorderEnabled.Label", "Enregistrer les trajets" },
+            { "Option.RecorderEnabled.Desc", "Compte les trajets entre quartiers tant qu'une ville est chargée : le quartier d'origine et de destination, le mode et le motif de chaque trajet, agrégés par jour de jeu. Stocké uniquement sur ce PC ; rien n'est écrit dans votre sauvegarde et rien n'est envoyé nulle part." },
+            { "Option.IntervalMinutes.Label", "Intervalle (minutes de jeu)" },
+            { "Option.IntervalMinutes.Desc", "Fréquence à laquelle l'enregistreur visite tous les déplacements (5 à 720 minutes de jeu). Un intervalle plus court capte plus de trajets courts et coûte plus cher. Par défaut 20." },
+            { "Option.BudgetMs.Label", "Budget de temps par tick (ms)" },
+            { "Option.BudgetMs.Desc", "Le maximum de temps qu'un tick de simulation peut consacrer à l'enregistrement (0,5 à 3 ms). L'enregistreur répartit un cycle sur de nombreux ticks pour que le jeu ne se fige jamais. Par défaut 2." },
+            { "Option.DaysKept.Label", "Jours conservés" },
+            { "Option.DaysKept.Desc", "Les jours de jeu enregistrés plus anciens sont supprimés du disque (1 à 120). Par défaut 14." },
+            { "Option.RecordPedestrians.Label", "Piétons" },
+            { "Option.RecordPedestrians.Desc", "Trajets à pied (y compris les tronçons à pied des trajets en transport). Au moins une classe de déplacement doit rester active." },
+            { "Option.RecordCars.Label", "Voitures" },
+            { "Option.RecordCars.Desc", "Voitures particulières." },
+            { "Option.RecordTaxis.Label", "Taxis" },
+            { "Option.RecordTaxis.Desc", "Taxis." },
+            { "Option.RecordBuses.Label", "Bus" },
+            { "Option.RecordBuses.Desc", "Bus sur les lignes de transport." },
+            { "Option.RecordTrucks.Label", "Camions" },
+            { "Option.RecordTrucks.Desc", "Camions de livraison et de fret." },
+            { "Option.RecordRail.Label", "Tramways, trains et métros" },
+            { "Option.RecordRail.Desc", "Véhicules ferroviaires." },
+            { "Option.RecordWaterAir.Label", "Ferries, navires et avions" },
+            { "Option.RecordWaterAir.Desc", "Véhicules aquatiques et aériens." },
+            { "Option.RecordOther.Label", "Vélos, véhicules de service et autres" },
+            { "Option.RecordOther.Desc", "Vélos, véhicules de service et tout ce que l'enregistreur ne sait pas classer." },
+            { "Option.ArcWidthPercent.Label", "Largeur des arcs (%)" },
+            { "Option.ArcWidthPercent.Desc", "Largeur initiale des lignes de désir dessinées dans la ville en 3D. Modifie aussi dès maintenant le curseur de l'onglet Monde. La surcouche elle-même démarre toujours désactivée." },
+            { "Option.ArcOpacityPercent.Label", "Opacité des arcs (%)" },
+            { "Option.ArcOpacityPercent.Desc", "Opacité initiale des lignes de désir. Modifie aussi dès maintenant le curseur de l'onglet Monde." },
+            { "Option.ArcRings.Label", "Anneaux au centre des quartiers" },
+            { "Option.ArcRings.Desc", "Dessine un anneau au centre de chaque quartier touché par les lignes." },
+            { "Option.ArcDrape.Label", "Style de dessin" },
+            { "Option.ArcDrape.Desc", "Surélevé : les courbes suivent le terrain à quelques mètres au-dessus. Projeté : le style de décalque projeté du jeu." },
+            { "Option.ToggleBinding.Label", "Ouvrir le panneau OD" },
+            { "Option.ToggleBinding.Desc", "Ouvre ou ferme le panneau origine-destination (comme le bouton OD en haut à gauche). Par défaut Ctrl+Maj+O ; cliquez pour changer." },
+            { "Option.ResetHotkey.Label", "Réinitialiser le raccourci" },
+            { "Option.ResetHotkey.Desc", "Remet le raccourci du panneau sur Ctrl+Maj+O." },
+            { "Option.ClearAllData.Label", "Effacer toutes les données enregistrées" },
+            { "Option.ClearAllData.Desc", "Supprime de ce PC tous les jours enregistrés de toutes les villes. Vos réglages restent." },
+            { "Option.ClearAllData.Warning", "Cela supprime tous les trajets enregistrés par OD Analyzer, pour toutes les villes. Cette action est irréversible. Continuer ?" },
             { "Option.OpenDataFolder.Label", "Ouvrir le dossier de données" },
-            { "Option.OpenDataFolder.Desc", "Ouvre le dossier qui contient les fichiers journaliers enregistrés et les exports." },
-            { "Option.ClearData.Label", "Supprimer les données enregistrées" },
-            { "Option.ClearData.Desc", "Supprime les fichiers journaliers enregistrés de cette ville. Cette action est irréversible." },
-            { "Option.ClearData.Warning", "Supprimer toutes les données origine-destination enregistrées de cette ville ? Cette action est irréversible." },
-            { "Option.FirstRunNotice.Label", "À propos de l'enregistrement" },
-            { "Option.FirstRunNotice.Desc", "OD Analyzer enregistre les trajets de votre ville (toutes les 20 minutes de jeu par défaut, environ 2 ms par image au plus). Tout reste sur cet ordinateur. Ouvrez le panneau avec Ctrl+Maj+O, ou désactivez l'enregistrement ici." },
+            { "Option.OpenDataFolder.Desc", "Ouvre dans l'explorateur de fichiers le dossier des jours enregistrés et du fichier de réglages." },
+            { "Option.ShowNoticeAgain.Label", "Afficher à nouveau la notice de premier lancement" },
+            { "Option.ShowNoticeAgain.Desc", "Affiche à nouveau la bannière d'introduction en haut du panneau." },
+            { "Option.DataFolderPath.Label", "Dossier de données" },
+            { "Option.DataFolderPath.Desc", "Où sont conservés les jours enregistrés et les réglages." },
+            { "Option.DemoData.Label", "Données de démo" },
+            { "Option.DemoData.Desc", "Affiche dans le panneau une ville de démonstration intégrée à la place de vos trajets enregistrés. Pour les captures d'écran et les tests uniquement." },
         };
 
         private static string[,] OptionTable(string locale)
@@ -140,6 +190,12 @@ namespace CS2Od.Ui
         /// <summary>The game id of one row of an options table (the key shapes are in the class comment); null for a shape this version does not know.</summary>
         public static string OptionId(ModSetting settings, string key)
         {
+            if (key == "Notice.Title")
+                return OdNoticeIds.NoticeTitleId;
+            if (key == "Notice.Text")
+                return OdNoticeIds.NoticeTextId;
+            if (key.StartsWith("Enum.DrapeStyle.", StringComparison.Ordinal))
+                return Enum.TryParse(key.Substring("Enum.DrapeStyle.".Length), out OdDrapeStyle drape) ? settings.GetEnumValueLocaleID(drape) : null;
             if (key == "Settings.Title")
                 return settings.GetSettingsLocaleID();
             if (key.StartsWith("SettingsTab.", StringComparison.Ordinal))
@@ -160,6 +216,15 @@ namespace CS2Od.Ui
                 }
             }
             return null;
+        }
+
+        /// <summary>The en-US text of a row of the options table (a fallback for code that needs a literal, e.g. the first-run notification), or the key when there is none.</summary>
+        public static string English(string key)
+        {
+            for (int i = 0; i < EnUs.GetLength(0); i++)
+                if (EnUs[i, 0] == key)
+                    return EnUs[i, 1];
+            return key;
         }
 
         // ------------------------------------------------------------------------------------------------------------------------ registration

@@ -109,8 +109,11 @@ class OdUiLocalisation(unittest.TestCase):
 
     def test_the_options_page_has_no_english_literals_left_in_the_settings_class(self):
         settings = (ODUI / "OdUiSettings.cs").read_text(encoding="utf-8")
-        for lit in re.findall(r'"([^"]+)"', settings):
-            self.assertFalse(re.search(r"[a-z]+ [a-z]+", lit), f"English text in OdUiSettings.cs: {lit}")
+        for line in settings.splitlines():
+            if "Mod.log" in line or "Process.Start" in line or line.lstrip().startswith(("///", "//")):
+                continue  # log lines for the developer, the explorer command, comments
+            for lit in re.findall(r'"([^"]+)"', line):
+                self.assertFalse(re.search(r"[a-z]+ [a-z]+", lit), f"English text in OdUiSettings.cs: {lit}")
 
 
 if __name__ == "__main__":

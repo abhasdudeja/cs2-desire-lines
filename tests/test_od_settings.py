@@ -22,18 +22,63 @@ class OptionsPage(unittest.TestCase):
 
     def properties(self):
         """(name, attributes text) of every public instance property of the OdUiSettings class."""
-        body = self.text[self.text.index("public sealed class OdUiSettings"): self.text.index("public sealed class OdUiLocaleEn")]
+        body = self.text[self.text.index("public sealed class OdUiSettings"): self.text.index("public static class OdNoticeIds")]
         out = []
         for m in re.finditer(r"((?:\s*\[[^\]]*\]\s*)*)\s*public (?:bool|int|float|string|OdDrapeStyle|ProxyBinding) (\w+)\s*(?:\{|=>)", body):
             out.append((m.group(2), m.group(1)))
         return out
 
-    def test_every_option_has_a_label_and_a_description(self):
-        locale = self.text[self.text.index("public sealed class OdUiLocaleEn"):]
+    def tables(self):
+        """{ "EnUs": {key: text}, "FrFr": {...} } of src/CS2Od/Ui/OdLocale.cs (the one place of the options page texts, docs/LOCALISATION.md)."""
+        loc = read(SRC / "Ui" / "OdLocale.cs")
+        out = {}
+        for name in ("EnUs", "FrFr"):
+            body = re.search(r"static readonly string\[,\] " + name + r" = new string\[,\]\s*\{([\s\S]*?)\n\s*\};", loc).group(1)
+            out[name] = {m.group(1): m.group(2) for m in re.finditer(r'\{\s*"([A-Za-z0-9_.]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\}', body)}
+        return out
+
+    def test_every_option_has_a_label_and_a_description_in_both_languages(self):
         props = self.properties()
         self.assertGreaterEqual(len(props), 20, props)
-        for name, _attrs in props:
-            self.assertIn(f"nameof(OdUiSettings.{name})", locale, f"option {name} has no label / description in OdUiLocaleEn")
+        tables = self.tables()
+        self.assertEqual(sorted(tables["EnUs"]), sorted(tables["FrFr"]), "the two option tables must have the same rows")
+        for lang, rows in tables.items():
+            for name, _attrs in props:
+                self.assertIn(f"Option.{name}.Label", rows, f"{lang}: option {name} has no label in OdLocale.cs")
+                self.assertIn(f"Option.{name}.Desc", rows, f"{lang}: option {name} has no description in OdLocale.cs")
+
+    def test_no_row_of_the_option_tables_names_an_option_that_does_not_exist(self):
+        names = {n for n, _ in self.properties()}
+        for lang, rows in self.tables().items():
+            for key in rows:
+                m = re.match(r"Option\.(\w+)\.(Label|Desc|Warning)$", key)
+                if m:
+                    self.assertIn(m.group(1), names, f"{lang}: row {key} is for an option OdUiSettings does not have")
+
+    def test_groups_tab_binding_enum_and_notice_have_texts(self):
+        consts = dict(re.findall(r'public const string (k\w+) = "(\w+)"', self.text))
+        for lang, rows in self.tables().items():
+            self.assertIn("Settings.Title", rows)
+            self.assertIn("SettingsTab." + consts["kSection"], rows, lang)
+            for k, v in consts.items():
+                if k.endswith("Group"):
+                    self.assertIn("SettingsGroup." + v, rows, f"{lang}: group {v}")
+            self.assertIn("Binding." + consts["kToggleAction"], rows, lang)
+            for value in re.search(r"enum OdDrapeStyle\s*\{([^}]*)\}", self.text).group(1).replace(",", " ").split():
+                self.assertIn("Enum.DrapeStyle." + value, rows, f"{lang}: enum value {value}")
+            for key in ("Notice.Title", "Notice.Text", "Option.ClearAllData.Warning"):
+                self.assertIn(key, rows, lang)
+
+    def test_the_notice_ids_resolve_to_registered_texts(self):
+        ids = dict(re.findall(r'public const string (Notice\w+Id) = "([^"]+)"', self.text))
+        self.assertEqual(sorted(ids), ["NoticeTextId", "NoticeTitleId"])
+        loc = read(SRC / "Ui" / "OdLocale.cs")
+        self.assertIn("OdNoticeIds.NoticeTitleId", loc)   # OptionId maps Notice.Title / Notice.Text to the ids, Register puts them in every language's source
+        self.assertIn("OdNoticeIds.NoticeTextId", loc)
+        cs = read(SRC / "Ui" / "OdNoticeUiSystem.cs")
+        self.assertIn("IdWithFallback(OdNoticeIds.NoticeTitleId", cs)
+        self.assertIn("IdWithFallback(OdNoticeIds.NoticeTextId", cs)
+        self.assertNotIn("OdUiLocaleEn", cs)
 
     def test_values_are_saved_once_in_od_settings_json_not_in_the_games_settings_store(self):
         for name, attrs in self.properties():
@@ -68,7 +113,7 @@ class OptionsPage(unittest.TestCase):
 
     def test_clear_all_data_asks_for_confirmation_and_the_message_is_defined(self):
         self.assertRegex(self.text, r"\[SettingsUIButton\]\s*\[SettingsUIConfirmation\]\s*\[SettingsUISection\(kSection, kDataGroup\)\]\s*public bool ClearAllData")
-        self.assertIn("GetOptionWarningLocaleID(nameof(OdUiSettings.ClearAllData))", self.text)
+        self.assertIn("Option.ClearAllData.Warning", read(SRC / "Ui" / "OdLocale.cs"))
 
     def test_the_demo_switch_is_advanced_and_defaults_off(self):
         self.assertRegex(self.text, r"\[SettingsUIAdvanced\]\s*\[SettingsUISection\(kSection, kAdvancedGroup\)\]\s*public bool DemoData")
@@ -123,10 +168,11 @@ class FirstRunNotice(unittest.TestCase):
         self.assertIn("createNoticeGameHost(api)", read(UI / "src" / "index.js"))
 
     def test_the_notice_text_states_what_the_task_requires(self):
-        banner = read(UI / "src" / "ui" / "FirstRunBanner.js")
+        banner = read(UI / "locales" / "en-US.json")   # the banner's texts are the Banner.* entries of the catalogue
         for phrase in ("Nothing leaves your computer", "nothing is written into your save", "ms per simulation tick", "To turn it off"):
             self.assertIn(phrase, banner)
-        toast = read(SRC / "Ui" / "OdUiSettings.cs")
+        self.assertNotIn("Welcome to", read(UI / "src" / "ui" / "FirstRunBanner.js"))   # ... and no English is left in the component
+        toast = read(SRC / "Ui" / "OdLocale.cs")
         self.assertIn("nothing is written into your save", toast)
         self.assertIn("about 2 ms per tick", toast)
 
