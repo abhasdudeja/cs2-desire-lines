@@ -25,3 +25,16 @@ test("a single child and no children are untouched", () => {
   const ReactDOMServer = require("react-dom/server");
   assert.equal(ReactDOMServer.renderToStaticMarkup(h("p", { className: "t" }, "n=", 3, " ", "trips")), '<p class="t">n=3 trips</p>');
 });
+
+// cohtml drops the space at the start of a text node that follows an element ("<b>388</b> pairs" drew "388pairs"); a trailing space before an element is kept.
+test("a text that starts with a space after an element keeps its separation as a margin", () => {
+  const ReactDOMServer = require("react-dom/server");
+  const b = h("b", null, "388");
+  const el = h("div", null, b, " pairs, ", h("b", null, "23"), "  trips");
+  const html = ReactDOMServer.renderToStaticMarkup(el);
+  assert.equal(html, '<div><b>388</b><span class="od-sp" style="margin-left:0.3em">pairs, </span><b>23</b><span class="od-sp" style="margin-left:0.3em">trips</span></div>');
+  // no leading space, or a space before an element: untouched
+  assert.equal(ReactDOMServer.renderToStaticMarkup(h("div", null, "n: ", b, ": x")), "<div>n: <b>388</b>: x</div>");
+  // a lone space between two elements becomes an empty spacer
+  assert.equal(ReactDOMServer.renderToStaticMarkup(h("div", null, b, " ", h("i", null, "x"))), '<div><b>388</b><span class="od-sp" style="margin-left:0.3em"></span><i>x</i></div>');
+});
