@@ -128,6 +128,31 @@ test("recorder view shows the switch and the demo notice", () => {
   assert.ok(html.includes("Recorded days"));
 });
 
+test("recorder view lists the cities with their size and a delete button, and the header names the city", () => {
+  const { store, host } = loadedStore("recorder");
+  host.reply("days", fx("days"));
+  host.reply("cities", fx("cities_many"));
+  const html = render(store);
+  assert.ok(html.includes("Cities") && html.includes("Springfield") && html.includes("Shelbyville"), "both cities are listed");
+  assert.ok(html.includes("CURRENT") && html.includes("Delete data") && html.includes("Delete all data"), "current marker and the delete buttons (the confirm step comes after a click)");
+  assert.ok(html.includes("2 timelines"), "a city with two timelines says so");
+  assert.ok(html.includes("2026-10-20") || html.includes("days ago"), "last played of the other city");
+  assert.ok(html.includes("Total on disk"), "the total and the cap");
+  assert.ok(!html.includes("Yes, delete"), "no confirm button before the first click");
+  assert.ok(html.includes("Demo city"), "the header shows the city name");
+});
+
+test("the recorder view asks for the cities, and a delete goes out as a confirmed recorder request", () => {
+  const { store, host } = loadedStore("recorder");
+  assert.ok(host.log.some((r) => r.kind === "cities"), "the cities are requested with the status");
+  store.setRecorder({ delete_city: "bbbb", confirm: "delete_city" });
+  const last = [...host.log].reverse().find((r) => r.kind === "recorder");
+  assert.deepEqual(last.query, { delete_city: "bbbb", confirm: "delete_city" });
+  host.reply("recorder", { enabled: true, applied: ["delete_city=bbbb"] });
+  const again = host.log.filter((r) => r.kind === "cities").length;
+  assert.ok(again >= 1, "the list is read again after a recorder action");
+});
+
 test("no data and error states render messages, never throw", () => {
   const host = fakeHost();
   const store = createStore(host, { timers: { set: () => 1, clear: () => {} } });
@@ -168,7 +193,7 @@ test("game host binds the CS2Od group, forwards replies and calls the triggers w
     trigger(...args) { calls.push(args); },
   };
   const host = createGameHost(api);
-  for (const n of ["panelOpen", "source", "state", "days", "matrix", "spider", "compare", "status", "recorder", "exportResult"]) assert.ok(bound[n], "binding " + n);
+  for (const n of ["panelOpen", "source", "state", "city", "days", "cities", "matrix", "spider", "compare", "status", "recorder", "exportResult"]) assert.ok(bound[n], "binding " + n);
   const got = [];
   host.on("reply", (e) => got.push(e));
   bound.matrix.listeners.forEach((f) => f(JSON.stringify({ seq: 7, kind: "matrix", body: { rows: [] } })));

@@ -37,6 +37,14 @@ namespace CS2Od
         public const double MaxWeight = 20.0;
 
         public readonly OdStore Store;
+        /// <summary>The city folders under the data root; null = one store folder without cities (unit tests, the demo city).</summary>
+        public readonly OdCities Cities;
+        /// <summary>The key of the city the store is bound to (null: none yet; with Cities set, no cycle runs until a city is bound).</summary>
+        public string CityKey;
+        public OdCityIdentity Identity;
+        /// <summary>Set when the last branch decision started a new timeline (an older save of the city was loaded): the text the panel can show.</summary>
+        public string BranchNotice;
+        public long CapFreedBytes;
         public OdSettings Settings = new OdSettings();
         public OdDay Current;
         public OdCycleStats Cycle;          // the cycle in progress, else null
@@ -51,15 +59,25 @@ namespace CS2Od
         private long _nextCycleFrame, _lastCycleFrame = -1;
         private bool _runNow;
         private int _cyclesSinceFlush;
+        private bool _branchCheckPending = true;
 
-        public OdRecorderCore(OdStore store)
+        public OdRecorderCore(OdStore store, OdCities cities = null)
         {
             Store = store;
+            Cities = cities;
+            if (cities != null)
+                IdleReason = "waiting for the city identity";
         }
+
+        /// <summary>True when a city must be bound before any cycle runs.</summary>
+        public bool NeedsCity => Cities != null;
 
         // ---------------------------------------------------------------- settings ----
 
-        private string SettingsPath => Store.HasDisk ? Path.Combine(Store.Directory, SettingsFile) : null;
+        /// <summary>The folder of od_settings.json: the data root (global to all cities), or the store's folder in the single-folder mode.</summary>
+        public string SettingsDir => Cities != null ? Cities.Root : Store.Directory;
+
+        private string SettingsPath => string.IsNullOrEmpty(SettingsDir) ? null : Path.Combine(SettingsDir, SettingsFile);
 
         public void LoadSettings()
         {
@@ -74,6 +92,7 @@ namespace CS2Od
                     Enabled = OdJsonReader.B(OdJsonReader.Get(h, "enabled")),
                     IntervalMin = Clamp(OdJsonReader.I(OdJsonReader.Get(h, "interval_min"), OdConst.DefaultIntervalMin), OdConst.MinIntervalMin, OdConst.MaxIntervalMin),
                     KeepDays = Clamp(OdJsonReader.I(OdJsonReader.Get(h, "keep_days"), OdConst.DefaultKeepDays), 1, OdConst.MaxKeepDays),
+                    MaxDiskMb = ClampDisk(OdJsonReader.I(OdJsonReader.Get(h, "max_disk_mb"), OdConst.DefaultMaxDiskMb)),
                     BudgetMs = Math.Max(0.5, Math.Min(OdConst.MaxBudgetMs, OdJsonReader.D(OdJsonReader.Get(h, "budget_ms"), OdConst.DefaultBudgetMs))),
                 };
                 if (OdJsonReader.Get(h, "classes") is List<object> cl && cl.Count > 0)
@@ -90,6 +109,8 @@ namespace CS2Od
                 }
                 Settings = s;
                 IdleReason = s.Enabled ? "waiting for the first cycle" : "disabled";
+                if (Cities != null && CityKey == null)
+                    IdleReason = "waiting for the city identity";
             }
             catch (Exception ex)
             {
@@ -104,9 +125,9 @@ namespace CS2Od
                 return;
             try
             {
-                Directory.CreateDirectory(Store.Directory);
+                Directory.CreateDirectory(SettingsDir);
                 var w = new OdJsonWriter();
-                w.Obj().P("enabled", Settings.Enabled).P("interval_min", Settings.IntervalMin).P("keep_days", Settings.KeepDays).P("budget_ms", Settings.BudgetMs, 2);
+                w.Obj().P("enabled", Settings.Enabled).P("interval_min", Settings.IntervalMin).P("keep_days", Settings.KeepDays).P("max_disk_mb", Settings.MaxDiskMb).P("budget_ms", Settings.BudgetMs, 2);
                 w.Key("classes").Arr();
                 foreach (string c in Settings.Classes) w.Str(c);
                 w.EndArr().EndObj();
@@ -125,6 +146,8 @@ namespace CS2Od
 
         private static int Clamp(int v, int lo, int hi) => v < lo ? lo : v > hi ? hi : v;
 
+        private static int ClampDisk(int v) => v <= 0 ? 0 : Clamp(v, OdConst.MinMaxDiskMb, OdConst.MaxMaxDiskMb);
+
         // ---------------------------------------------------------------- scheduling ----
 
         public void RequestRunNow() { _runNow = true; }
@@ -135,6 +158,8 @@ namespace CS2Od
             LastFrame = frame;
             if (!Settings.Enabled || Cycle != null)
                 return false;
+            if (Cities != null && CityKey == null)
+                return false;           // a load whose city identity is not known yet waits
             if (_runNow || _lastCycleFrame < 0 || frame < _lastCycleFrame || frame >= _nextCycleFrame)
                 return true;
             return false;
@@ -143,6 +168,9 @@ namespace CS2Od
         public void BeginCycle(long frame, double hour, int day, OdZoneMap zones)
         {
             _runNow = false;
+            // the frame goes forward inside one timeline: after a load, or when it jumps back, decide which timeline of the city this is
+            if (_branchCheckPending || (_lastCycleFrame >= 0 && frame + OdStore.BranchToleranceFrames < _lastCycleFrame))
+                ChooseBranch(frame, day);
             SwitchDay(day, frame);
             Current.IntervalMin = Settings.IntervalMin;
             Current.RecordedClasses = (string[])Settings.Classes.Clone();
@@ -238,9 +266,10 @@ namespace CS2Od
         public void OnReload()
         {
             Cycle = null;
+            _branchCheckPending = true;
             if (Current != null)
             {
-                Current.Seen.Clear(); Current.PendingCounts.Clear();
+                Current.ReleaseIdentity();
                 Flush(false);
             }
             _lastCycleFrame = -1;
@@ -259,17 +288,120 @@ namespace CS2Od
                 // a later day closes the one in progress; an earlier one (a restored older save) leaves it open
                 Current.Closed = day > Current.Day;
                 Store.Save(Current, true);
-                Current.Seen.Clear(); Current.PendingCounts.Clear();
+                Store.CellCapacityHint = (int)Math.Min(OdDay.DefaultMaxCells + OdDay.DefaultMaxCells / 4, Current.Cells.Count * 5L / 4);
+                Current.ReleaseIdentity();
             }
-            OdDay d = Store.Get(day, true);
+            OdDay d = Store.GetWrite(day);
             d.Closed = false;
-            d.Seen.Clear(); d.PendingCounts.Clear();
+            d.ReleaseIdentity();
             d.MaxCells = OdDay.DefaultMaxCells;
             Current = d;
-            Store.Evict(day);
+            Store.Evict(d);
             if (Settings.Enabled)
                 Store.Prune(Settings.KeepDays);
+            EnforceDiskCap();
             _cyclesSinceFlush = 0;
+        }
+
+        // ---------------------------------------------------------------- cities and timelines ----
+
+        /// <summary>
+        /// The city the game has loaded (null = its identity is not known yet: nothing is recorded and no city's data is shown). A different city flushes the day in progress and
+        /// re-opens the store on that city's folder; the same city only refreshes its name. Returns true when the store was re-opened.
+        /// </summary>
+        public bool BindCity(OdCityIdentity id)
+        {
+            if (Cities == null)
+                return false;
+            if (id == null || !OdCities.IsValidKey(id.Key))
+            {
+                if (CityKey != null)
+                    UnbindCity();
+                IdleReason = "waiting for the city identity";
+                return false;
+            }
+            if (CityKey == id.Key)
+            {
+                string nm = id.Name ?? Store.Meta.Name;
+                if (Store.Meta.Name != nm || (!string.IsNullOrEmpty(id.Map) && Store.Meta.Map != id.Map))
+                {
+                    Store.Meta.Name = nm;
+                    if (!string.IsNullOrEmpty(id.Map)) Store.Meta.Map = id.Map;
+                    Store.SaveMeta();
+                }
+                Identity = id;
+                return false;
+            }
+            if (CityKey != null)
+                UnbindCity();
+            Store.Now = Cities.Now;
+            Cities.Open(Store, id);
+            CityKey = id.Key;
+            Identity = id;
+            Current = null;
+            Cycle = null;
+            _branchCheckPending = true;
+            _lastCycleFrame = -1;
+            _nextCycleFrame = 0;
+            _cyclesSinceFlush = 0;
+            BranchNotice = null;
+            IdleReason = Settings.Enabled ? "waiting for the first cycle in this city" : "disabled";
+            if (Settings.Enabled)
+                Store.Prune(Settings.KeepDays);
+            EnforceDiskCap();
+            return true;
+        }
+
+        private void UnbindCity()
+        {
+            Cycle = null;
+            if (Current != null)
+            {
+                Current.ReleaseIdentity();
+                Flush(false);
+            }
+            Current = null;
+            CityKey = null;
+            Identity = null;
+            Store.Bind(null);
+            _lastCycleFrame = -1;
+            _nextCycleFrame = 0;
+            _branchCheckPending = true;
+        }
+
+        /// <summary>All of the city's data was deleted (or the day in progress): the next cycle decides the timeline afresh.</summary>
+        public void AfterClear()
+        {
+            Cycle = null;
+            Current = null;
+            _branchCheckPending = true;
+            _lastCycleFrame = -1;
+            _nextCycleFrame = 0;
+        }
+
+        private void ChooseBranch(long frame, int day)
+        {
+            _branchCheckPending = false;
+            if (Current != null)
+                Flush(false);
+            int b = Store.ChooseWriteBranch(frame, day, out bool created);
+            if (created)
+                BranchNotice = "An older save of this city was loaded (frame " + frame + " is before the last recorded frame): recording continues in a new timeline, branch " + b + ", from game day " + day + ".";
+            if (Current != null && Current.Branch != b)
+            {
+                Current.ReleaseIdentity();
+                Current = null;
+            }
+        }
+
+        /// <summary>Applies the overall disk cap (settings MaxDiskMb) over all cities: oldest days of the least recently played city first. Returns the bytes freed.</summary>
+        public long EnforceDiskCap()
+        {
+            if (Cities == null || !Cities.HasDisk || Settings.MaxDiskMb <= 0)
+                return 0;
+            long freed = Cities.EnforceCap(Settings.MaxDiskBytes, Store, CityKey, Current != null ? Current.Branch : Store.WriteBranch, Current != null ? Current.Day : int.MinValue);
+            CapFreedBytes += freed;
+            return freed;
         }
 
         /// <summary>Writes the day in progress (async on a worker thread unless sync).</summary>
@@ -278,7 +410,12 @@ namespace CS2Od
             _cyclesSinceFlush = 0;
             if (Current == null || !Store.HasDisk)
                 return;
-            if (!Current.Dirty && Store.Has(Current.Day) && !sync)
+            if (Cities != null && CityKey != null)
+            {
+                Store.Meta.LastSeen = Cities.NowText();
+                Store.SaveMeta();
+            }
+            if (!Current.Dirty && Store.Has(Current.Branch, Current.Day) && !sync)
                 return;
             Store.Save(Current, !sync);
         }
@@ -301,6 +438,7 @@ namespace CS2Od
             }
             if (Current != null && s.Enabled)
                 Store.Prune(s.KeepDays);
+            EnforceDiskCap();
         }
     }
 }

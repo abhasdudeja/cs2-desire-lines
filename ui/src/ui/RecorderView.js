@@ -1,9 +1,85 @@
 // View 5: the recorder's status and on/off switch, the recorded days, and the data source (real recorder or demo city).
-import { h, useEffect } from "./jsx.js";
+import { h, useEffect, useState } from "./jsx.js";
 import { Btn, Dropdown, Kpi, Message, ShareBar } from "./widgets.js";
 import { fmtInt, fmtNum, fmtMs, fmtBytes, fmtPct, cap, modeColor } from "./widgetsFormat.js";
+import { cityRows, deleteRequest, capOptions } from "../lib/cities.js";
 
 const INTERVALS = [5, 10, 20, 30, 60, 120].map((v) => ({ value: v, label: "every " + v + " game min" }));
+
+// The Cities section: every city with recorded data, the current one first; deleting needs a second click (a confirm step in the row).
+function Cities({ store, st }) {
+  const [confirm, setConfirm] = useState(null); // a city key, or "all": the delete awaiting its confirmation
+  const c = st.cities;
+  const rows = cityRows(c.body);
+  const total = c.body && c.body.total_bytes ? c.body.total_bytes : 0;
+  const doDelete = (key) => {
+    setConfirm(null);
+    store.setRecorder(deleteRequest(key));
+  };
+  if (c.error && !c.body) return <div className="od-neg">{"The city list could not be read: " + c.error}</div>;
+  if (!c.body) return <div className="od-small">Reading the cities...</div>;
+  const nameOf = (key) => {
+    const r = rows.find((x) => x.key === key);
+    return r ? r.name : key;
+  };
+  return (
+    <div>
+      {rows.length === 0 ? (
+        <div className="od-small">No city has recorded data yet.</div>
+      ) : (
+        <table className="od-tbl">
+          <thead>
+            <tr><th>City</th><th className="num">Days</th><th className="num">Size</th><th>Last played</th><th></th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <td title={"folder " + r.key}>
+                  {r.name}
+                  {r.current ? <span className="od-badge real" style={{ display: "inline-block", marginLeft: "6rem" }}>CURRENT</span> : null}
+                  {r.legacy ? <span className="od-small">{" (from before cities were separated)"}</span> : null}
+                  {r.branches > 1 ? <span className="od-small">{" · " + r.branches + " timelines"}</span> : null}
+                </td>
+                <td className="num">{r.days + (r.days ? " (" + r.first_day + "-" + r.last_day + ")" : "")}</td>
+                <td className="num">{fmtBytes(r.bytes)}</td>
+                <td>{r.lastPlayed}</td>
+                <td>
+                  {confirm === r.key ? (
+                    <span>
+                      <Btn small primary onClick={() => doDelete(r.key)} title="Deletes this city's recorded days for good">Yes, delete</Btn>
+                      <Btn small onClick={() => setConfirm(null)}>Cancel</Btn>
+                    </span>
+                  ) : (
+                    <Btn small onClick={() => setConfirm(r.key)} title="Delete the recorded data of this city (the city itself is not touched)">Delete data</Btn>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {confirm && confirm !== "all" ? <div className="od-small od-neg" style={{ marginTop: "4rem" }}>{"Delete all recorded days of " + nameOf(confirm) + "? This cannot be undone."}</div> : null}
+      <div className="od-row" style={{ marginTop: "6rem" }}>
+        <span className="od-small" style={{ marginRight: "8rem" }}>{"Total on disk: " + fmtBytes(total) + ". Cap:"}</span>
+        <Dropdown value={c.body.disk_cap_mb} options={capOptions(c.body.disk_cap_mb)} onChange={(v) => store.setRecorder({ max_disk_mb: v })} width={110} up />
+        {rows.length > 0 ? (
+          confirm === "all" ? (
+            <span>
+              <Btn small primary onClick={() => doDelete("all")} title="Deletes every city's recorded days for good">Yes, delete everything</Btn>
+              <Btn small onClick={() => setConfirm(null)}>Cancel</Btn>
+            </span>
+          ) : (
+            <Btn small onClick={() => setConfirm("all")} title="Delete the recorded data of every city">Delete all data</Btn>
+          )
+        ) : null}
+      </div>
+      {confirm === "all" ? <div className="od-small od-neg" style={{ marginTop: "4rem" }}>Delete the recorded data of ALL cities? This cannot be undone.</div> : null}
+      <div className="od-small" style={{ marginTop: "4rem" }}>
+        {"When the disk cap is exceeded the oldest days of the least recently played city go first. The recorder keeps the newest " + (st.status.body ? st.status.body.keep_days : "14") + " game days of each city."}
+      </div>
+    </div>
+  );
+}
 
 export default function RecorderView({ store, st }) {
   useEffect(() => {
@@ -21,8 +97,11 @@ export default function RecorderView({ store, st }) {
   const demo = st.source === "synthetic";
   const maxTrips = Math.max(1, ...days.map((d) => d.trips));
   const set = (req) => store.setRecorder(req);
+  const city = b.city || (st.days.body && st.days.body.city) || null;
+  const branches = st.days.body && Array.isArray(st.days.body.branches) ? st.days.body.branches : [];
   return (
     <div>
+      {city && city.branch_notice ? <Message kind="warn" title="An older save was loaded">{city.branch_notice}</Message> : null}
       {demo ? (
         <Message kind="warn" title="Demo data">
           The numbers in this panel come from a built-in demo city, not from your game. Either the OD recorder is not running, or demo data is forced in the mod options. The recorder switch below changes the demo store only.
@@ -54,7 +133,12 @@ export default function RecorderView({ store, st }) {
 
       <div className="od-cols" style={{ marginTop: "10rem" }}>
         <div>
-          <div className="od-h3">Recorded days</div>
+          <div className="od-h3">{city && city.name ? "Recorded days of " + city.name : "Recorded days"}</div>
+          {branches.length > 1 ? (
+            <div className="od-small" style={{ marginBottom: "4rem" }}>
+              {"Timelines: " + branches.map((x) => (x.viewed ? "[" : "") + x.id + (x.viewed ? "]" : "") + " (days " + x.first_day + "-" + x.last_day + (x.active ? ", recording" : "") + ")").join(", ") + ". An older save of this city was loaded after later days were recorded, so each timeline keeps its own days."}
+            </div>
+          ) : null}
           {days.length === 0 ? (
             <div className="od-small">No day recorded yet. Switch recording on and let a game day pass.</div>
           ) : (
@@ -72,7 +156,7 @@ export default function RecorderView({ store, st }) {
               <tbody>
                 {[...days].reverse().map((d) => (
                   <tr key={d.day}>
-                    <td>{d.day + (d.closed ? "" : " (open)")}</td>
+                    <td>{d.day + (d.closed ? "" : " (open)") + (d.branch > 1 ? " · timeline " + d.branch : "")}</td>
                     <td className="num">{fmtInt(d.trips)}</td>
                     <td><ShareBar share={d.trips / maxTrips} text="" /></td>
                     <td className="num">{d.cycles}</td>
@@ -107,7 +191,7 @@ export default function RecorderView({ store, st }) {
           )}
           <div className="od-h3">Data source</div>
           <div className="od-small">
-            {demo ? "Demo city (synthetic)." : "Recorded trips of this save."} {b.disk && b.disk.directory ? "Files: " + b.disk.directory : ""}
+            {demo ? "Demo city (synthetic)." : "Recorded trips of " + (city && city.name ? city.name : "this save") + "."} {b.disk && b.disk.directory ? "Files: " + b.disk.directory : ""}
           </div>
           <div style={{ marginTop: "6rem" }}>
             <Btn small onClick={() => store.setDemo(!demo)}>{demo ? "Try recorded data" : "Show demo data"}</Btn>
@@ -115,6 +199,8 @@ export default function RecorderView({ store, st }) {
           {b.last_error ? <div className="od-neg" style={{ marginTop: "6rem" }}>{"Recorder error: " + b.last_error}</div> : null}
         </div>
       </div>
+      <div className="od-h3" style={{ marginTop: "10rem" }}>Cities</div>
+      <Cities store={store} st={st} />
     </div>
   );
 }

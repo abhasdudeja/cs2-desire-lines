@@ -19,7 +19,7 @@ An in-game window (toolbar button at the top left + a hotkey) on top of the OD r
 
 | Part | Path | Notes |
 |---|---|---|
-| Data seam | `src/CS2Od/Ui/IOdUiData.cs` | days / matrix / spider / compare / status / set_recorder, all JSON text in and out |
+| Data seam | `src/CS2Od/Ui/IOdUiData.cs` | days / cities / matrix / spider / compare / status / set_recorder, all JSON text in and out |
 | Real data | `OdUiDataReal.cs` + `OdUiDataService.cs` | `CS2Od.OdService.Instance` through the query dictionary of its reads (`OdUiQuery.Parse`) |
 | Demo data | `OdUiDataSynthetic.cs` | a deterministic demo city (10 districts + outside, days 20..23, gravity model) loaded into an in-memory `OdStore`; the real OD query code runs over it, so every filter behaves like the real thing |
 | UI system | `OdUiSystem.cs` | `UISystemBase` at `SystemUpdatePhase.UIUpdate`, bindings below, hotkey poll, export writer |
@@ -57,7 +57,7 @@ joined with `,`, zone lists with `;`). Reply = the **body** of the matching read
 | `Spider(f)` | the above + `zone, direction, top_n, radar` | `od_spider` body: `centre`, `out` / `in` partner lists (trips, mode split, share, x/z, distance, bearing), `radar` block with axes `modes purposes time_of_day compass typology` |
 | `Compare(f)` | `day_a, day_b` + shared filters, `top, sort, per_day` | `od_compare` body: `a`/`b` totals, `rows` (a, b, delta, delta_pct, share_a/b, share_delta_pp), `mode_share`, `zones.gained/lost` |
 | `Status()` | none | `od_status` body |
-| `SetRecorder(r)` | `enabled, interval_game_minutes, classes, keep_days, flush, run_now` | recorder-settings body (settings, `applied`, `status`) |
+| `SetRecorder(r)` | `enabled, interval_game_minutes, classes, keep_days, max_disk_mb, flush, run_now, delete_city + confirm` | recorder-settings body (settings, `applied`, `status`) |
 
 The panel's own filter model (`src/lib/filters.js`, `DEFAULT_FILTER`) and its mapping:
 
@@ -80,10 +80,10 @@ The panel's own filter model (`src/lib/filters.js`, `DEFAULT_FILTER`) and its ma
 | `panelOpen` | C# to JS | bool | window open (hotkey and button both flip it) |
 | `source` | C# to JS | string | `real` or `synthetic` (the panel shows a DEMO DATA badge) |
 | `state` | C# to JS | string | last saved filters JSON (survives a city reload within the session) |
-| `days`, `matrix`, `spider`, `compare`, `status`, `recorder` | C# to JS | string | envelope `{"seq","kind","ms","source","body"}` of the newest answer of that read |
+| `days`, `cities`, `matrix`, `spider`, `compare`, `status`, `recorder` | C# to JS | string | envelope `{"seq","kind","ms","source","body"}` of the newest answer of that read |
 | `exportResult` | C# to JS | string | envelope with `body` = `{"ok","kind","path","bytes"}` or `{"ok":false,"error"}` |
 | `Toggle()`, `SetOpen(bool)` | JS to C# | trigger | window |
-| `Request(int seq, string kind, string filterJson)` | JS to C# | trigger | `kind` = days / matrix / spider / compare / status / recorder |
+| `Request(int seq, string kind, string filterJson)` | JS to C# | trigger | `kind` = days / cities / matrix / spider / compare / status / recorder |
 | `Export(int seq, string kind, string stem, string content)` | JS to C# | trigger | `kind` = csv / json; the C# side adds a timestamp and the extension |
 | `SaveState(string)`, `SetDemo(bool)` | JS to C# | trigger | remember filters / force the demo city |
 
@@ -174,6 +174,10 @@ Build first: `npm run build` in `ui`, `dotnet build src/CS2Od -c Release` (deplo
 | 15 | Load a different save | panel still opens; filters remembered; no UI error in `Player.log` |
 | 16 | Resolution 1080p and 4K | same proportions, text readable |
 | 17 | With no recorded day (fresh install, recorder OFF) and demo off | friendly "No trips match" / "Loading" messages, no console errors |
+| 18 | Load a second city (a new game, or another playthrough) and open the panel | the header badge shows that city's name; Recorded days is empty or its own; the first city's days are not listed |
+| 19 | Recorder tab, Cities section | both cities listed, the loaded one marked CURRENT (last played "now"), the other with its days, size and last-played time; Total on disk and the cap dropdown |
+| 20 | Delete data of the NON-current city: click it, read the confirm text, click "Yes, delete" | the row disappears and its folder is gone from `ModsData/CS2Od/od`; the current city's days are untouched |
+| 21 | Load an older autosave of a city after recording past it, let one cycle run | the note "An older save was loaded", a Timelines line under Recorded days, a `.b2` day file in the city folder; loading the newest save again continues timeline 1 |
 
 If the button is missing: the module did not register (item 1 of section 9); also read `Logs/UI.log`. If the window is blank: the panel logs `[CS2Od] ...` messages
 with `console.error` (visible in the game's UI DevTools, which the modding wiki describes for the `--uiDeveloperMode` launch option; not tried here); `could not start the OD panel`

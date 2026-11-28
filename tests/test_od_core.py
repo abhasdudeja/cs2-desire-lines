@@ -44,7 +44,7 @@ def od_files():
 class SourceLayoutTest(unittest.TestCase):
     def test_the_od_files_exist(self):
         names = {f.name for f in od_files()}
-        for n in ("OdModel.cs", "OdJson.cs", "OdZones.cs", "OdTypology.cs", "OdStore.cs", "OdRecorder.cs", "OdFilter.cs", "OdQueries.cs", "OdService.cs", "OdRecorderSystem.cs",
+        for n in ("OdModel.cs", "OdJson.cs", "OdZones.cs", "OdTypology.cs", "OdStore.cs", "OdCities.cs", "OdRecorder.cs", "OdFilter.cs", "OdQueries.cs", "OdService.cs", "OdRecorderSystem.cs",
                   "OdRecorderSystem.Decode.cs"):
             self.assertIn(n, names)
 
@@ -81,6 +81,22 @@ class SourceLayoutTest(unittest.TestCase):
                        "public string SetEnabled(bool enabled)", "public string Configure(OdRecorderRequest r)", "public OdFilter NewFilter(",
                        "Matrix(OdFilter.ParseMatrix(q, Store))", "Spider(OdFilter.ParseSpider(q, Store))", "OdFilter.ParseCompare(q, Store, out OdFilter b)"):
             self.assertIn(needle, svc)
+
+    def test_the_city_identity_is_read_only_on_the_ecs_side(self):
+        # the game-free core never names a game type; the one place that reads the game's session id is the recorder system, and it only reads
+        system = strip_comments((OD / "OdRecorderSystem.cs").read_text(encoding="utf-8"))
+        self.assertIn("Game.PSI.Telemetry.GetCurrentSession()", system)
+        self.assertIn("CityConfigurationSystem", system)
+        cities = strip_comments((OD / "OdCities.cs").read_text(encoding="utf-8"))
+        self.assertNotIn("Telemetry", cities)
+        self.assertIn("IsValidKey", cities)
+
+    def test_day_files_are_never_written_outside_a_city_folder(self):
+        # the store takes its folder from Bind / the catalog: no code path builds a day file name in the data root except the legacy migration
+        for f in od_files():
+            text = strip_comments(f.read_text(encoding="utf-8"))
+            for m in re.finditer(r"Path\.Combine\(([^;]*?)FileName\(", text):
+                self.assertNotRegex(m.group(1), r"DataRoot", f.name)
 
     def test_no_entity_id_is_part_of_the_stored_key(self):
         # the persisted cell key is names interned per day; the entity only appears in the transient identity hash of the decoder

@@ -178,6 +178,14 @@ namespace CS2Od
             for (int i = 0; i < OdConst.Slices; i++) w.Str(OdClock.SliceLabel(i));
             w.EndArr();
             w.P("directory", store.Directory);
+            w.Key("city").Obj().P("key", store.Meta.Key).P("name", store.Meta.Name).P("map", store.Meta.Map).P("source", store.Meta.Source)
+                .P("first_seen", store.Meta.FirstSeen).P("last_seen", store.Meta.LastSeen).P("game_version", store.Meta.GameVersion).EndObj();
+            w.P("branch", store.EffectiveViewBranch);
+            w.Key("branches").Arr();
+            foreach (OdBranchInfo b in store.Branches())
+                w.Obj().P("id", b.Id).P("parent", b.Parent).P("fork_day", b.ForkDay).P("created", b.Created).P("active", b.Active).P("viewed", b.Viewed).P("days", b.Days)
+                    .P("first_day", b.FirstDay).P("last_day", b.LastDay).P("trips", b.Trips).P("bytes", b.Bytes).P("first_frame", b.FirstFrame).P("last_frame", b.LastFrame).EndObj();
+            w.EndArr();
             if (store.LastIoError != null)
                 w.P("io_error", store.LastIoError);
             w.Key("days").Arr();
@@ -185,7 +193,7 @@ namespace CS2Od
             foreach (OdDayInfo i in store.Days())
             {
                 bytes += i.Bytes;
-                w.Obj().P("day", i.Day).P("trips", i.Trips).P("est", i.Est, 1).P("cycles", i.Cycles).P("cells", i.Cells).P("zones", i.Zones)
+                w.Obj().P("day", i.Day).P("branch", i.Branch).P("trips", i.Trips).P("est", i.Est, 1).P("cycles", i.Cycles).P("cells", i.Cells).P("zones", i.Zones)
                     .P("closed", i.Closed).P("in_memory", i.InMemory).P("bytes", i.Bytes).P("interval_min", i.IntervalMin)
                     .P("first_frame", i.FirstFrame).P("last_frame", i.LastFrame);
                 w.Key("classes").Arr();

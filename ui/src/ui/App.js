@@ -94,13 +94,26 @@ function ExportBar({ store, st }) {
   );
 }
 
+/** The city the panel shows: from the recorder status when it is loaded, else from the days answer (null while neither is known). */
+export function currentCity(st) {
+  const sc = st.status && st.status.body && st.status.body.city;
+  const dc = st.days && st.days.body && st.days.body.city;
+  const c = sc && sc.name ? sc : dc && dc.name ? dc : null;
+  if (!c) return null;
+  const branch = st.days && st.days.body && st.days.body.branch ? st.days.body.branch : sc && sc.view_branch ? sc.view_branch : 1;
+  const count = st.days && st.days.body && Array.isArray(st.days.body.branches) ? st.days.body.branches.length : 1;
+  return { name: c.name, branch, branches: count };
+}
+
 function Header({ st }) {
   const demo = st.source === "synthetic";
   const rec = st.status.body ? st.status.body.enabled : null;
+  const city = currentCity(st);
   return (
     <div className="od-root" style={{ display: "flex", flexDirection: "row", alignItems: "center", width: "100%" }}>
       <span style={{ fontSize: "16rem", fontWeight: 600 }}>Origin - Destination</span>
       {demo ? <span className="od-badge demo" title="The numbers come from a built-in demo city">DEMO DATA</span> : <span className="od-badge real">RECORDED</span>}
+      {city ? <span className="od-badge city" title="The city whose recorded days this panel shows">{city.name + (city.branches > 1 ? " · timeline " + city.branch + "/" + city.branches : "")}</span> : null}
       {rec !== null ? <span className={"od-badge rec" + (rec ? " on" : "")}>{rec ? "RECORDING" : "RECORDER OFF"}</span> : null}
     </div>
   );

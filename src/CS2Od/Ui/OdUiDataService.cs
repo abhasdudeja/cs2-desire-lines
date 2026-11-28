@@ -29,6 +29,7 @@ namespace CS2Od.Ui
         }
 
         public string Days() => Run(s => s.Days());
+        public string Cities() => Run(s => s.Cities());
         public string Matrix(string filterJson) => Run(s => s.Matrix(OdUiQuery.Parse(filterJson)));
         public string Spider(string filterJson) => Run(s => s.Spider(OdUiQuery.Parse(filterJson)));
         public string Compare(string filterJson) => Run(s => s.Compare(OdUiQuery.Parse(filterJson)));

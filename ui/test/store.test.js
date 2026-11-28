@@ -229,3 +229,19 @@ test("the hotkey path: the host reports open and the store loads", () => {
   assert.equal(store.getState().open, true);
   assert.equal(host.lastRequest("days").kind, "days");
 });
+
+test("a different loaded city drops what the panel holds and reads again", () => {
+  const { host, store } = setup({ open: true, source: "real", state: "", city: "aaa:1" });
+  store.setOpen(true);
+  host.reply("days", fx("days"));
+  assert.ok(store.getState().days.body);
+  const before = host.log.requests.filter((r) => r.kind === "days").length;
+  host.emit("city", "aaa:1");
+  assert.equal(host.log.requests.filter((r) => r.kind === "days").length, before, "the same city changes nothing");
+  assert.ok(store.getState().days.body);
+  host.emit("city", "bbb:1");
+  assert.equal(store.getState().days.body, null, "the old city's days are dropped");
+  assert.equal(host.log.requests.filter((r) => r.kind === "days").length, before + 1, "and read again, the panel being open");
+  host.emit("city", "bbb:2");
+  assert.equal(host.log.requests.filter((r) => r.kind === "days").length, before + 1, "a second change while the first read is in flight queues no extra read");
+});

@@ -6,7 +6,7 @@ async function post(path, body) {
   return res.text();
 }
 
-const PATH = { days: "days", matrix: "matrix", spider: "spider", compare: "compare", status: "status", recorder: "recorder" };
+const PATH = { days: "days", cities: "cities", matrix: "matrix", spider: "spider", compare: "compare", status: "status", recorder: "recorder" };
 
 export function createPreviewHost({ latencyMs = 0 } = {}) {
   const handlers = {};
@@ -25,7 +25,7 @@ export function createPreviewHost({ latencyMs = 0 } = {}) {
       const run = async () => {
         let body;
         try {
-          const text = await post(PATH[kind], kind === "days" || kind === "status" ? "" : JSON.stringify(query || {}));
+          const text = await post(PATH[kind], kind === "days" || kind === "status" || kind === "cities" ? "" : JSON.stringify(query || {}));
           body = JSON.parse(text);
         } catch (e) {
           body = { error: "preview server unreachable: " + e.message, kind: "internal" };

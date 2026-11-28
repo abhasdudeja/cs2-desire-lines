@@ -14,6 +14,9 @@ It is now the source of truth for the OD code. Release blockers and open decisio
   destination (district zone, 500 m cell or outside connection, building typology), transit lines and passengers, counts each trip once per day, and keeps one compressed file per game day.
 * **Panel** (toolbar button, hotkey **Ctrl+Shift+O**, rebindable in the options): ranked OD table with filters (day or range, 2-hour slices, zones, mode, purpose, origin / destination typology,
   transit line, measure), spider (desire-line) map, radar charts, day A against day B comparison, recorder status and switch, CSV / JSON export.
+* **Data per city.** Every city (playthrough) records into its own folder `ModsData/CS2Od/od/<city key>/`, keyed by the game's session id, so two cities never mix; loading an older save of the same city starts a new timeline
+  instead of adding to the old days. The Recorder tab lists all cities (name, days, size, last played), deletes one city's data or all (with a confirm step) and sets the overall disk cap (default 500 MB, the oldest days of the
+  least recently played city go first); the keep-days setting applies to each city on its own. See [docs/OD_STORE.md](docs/OD_STORE.md) section 3.
 * **World tab.** Draws the panel's current view as desire lines (arcs) in the 3D city, up to 150 curves, coloured by mode; off until switched on.
 * **Road flow.** Draws, on the roads themselves, how many distinct trips used each road piece over a rolling window of recorder cycles, with a colour legend; off until switched on.
 * No HTTP server, no write actions, nothing written into the save.
@@ -71,7 +74,8 @@ tracker and trip-filter parity), and `node --test` in `ui/` (needs `npm install`
   A walker is seen once, usually before its transit leg is known, and after boarding it is a rider aboard a vehicle (skipped by design). Zone, typology, mode and purpose are unaffected.
 * **`est` / `coverage`.** For walkers (any mover without a path duration) the expansion estimate equals the count, so coverage reads 1.0 trivially: it is not a completeness measure.
 * A recorder cycle is a snapshot: trips shorter than the interval can be missed. Entity ids change on a load, so a trip under way across a save load is counted again.
-* Data is not yet keyed by city or save: two cities, or a restored older save, mix in the same day file ([docs/TODO_RELEASE.md](docs/TODO_RELEASE.md) item 1). The synthetic demo city is still
+* Data is keyed by city (the game's session id): a save from a very old game version has none and gets a new city folder at each load until it is re-saved, and which timeline an older save belongs to is decided from frames
+  alone ([docs/OD_STORE.md](docs/OD_STORE.md) 3.1 and 3.4; the identity itself is not yet verified in the game). The synthetic demo city is still
   reachable when no real store exists. All text is English literals (no localisation yet). The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
 
 The full list: [docs/OD_STORE.md](docs/OD_STORE.md) section 5.

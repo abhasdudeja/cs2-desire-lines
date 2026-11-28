@@ -17,6 +17,10 @@ namespace CS2Od.Ui
         /// <summary>od_days body: the recorded days, slice labels, per-class coverage.</summary>
         string Days();
 
+        /// <summary>od_cities body: every city with recorded data (key, name, days, bytes, last played), the current one, the disk cap. Deleting goes through SetRecorder
+        /// ({"delete_city":"&lt;key&gt;|all","confirm":"delete_city"}).</summary>
+        string Cities();
+
         /// <summary>od_matrix body for the filter (zone-pair rows, extra dimensions through "by", zones with centroids).</summary>
         string Matrix(string filterJson);
 

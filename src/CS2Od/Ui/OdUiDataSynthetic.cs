@@ -137,6 +137,9 @@ namespace CS2Od.Ui
         private static OdService Build()
         {
             var store = new OdStore(null);
+            store.Meta.Key = "demo";
+            store.Meta.Name = "Demo city";
+            store.Meta.Source = "demo";
             var core = new OdRecorderCore(store);
             var svc = new OdService(store, core) { CityActive = true, Frame = 5000000, Day = 23, Hour = 15.5 };
             foreach (DayPlan plan in Plans)

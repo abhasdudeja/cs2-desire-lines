@@ -13,7 +13,7 @@ namespace CS2Od.Ui
     /// The OD panel's UI system (UISystemBase, registered at SystemUpdatePhase.UIUpdate in Mod.cs). It owns the bindings the JS module reads and the triggers it calls
     /// (group "CS2Od"; names and shapes in docs/OD_UI.md) and talks to the data only through IOdUiData.
     ///
-    ///   values  (C# to JS): panelOpen bool, source string, state string, days / matrix / spider / compare / status / recorder / exportResult (each an envelope JSON string)
+    ///   values  (C# to JS): panelOpen bool, source string, city string (the loaded city + timeline), state string, days / cities / matrix / spider / compare / status / recorder / exportResult (each an envelope JSON string)
     ///   triggers (JS to C#): Toggle(), SetOpen(bool), Request(int seq, string kind, string filterJson), Export(int seq, string kind, string stem, string content), SaveState(string json), SetDemo(bool)
     ///
     /// Envelope of an answer: {"seq":N,"kind":"matrix","ms":1.2,"source":"real","body":{the od_matrix body}}; the JS side matches seq to drop stale answers.
@@ -32,8 +32,9 @@ namespace CS2Od.Ui
 
         private ValueBinding<bool> _panelOpen;
         private ValueBinding<string> _source;
+        private ValueBinding<string> _city;
         private ValueBinding<string> _state;
-        private ValueBinding<string> _days, _matrix, _spider, _compare, _status, _recorder, _exportResult;
+        private ValueBinding<string> _days, _cities, _matrix, _spider, _compare, _status, _recorder, _exportResult;
 
         private IOdUiData _real;
         private IOdUiData _synthetic;
@@ -59,7 +60,9 @@ namespace CS2Od.Ui
             _panelOpen = new ValueBinding<bool>(Group, "panelOpen", s_Open);
             _source = new ValueBinding<string>(Group, "source", "synthetic");
             _state = new ValueBinding<string>(Group, "state", s_State);
+            _city = new ValueBinding<string>(Group, "city", "");
             _days = Str("days");
+            _cities = Str("cities");
             _matrix = Str("matrix");
             _spider = Str("spider");
             _compare = Str("compare");
@@ -69,7 +72,9 @@ namespace CS2Od.Ui
             AddBinding(_panelOpen);
             AddBinding(_source);
             AddBinding(_state);
+            AddBinding(_city);
             AddBinding(_days);
+            AddBinding(_cities);
             AddBinding(_matrix);
             AddBinding(_spider);
             AddBinding(_compare);
@@ -95,6 +100,19 @@ namespace CS2Od.Ui
             string src = Data.Source;
             if (_source.value != src)
                 _source.Update(src);
+            // the loaded city (and its timeline): when it changes the panel drops what it holds and reads again
+            string city = CityToken(src);
+            if (_city.value != city)
+                _city.Update(city);
+        }
+
+        /// <summary>"" while no city is bound, "demo" for the demo city, else the city key and the branch being recorded into.</summary>
+        private static string CityToken(string source)
+        {
+            OdService svc = OdService.Instance;
+            if (source != "real" || svc == null)
+                return source == "real" ? "" : "demo";
+            return svc.Core.CityKey == null ? "" : svc.Core.CityKey + ":" + svc.Store.WriteBranch;
         }
 
         private void ProxyActionPoll()
@@ -151,6 +169,7 @@ namespace CS2Od.Ui
                 switch (kind)
                 {
                     case "days": body = data.Days(); target = _days; break;
+                    case "cities": body = data.Cities(); target = _cities; break;
                     case "matrix": body = data.Matrix(filterJson); target = _matrix; break;
                     case "spider": body = data.Spider(filterJson); target = _spider; break;
                     case "compare": body = data.Compare(filterJson); target = _compare; break;
@@ -163,7 +182,7 @@ namespace CS2Od.Ui
             {
                 // IOdUiData never throws by contract; this is the net under a faulty implementation. Answer the matching binding with an error body.
                 body = OdUiQuery.Error("internal", ex.Message);
-                target = kind == "days" ? _days : kind == "matrix" ? _matrix : kind == "spider" ? _spider : kind == "compare" ? _compare : kind == "recorder" ? _recorder : _status;
+                target = kind == "days" ? _days : kind == "cities" ? _cities : kind == "matrix" ? _matrix : kind == "spider" ? _spider : kind == "compare" ? _compare : kind == "recorder" ? _recorder : _status;
             }
             target.Update(Envelope(seq, kind, sw.Elapsed.TotalMilliseconds, data.Source, body));
         }

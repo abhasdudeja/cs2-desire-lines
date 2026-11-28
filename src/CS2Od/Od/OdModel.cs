@@ -47,6 +47,10 @@ namespace CS2Od
         public const int MaxIntervalMin = 720;
         public const int DefaultKeepDays = 14;
         public const int MaxKeepDays = 120;
+        /// <summary>Overall cap of the mod's day files over ALL cities, in MB (0 = no cap). The oldest days of the least recently played city go first.</summary>
+        public const int DefaultMaxDiskMb = 500;
+        public const int MinMaxDiskMb = 50;
+        public const int MaxMaxDiskMb = 100000;
         public const double DefaultBudgetMs = 2.5;
         public const double MaxBudgetMs = 3.0;
         public const int DefaultMemoryDays = 4;
@@ -208,8 +212,14 @@ namespace CS2Od
         public bool Enabled;
         public int IntervalMin = OdConst.DefaultIntervalMin;
         public int KeepDays = OdConst.DefaultKeepDays;
+        public int MaxDiskMb = OdConst.DefaultMaxDiskMb;
         public double BudgetMs = OdConst.DefaultBudgetMs;
         public string[] Classes = (string[])OdConst.DefaultClasses.Clone();
+
+        public long MaxDiskBytes => MaxDiskMb <= 0 ? 0 : MaxDiskMb * 1048576L;
+
+        /// <summary>0 (no cap) or MinMaxDiskMb..MaxMaxDiskMb.</summary>
+        public static bool ValidMaxDiskMb(int v) => v == 0 || (v >= OdConst.MinMaxDiskMb && v <= OdConst.MaxMaxDiskMb);
 
         public double IntervalFrames => IntervalMin * OdConst.FramesPerGameMinute;
 
