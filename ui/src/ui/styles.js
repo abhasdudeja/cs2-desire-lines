@@ -14,7 +14,28 @@ export const CSS = `
 .od-tab:hover{color:#fff;background:rgba(255,255,255,.06)}
 .od-tab.on{color:#fff;border-bottom-color:#5aa9ff;background:rgba(90,169,255,.12)}
 .od-spacer{flex:1 1 auto}
+/* drawn symbols (the game's font lacks the arrow, check and symbol glyphs: they must be shapes, see docs/COHTML_NOTES.md). A chevron is a square with two borders, turned */
+.od-chev{display:block;width:6rem;height:6rem;flex:0 0 6rem;border-right:2rem solid #9fb0cc;border-bottom:2rem solid #9fb0cc}
+.od-chev.down{transform:rotate(45deg)}
+.od-chev.up{transform:rotate(-135deg)}
+.od-chev.right{transform:rotate(-45deg)}
+.od-chev.left{transform:rotate(135deg)}
+.od-gc.sorted .od-chev{border-color:#fff}
+.od-tick{display:block;width:4rem;height:8rem;flex:0 0 8rem;margin-top:-2rem;border-right:2rem solid #fff;border-bottom:2rem solid #fff;transform:rotate(45deg)}
+.od-swap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:10rem;height:14rem;margin-right:8rem;flex:0 0 10rem}
+.od-swap>.od-chev{border-color:#e8edf7;width:5rem;height:5rem;flex:0 0 5rem}
+.od-swap>.od-chev.up{margin-bottom:-1rem;margin-top:3rem}
+.od-swap>.od-chev.down{margin-top:2rem;margin-bottom:2rem}
+.od-cross{position:relative;display:block;width:12rem;height:12rem;flex:0 0 12rem}
+.od-cross>i{display:block;position:absolute;left:-1rem;top:5rem;width:14rem;height:2rem;background:#e8edf7}
+.od-cross>i.a{transform:rotate(45deg)}
+.od-cross>i.b{transform:rotate(-45deg)}
+.od-sep{display:block;width:1rem;height:12rem;flex:0 0 1rem;margin:0 9rem;background:rgba(255,255,255,.3)}
+/* text with elements inside (tRich): a flex row, every text piece is its own item whose leading / trailing space is a margin (cohtml drops the space at an element boundary) */
+.od-rich{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;min-width:0}
+.od-rt{display:block}
 .od-summary{padding:6rem 12rem;color:#aeb9cf;font-size:12rem;min-height:30rem;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap}
+.od-sumpart{flex:0 1 auto}
 .od-summary b{color:#fff;font-weight:600}
 .od-content{flex:1 1 0;min-height:0;position:relative}
 .od-content-in{padding:4rem 12rem 10rem 12rem}
@@ -35,14 +56,14 @@ export const CSS = `
 .od-dd{position:relative;display:block;margin-right:6rem;margin-bottom:4rem;max-width:100%}
 .od-dd-b{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-width:120rem;padding:5rem 9rem;border-radius:5rem;background:rgba(255,255,255,.09);border:1rem solid rgba(255,255,255,.18);color:#e8edf7;cursor:pointer;font-size:12.5rem}
 .od-dd-b:hover{background:rgba(255,255,255,.17)}
-.od-dd-b .car{margin-left:8rem;color:#8d9bb8;font-size:9rem}
+.od-dd-b>.od-chev{margin-left:8rem;margin-top:-3rem}
 .od-dd-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:40}
 .od-dd-l{position:absolute;left:0;top:100%;margin-top:2rem;min-width:100%;max-height:260rem;z-index:41;background:#1b2740;border:1rem solid rgba(255,255,255,.28);border-radius:5rem;box-shadow:0 6rem 20rem rgba(0,0,0,.6)}
 .od-dd-l.up{top:auto;bottom:100%;margin-top:0;margin-bottom:2rem}
 .od-dd-i{display:flex;flex-direction:row;align-items:center;padding:5rem 10rem;cursor:pointer;color:#dfe6f4;white-space:nowrap;font-size:12.5rem}
 .od-dd-i:hover{background:rgba(90,169,255,.25)}
 .od-dd-i.on{color:#fff;background:rgba(90,169,255,.18)}
-.od-ck{width:13rem;height:13rem;border-radius:3rem;border:1rem solid rgba(255,255,255,.5);margin-right:7rem;flex:0 0 13rem;display:flex;align-items:center;justify-content:center;font-size:10rem;color:#fff}
+.od-ck{width:13rem;height:13rem;border-radius:3rem;border:1rem solid rgba(255,255,255,.5);margin-right:7rem;flex:0 0 13rem;display:flex;align-items:center;justify-content:center}
 .od-ck.on{background:#3a78d6;border-color:#5aa9ff}
 .od-seg{display:flex;flex-direction:row;border:1rem solid rgba(255,255,255,.2);border-radius:5rem;overflow:hidden;margin-right:6rem;margin-bottom:4rem}
 .od-seg>div{padding:4rem 10rem;cursor:pointer;color:#bac5db;font-size:12rem;background:rgba(255,255,255,.05);border-right:1rem solid rgba(255,255,255,.12)}
@@ -68,14 +89,31 @@ export const CSS = `
 .od-badge.city{background:rgba(120,170,255,.25);color:#e8f0ff;max-width:260rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .od-badge.rec{background:rgba(255,255,255,.14);color:#dfe6f4}
 .od-badge.rec.on{background:#d9453a;color:#fff}
-.od-tbl{width:100%;border-collapse:collapse;font-size:12.5rem}
-.od-tbl th{position:relative;text-align:left;padding:6rem 8rem;color:#9fb0cc;font-weight:600;font-size:11.5rem;border-bottom:1rem solid rgba(255,255,255,.2);cursor:pointer;white-space:nowrap;background:rgba(24,32,50,.98)}
-.od-tbl th.num,.od-tbl td.num{text-align:right}
-.od-tbl th:hover{color:#fff}
-.od-tbl th.sorted{color:#fff}
-.od-tbl td{padding:4rem 8rem;border-bottom:1rem solid rgba(255,255,255,.06);vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200rem}
-.od-tbl tr:hover td{background:rgba(255,255,255,.06)}
-.od-tbl tr.hl td{background:rgba(90,169,255,.18)}
+/* The "table": flex rows (cohtml does no table layout, see docs/COHTML_NOTES.md). A row is a flex row, a cell is a block with a fixed (flex: 0 0 Nrem) or flexible (flex: G 1 0) width set inline by ui/grid.js */
+.od-gt{width:100%;font-size:12.5rem}
+.od-gr{display:flex;flex-direction:row;align-items:center;border-bottom:1rem solid rgba(255,255,255,.06)}
+.od-gr:hover{background:rgba(255,255,255,.06)}
+.od-gr.hl{background:rgba(90,169,255,.18)}
+.od-gr.head{border-bottom:1rem solid rgba(255,255,255,.2);background:rgba(24,32,50,.98)}
+.od-gr.head:hover{background:rgba(24,32,50,.98)}
+.od-gc{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4rem 8rem}
+.od-gc.num{text-align:right}
+.od-gc.fx{display:flex;flex-direction:row;align-items:center}
+.od-gc.fx>*{flex:0 0 auto}
+.od-gc.fx>.od-grow{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-gr.head .od-gc{padding:6rem 8rem;color:#9fb0cc;font-weight:600;font-size:11.5rem}
+.od-gr.head .od-gc.sortable{cursor:pointer}
+.od-gr.head .od-gc.sortable:hover{color:#fff}
+.od-gr.head .od-gc.sorted{color:#fff}
+.od-gsort{display:flex;flex-direction:row;align-items:center}
+.od-gc.num .od-gsort{justify-content:flex-end}
+.od-gsort>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-gsort>.od-chev{margin-left:7rem}
+.od-mode{display:flex;flex-direction:row;align-items:center}
+.od-mode>.od-dot{margin-right:6rem}
+.od-mode>.od-grow{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-gc .od-share,.od-gc .od-bar{min-width:0}
+.od-ml{margin-left:8rem}
 .od-link{color:#9cc8ff;cursor:pointer}
 .od-link:hover{text-decoration:underline;color:#fff}
 .od-bar{display:flex;flex-direction:row;height:10rem;border-radius:3rem;overflow:hidden;background:rgba(255,255,255,.08);min-width:90rem}
@@ -94,8 +132,17 @@ export const CSS = `
 .od-li .od-bar{min-width:0}
 .od-li .rk{width:18rem;flex:0 0 18rem;color:#8d9bb8;font-size:11rem}
 .od-hover{min-height:36rem;margin-top:6rem;padding:6rem 10rem;border-radius:5rem;background:rgba(255,255,255,.06);font-size:12.5rem;color:#dfe6f4}
-.od-svg{display:block;width:100%;background:rgba(10,15,28,.55);border-radius:7rem;border:1rem solid rgba(255,255,255,.08)}
-.od-svg text{fill:#e8edf7;font-size:12px;font-family:inherit}
+.od-svg{display:block;position:absolute;left:0;top:0}
+.od-svgbox{position:relative;overflow:hidden;max-width:100%;background:rgba(10,15,28,.55);border-radius:7rem}
+.od-lab{pointer-events:none;position:absolute;font-size:11.5rem;line-height:14rem;height:14rem;white-space:nowrap;color:#e8edf7;overflow:hidden}
+.od-lab>span{background:rgba(10,15,28,.72);padding:0 3rem;border-radius:3rem}
+.od-lab.b{font-weight:700}
+.od-lab.dim{font-size:9rem;color:#8d9bb8}
+.od-lab.dim>span{background:transparent;padding:0}
+.od-lab.start{text-align:left}
+.od-lab.middle{text-align:center}
+.od-lab.end{text-align:right}
+.od-lab.click>span{pointer-events:auto;cursor:pointer}
 .od-legend{display:flex;flex-direction:row;flex-wrap:wrap;margin:4rem 0 2rem 0}
 .od-legend>div{display:flex;flex-direction:row;align-items:center;margin-right:12rem;font-size:11.5rem;color:#c3cde0}
 .od-kpis{display:flex;flex-direction:row;flex-wrap:wrap;margin:2rem 0 8rem 0}

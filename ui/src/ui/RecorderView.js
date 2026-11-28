@@ -1,5 +1,6 @@
 // View 5: the recorder's status and on/off switch, the recorded days, and the data source (real recorder or demo city).
-import { h, useEffect, useState } from "./jsx.js";
+import { h, Fragment, useEffect, useState } from "./jsx.js";
+import { Grid, GridHead, GridRow } from "./grid.js";
 import { Btn, Dropdown, Kpi, Message, ShareBar } from "./widgets.js";
 import { fmtInt, fmtNum, fmtMs, fmtBytes, fmtPct, modeLabel, modeColor } from "./widgetsFormat.js";
 import { t } from "./i18nUi.js";
@@ -11,10 +12,20 @@ const intervalOption = (v) => ({ value: v, label: t("Recorder.Interval.Option", 
 // "[2] (days 40-52, recording)": the viewed timeline is in brackets.
 const timelineLabel = (x) => t(x.active ? "Recorder.Timelines.ItemActive" : "Recorder.Timelines.Item", { ID: x.viewed ? "[" + x.id + "]" : String(x.id), FIRST: String(x.first_day), LAST: String(x.last_day) });
 
+// columns of the Cities list (ui/grid.js): the city cell and the action cell hold several inline parts, so they are flex cells
+const cityCols = () => [
+  { id: "city", grow: 3, fx: true, label: t("Cities.Col.City") },
+  { id: "days", w: 110, num: true, label: t("Cities.Col.Days") },
+  { id: "size", w: 76, num: true, label: t("Cities.Col.Size") },
+  { id: "last", w: 120, label: t("Cities.Col.LastPlayed") },
+  { id: "act", w: 190, fx: true, label: "" },
+];
+
 // The Cities section: every city with recorded data, the current one first; deleting needs a second click (a confirm step in the row).
 function Cities({ store, st }) {
   const [confirm, setConfirm] = useState(null); // a city key, or "all": the delete awaiting its confirmation
   const c = st.cities;
+  const cols = cityCols();
   const rows = cityRows(c.body);
   const total = c.body && c.body.total_bytes ? c.body.total_bytes : 0;
   const doDelete = (key) => {
@@ -32,36 +43,35 @@ function Cities({ store, st }) {
       {rows.length === 0 ? (
         <div className="od-small">{t("Cities.None")}</div>
       ) : (
-        <table className="od-tbl">
-          <thead>
-            <tr><th>{t("Cities.Col.City")}</th><th className="num">{t("Cities.Col.Days")}</th><th className="num">{t("Cities.Col.Size")}</th><th>{t("Cities.Col.LastPlayed")}</th><th></th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key}>
-                <td title={t("Cities.Row.Tip", { KEY: r.key })}>
-                  {r.name}
-                  {r.current ? <span className="od-badge real" style={{ display: "inline-block", marginLeft: "6rem" }}>{t("Cities.Current")}</span> : null}
-                  {r.legacy ? <span className="od-small">{" " + t("Cities.Legacy.Note")}</span> : null}
-                  {r.branches > 1 ? <span className="od-small">{" · " + t("Cities.Timelines", { COUNT: r.branches })}</span> : null}
-                </td>
-                <td className="num">{r.days ? t("Cities.DaysRange", { DAYS: String(r.days), FIRST: String(r.first_day), LAST: String(r.last_day) }) : String(r.days)}</td>
-                <td className="num">{fmtBytes(r.bytes)}</td>
-                <td>{r.lastPlayed}</td>
-                <td>
-                  {confirm === r.key ? (
-                    <span>
-                      <Btn small primary onClick={() => doDelete(r.key)} title={t("Cities.Delete.YesTip")}>{t("Cities.Delete.Yes")}</Btn>
-                      <Btn small onClick={() => setConfirm(null)}>{t("Cities.Cancel")}</Btn>
-                    </span>
-                  ) : (
-                    <Btn small onClick={() => setConfirm(r.key)} title={t("Cities.Delete.Tip")}>{t("Cities.Delete")}</Btn>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Grid>
+          <GridHead cols={cols} />
+          {rows.map((r) => (
+            <GridRow
+              key={r.key}
+              cols={cols}
+              title={t("Cities.Row.Tip", { KEY: r.key })}
+              cells={[
+                <>
+                  <span className="od-grow">{r.name}</span>
+                  {r.current ? <span className="od-badge real">{t("Cities.Current")}</span> : null}
+                  {r.legacy ? <span className="od-small od-ml">{t("Cities.Legacy.Note")}</span> : null}
+                  {r.branches > 1 ? <span className="od-small od-ml">{t("Cities.Timelines", { COUNT: r.branches })}</span> : null}
+                </>,
+                r.days ? t("Cities.DaysRange", { DAYS: String(r.days), FIRST: String(r.first_day), LAST: String(r.last_day) }) : String(r.days),
+                fmtBytes(r.bytes),
+                r.lastPlayed,
+                confirm === r.key ? (
+                  <>
+                    <Btn small primary onClick={() => doDelete(r.key)} title={t("Cities.Delete.YesTip")}>{t("Cities.Delete.Yes")}</Btn>
+                    <Btn small onClick={() => setConfirm(null)}>{t("Cities.Cancel")}</Btn>
+                  </>
+                ) : (
+                  <Btn small onClick={() => setConfirm(r.key)} title={t("Cities.Delete.Tip")}>{t("Cities.Delete")}</Btn>
+                ),
+              ]}
+            />
+          ))}
+        </Grid>
       )}
       {confirm && confirm !== "all" ? <div className="od-small od-neg" style={{ marginTop: "4rem" }}>{t("Cities.Confirm.One", { NAME: nameOf(confirm) })}</div> : null}
       <div className="od-row" style={{ marginTop: "6rem" }}>
@@ -103,6 +113,20 @@ export default function RecorderView({ store, st }) {
   const maxTrips = Math.max(1, ...days.map((d) => d.trips));
   const set = (req) => store.setRecorder(req);
   const INTERVALS = INTERVAL_VALUES.map(intervalOption);
+  const dayCols = [
+    { id: "day", grow: 1, label: t("Recorder.Days.Col.Day") },
+    { id: "trips", w: 58, num: true, label: t("Recorder.Days.Col.Trips") },
+    { id: "volume", w: 76, label: t("Recorder.Days.Col.Volume") },
+    { id: "cycles", w: 52, num: true, label: t("Recorder.Days.Col.Cycles") },
+    { id: "cells", w: 56, num: true, label: t("Recorder.Days.Col.Cells") },
+    { id: "size", w: 66, num: true, label: t("Recorder.Days.Col.Size") },
+  ];
+  const covCols = [
+    { id: "mode", grow: 1, label: t("Recorder.Coverage.Col.Mode") },
+    { id: "trips", w: 58, num: true, label: t("Recorder.Days.Col.Trips") },
+    { id: "est", w: 66, num: true, label: t("Recorder.Coverage.Col.Estimate") },
+    { id: "cov", w: 74, num: true, label: t("Recorder.Coverage.Col.Coverage") },
+  ];
   const city = b.city || (st.days.body && st.days.body.city) || null;
   const branches = st.days.body && Array.isArray(st.days.body.branches) ? st.days.body.branches : [];
   return (
@@ -138,7 +162,7 @@ export default function RecorderView({ store, st }) {
       </div>
 
       <div className="od-cols" style={{ marginTop: "10rem" }}>
-        <div>
+        <div style={{ flex: "3 1 0" }}>
           <div className="od-h3">{city && city.name ? t("Recorder.Days.Of", { CITY: city.name }) : t("Recorder.Days.Title")}</div>
           {branches.length > 1 ? (
             <div className="od-small" style={{ marginBottom: "4rem" }}>
@@ -148,52 +172,48 @@ export default function RecorderView({ store, st }) {
           {days.length === 0 ? (
             <div className="od-small">{t("Recorder.Days.None")}</div>
           ) : (
-            <table className="od-tbl">
-              <thead>
-                <tr>
-                  <th>{t("Recorder.Days.Col.Day")}</th>
-                  <th className="num">{t("Recorder.Days.Col.Trips")}</th>
-                  <th>{t("Recorder.Days.Col.Volume")}</th>
-                  <th className="num">{t("Recorder.Days.Col.Cycles")}</th>
-                  <th className="num">{t("Recorder.Days.Col.Cells")}</th>
-                  <th className="num">{t("Recorder.Days.Col.Size")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...days].reverse().map((d) => (
-                  <tr key={d.day}>
-                    <td>{(d.closed ? String(d.day) : t("Recorder.Days.Open", { DAY: String(d.day) })) + (d.branch > 1 ? t("Recorder.Days.Timeline", { BRANCH: String(d.branch) }) : "")}</td>
-                    <td className="num">{fmtInt(d.trips)}</td>
-                    <td><ShareBar share={d.trips / maxTrips} text="" /></td>
-                    <td className="num">{d.cycles}</td>
-                    <td className="num">{fmtInt(d.cells)}</td>
-                    <td className="num">{d.bytes ? fmtBytes(d.bytes) : "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Grid>
+              <GridHead cols={dayCols} />
+              {[...days].reverse().map((d) => (
+                <GridRow
+                  key={d.day}
+                  cols={dayCols}
+                  cells={[
+                    (d.closed ? String(d.day) : t("Recorder.Days.Open", { DAY: String(d.day) })) + (d.branch > 1 ? t("Recorder.Days.Timeline", { BRANCH: String(d.branch) }) : ""),
+                    fmtInt(d.trips),
+                    <ShareBar share={d.trips / maxTrips} text="" />,
+                    String(d.cycles),
+                    fmtInt(d.cells),
+                    d.bytes ? fmtBytes(d.bytes) : "-",
+                  ]}
+                />
+              ))}
+            </Grid>
           )}
         </div>
-        <div>
+        <div style={{ flex: "2 1 0" }}>
           <div className="od-h3">{t("Recorder.Coverage.Title")}</div>
           {Object.keys(cov).length === 0 ? (
             <div className="od-small">{t("Recorder.Coverage.None")}</div>
           ) : (
-            <table className="od-tbl">
-              <thead>
-                <tr><th>{t("Recorder.Coverage.Col.Mode")}</th><th className="num">{t("Recorder.Days.Col.Trips")}</th><th className="num">{t("Recorder.Coverage.Col.Estimate")}</th><th className="num">{t("Recorder.Coverage.Col.Coverage")}</th></tr>
-              </thead>
-              <tbody>
-                {Object.entries(cov).map(([m, c]) => (
-                  <tr key={m}>
-                    <td><span className="od-dot" style={{ background: modeColor(m), float: "left", marginTop: "3rem" }} />{modeLabel(m)}</td>
-                    <td className="num">{fmtInt(c.trips)}</td>
-                    <td className="num">{fmtInt(c.est)}</td>
-                    <td className="num">{fmtPct(c.coverage, 0)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Grid>
+              <GridHead cols={covCols} />
+              {Object.entries(cov).map(([m, c]) => (
+                <GridRow
+                  key={m}
+                  cols={covCols}
+                  cells={[
+                    <div className="od-mode">
+                      <span className="od-dot" style={{ background: modeColor(m) }} />
+                      <span className="od-grow">{modeLabel(m)}</span>
+                    </div>,
+                    fmtInt(c.trips),
+                    fmtInt(c.est),
+                    fmtPct(c.coverage, 0),
+                  ]}
+                />
+              ))}
+            </Grid>
           )}
           <div className="od-h3">{t("Recorder.Source.Title")}</div>
           <div className="od-small">

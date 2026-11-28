@@ -6,6 +6,35 @@ import { modeColor, modeLabel, modeLabelOrder } from "./widgetsFormat.js";
 import { modeEntries } from "../lib/aggregate.js";
 import { t } from "./i18nUi.js";
 
+// Drawn symbols: the game's font has no arrow / check / swap / cross glyphs (they came out as empty boxes), so they are CSS shapes (see docs/COHTML_NOTES.md).
+/** A small chevron; dir = down | up | left | right. */
+export function Chev({ dir }) {
+  return <i className={"od-chev " + (dir || "down")} />;
+}
+export function Tick() {
+  return <i className="od-tick" />;
+}
+export function SwapIcon() {
+  return (
+    <span className="od-swap">
+      <Chev dir="up" />
+      <Chev dir="down" />
+    </span>
+  );
+}
+export function CrossIcon() {
+  return (
+    <span className="od-cross">
+      <i className="a" />
+      <i className="b" />
+    </span>
+  );
+}
+/** A thin vertical rule between the parts of a line (replaces the middle dot). */
+export function Sep() {
+  return <span className="od-sep" />;
+}
+
 export function Section({ title, right, children }) {
   return (
     <div className="od-sec">
@@ -56,7 +85,7 @@ export function Dropdown({ value, options, onChange, width, up, disabled, placeh
     <div className="od-dd" style={width ? { width: width + "rem" } : undefined}>
       <div className={"od-dd-b" + (disabled ? " off" : "")} onClick={() => !disabled && setOpen(!open)}>
         <span>{cur ? cur.label : placeholder || "-"}</span>
-        <span className="car">{"▼"}</span>
+        <Chev dir="down" />
       </div>
       {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
       {open ? (
@@ -94,7 +123,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
     <div className="od-dd" style={width ? { width: width + "rem" } : undefined}>
       <div className="od-dd-b" onClick={() => setOpen(!open)}>
         <span className={selected.length ? "" : "od-small"}>{label}</span>
-        <span className="car">{"▼"}</span>
+        <Chev dir="down" />
       </div>
       {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
       {open ? (
@@ -106,7 +135,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
             const on = selected.includes(o.value);
             return (
               <div key={o.value} className={"od-dd-i" + (on ? " on" : "")} onClick={() => toggle(o.value)}>
-                <span className={"od-ck" + (on ? " on" : "")}>{on ? "✓" : ""}</span>
+                <span className={"od-ck" + (on ? " on" : "")}>{on ? <Tick /> : null}</span>
                 {o.color ? <span className="od-dot" style={{ background: o.color }} /> : null}
                 {o.label}
               </div>
@@ -121,7 +150,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
 export function Check({ on, label, onChange }) {
   return (
     <div className="od-row" style={{ cursor: "pointer", marginBottom: "4rem" }} onClick={() => onChange(!on)}>
-      <span className={"od-ck" + (on ? " on" : "")}>{on ? "✓" : ""}</span>
+      <span className={"od-ck" + (on ? " on" : "")}>{on ? <Tick /> : null}</span>
       <span>{label}</span>
     </div>
   );

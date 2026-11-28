@@ -5,6 +5,7 @@ import { t } from "./i18nUi.js";
 import { selectTable } from "../lib/views.js";
 import { fmtInt, fmtPct, modeLabel, purposeLabel, modeColor, typeLabel, SLICE_LABELS } from "./widgetsFormat.js";
 import { toggled, GROUP_DIMS } from "../lib/filters.js";
+import { Grid, GridHead, GridRow } from "./grid.js";
 
 const dimTitle = (dim) => t("Table.Dim." + dim);
 
@@ -24,13 +25,18 @@ export default function TableView({ store, st }) {
   if (!m.body) return <Message title={t("Common.Loading")}>{m.loading ? t("Table.Loading.Reading") : t("Table.Loading.Hint")}</Message>;
   const tbl = selectTable(st);
   const sort = st.sort.table;
-  const head = (col, label, num) => (
-    <th className={(num ? "num " : "") + (sort.col === col ? "sorted" : "")} onClick={() => store.setSort("table", col)}>
-      {label + (sort.col === col ? (sort.dir === "asc" ? " ▲" : " ▼") : "")}
-    </th>
-  );
   const unit = t("Unit.Col." + f.measure);
   const rows = tbl.rows.slice(0, shown);
+  const cols = [
+    { id: "rank", w: 38, label: t("Table.Col.Rank") },
+    { id: "origin", grow: 3, label: t("Table.Col.Origin"), sort: "origin" },
+    { id: "destination", grow: 3, label: t("Table.Col.Destination"), sort: "destination" },
+    ...f.groupBy.map((g) => ({ id: "g_" + g, grow: 2, label: dimTitle(g), sort: g })),
+    { id: "value", w: 72, num: true, label: unit, sort: "value" },
+    { id: "share", w: 120, label: t("Table.Col.Share"), sort: "share" },
+    { id: "modes", w: 108, label: t("Table.Col.ModeSplit") },
+    { id: "dominant", w: 112, label: t("Table.Col.MainMode"), sort: "dominant" },
+  ];
   let maxShare = 0.0001;
   for (const r of tbl.rows) if (r.share > maxShare) maxShare = r.share;
   return (
@@ -50,51 +56,32 @@ export default function TableView({ store, st }) {
             : "") + t("Table.Empty.Hint")}
         </Message>
       ) : (
-        <table className="od-tbl">
-          <thead>
-            <tr>
-              <th>{t("Table.Col.Rank")}</th>
-              {head("origin", t("Table.Col.Origin"))}
-              {head("destination", t("Table.Col.Destination"))}
-              {f.groupBy.map((g) => head(g, dimTitle(g)))}
-              {head("value", unit, true)}
-              {head("share", t("Table.Col.Share"))}
-              <th>{t("Table.Col.ModeSplit")}</th>
-              {head("dominant", t("Table.Col.MainMode"))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.key}>
-                <td className="od-small">{i + 1}</td>
-                <td>
-                  <span className="od-link" onClick={() => store.setCentre(r.origin, "spider")} title={t("Table.LinkTip")}>
-                    {r.origin}
-                  </span>
-                </td>
-                <td>
-                  <span className="od-link" onClick={() => store.setCentre(r.destination, "spider")} title={t("Table.LinkTip")}>
-                    {r.destination}
-                  </span>
-                </td>
-                {f.groupBy.map((g) => (
-                  <td key={g}>{dimText(g, r.dims[g])}</td>
-                ))}
-                <td className="num">{fmtInt(r.value)}</td>
-                <td>
-                  <ShareBar share={r.share / maxShare} text={fmtPct(r.share)} />
-                </td>
-                <td>
-                  <ModeBar modes={r.modes} />
-                </td>
-                <td>
-                  <span className="od-dot" style={{ background: modeColor(r.dominant), float: "left", marginTop: "3rem" }} />
-                  {modeLabel(r.dominant)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Grid>
+          <GridHead cols={cols} sort={sort} onSort={(c) => store.setSort("table", c)} />
+          {rows.map((r, i) => (
+            <GridRow
+              key={r.key}
+              cols={cols}
+              cells={[
+                <span className="od-small">{i + 1}</span>,
+                <span className="od-link" onClick={() => store.setCentre(r.origin, "spider")} title={t("Table.LinkTip")}>
+                  {r.origin}
+                </span>,
+                <span className="od-link" onClick={() => store.setCentre(r.destination, "spider")} title={t("Table.LinkTip")}>
+                  {r.destination}
+                </span>,
+                ...f.groupBy.map((g) => dimText(g, r.dims[g])),
+                fmtInt(r.value),
+                <ShareBar share={r.share / maxShare} text={fmtPct(r.share)} />,
+                <ModeBar modes={r.modes} />,
+                <div className="od-mode">
+                  <span className="od-dot" style={{ background: modeColor(r.dominant) }} />
+                  <span className="od-grow">{modeLabel(r.dominant)}</span>
+                </div>,
+              ]}
+            />
+          ))}
+        </Grid>
       )}
       <div className="od-row" style={{ marginTop: "8rem" }}>
         {tbl.rows.length > shown ? (

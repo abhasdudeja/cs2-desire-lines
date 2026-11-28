@@ -1,6 +1,6 @@
 // The panel: toolbar button, frame, tabs, summary line, the active view and the export bar.
-import { h, useState, useEffect } from "./jsx.js";
-import { Btn } from "./widgets.js";
+import { h, Fragment, useState, useEffect } from "./jsx.js";
+import { Btn, Sep, SwapIcon, CrossIcon } from "./widgets.js";
 import FilterPanel from "./FilterPanel.js";
 import { ScrollArea } from "./ScrollArea.js";
 import TableView from "./TableView.js";
@@ -47,17 +47,17 @@ function Summary({ st }) {
   let busy = false;
   if (view === "table") {
     const tbl = selectTable(st);
-    parts.push(<span key="a">{tRich("Summary.Table", { PAIRS: <b>{fmtInt(tbl.count)}</b>, TOTAL: <b>{fmtInt(tbl.total)}</b>, UNIT: t("Unit.Lower." + f.measure) })}</span>);
+    parts.push(<div key="a">{tRich("Summary.Table", { PAIRS: <b>{fmtInt(tbl.count)}</b>, TOTAL: <b>{fmtInt(tbl.total)}</b>, UNIT: t("Unit.Lower." + f.measure) })}</div>);
     ms = st.matrix.ms;
     busy = st.matrix.loading;
   } else if (view === "spider" || view === "radar") {
     const b = st.spider.body;
-    if (b && b.found !== false && b.centre) parts.push(<span key="a">{tRich("Summary.Spider", { ZONE: <b>{b.zone}</b>, OUT: <b>{fmtInt(b.centre.total_out)}</b>, IN: <b>{fmtInt(b.centre.total_in)}</b>, CITY: fmtInt(b.city_total) })}</span>);
+    if (b && b.found !== false && b.centre) parts.push(<div key="a">{tRich("Summary.Spider", { ZONE: <b>{b.zone}</b>, OUT: <b>{fmtInt(b.centre.total_out)}</b>, IN: <b>{fmtInt(b.centre.total_in)}</b>, CITY: fmtInt(b.city_total) })}</div>);
     ms = st.spider.ms;
     busy = st.spider.loading;
   } else if (view === "compare") {
     const c = selectCompare(st);
-    if (c) parts.push(<span key="a">{tRich("Summary.Compare", { A: daySpecLabel(f.cmpA), B: daySpecLabel(f.cmpB), TOTALA: <b>{fmtInt(c.totalA)}</b>, TOTALB: <b>{fmtInt(c.totalB)}</b> })}</span>);
+    if (c) parts.push(<div key="a">{tRich("Summary.Compare", { A: daySpecLabel(f.cmpA), B: daySpecLabel(f.cmpB), TOTALA: <b>{fmtInt(c.totalA)}</b>, TOTALB: <b>{fmtInt(c.totalB)}</b> })}</div>);
     ms = st.compare.ms;
     busy = st.compare.loading;
   } else {
@@ -68,8 +68,13 @@ function Summary({ st }) {
   return (
     <div className="od-summary">
       {parts}
-      {parts.length ? <span style={{ margin: "0 8rem" }}>{"·"}</span> : null}
-      <span>{filt.join(" · ")}</span>
+      {parts.length && filt.length ? <Sep /> : null}
+      {filt.map((x, i) => (
+        <Fragment key={i}>
+          {i > 0 ? <Sep /> : null}
+          <div className="od-sumpart">{x}</div>
+        </Fragment>
+      ))}
       <span className="od-spacer" />
       {busy ? <span className="od-spin">{t("Summary.Reading")}</span> : ms !== null && ms !== undefined ? <span className="od-small">{fmtMs(ms)}</span> : null}
     </div>
@@ -171,7 +176,7 @@ function Frame({ ui, store, st, children }) {
     <div style={{ position: "fixed", left: "50%", top: "3%", transform: "translateX(-50%)", zIndex: 30, background: "rgba(42,55,83,0.97)", border: "1rem solid rgba(255,255,255,.2)", borderRadius: "8rem", boxShadow: "0 8rem 40rem rgba(0,0,0,.6)" }} className="od-panel od-root">
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", padding: "9rem 12rem", background: "rgba(60,78,115,.95)", borderRadius: "8rem 8rem 0 0" }}>
         <div style={{ flex: "1 1 auto" }}><Header st={st} /></div>
-        <div className="od-btn sm" onClick={close} style={{ marginRight: 0 }}>{"✕"}</div>
+        <div className="od-btn sm" onClick={close} style={{ marginRight: 0 }}><CrossIcon /></div>
       </div>
       {children}
     </div>

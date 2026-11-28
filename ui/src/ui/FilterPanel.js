@@ -1,7 +1,7 @@
 // The filter sidebar: every filter the user asked for. Changing any control calls store.setFilter, which re-reads the active view after a short pause.
 import { ScrollArea } from "./ScrollArea.js";
 import { h, useState } from "./jsx.js";
-import { Section, Chip, Btn, Seg, Dropdown, MultiDropdown, Check } from "./widgets.js";
+import { Section, Chip, Btn, Seg, Dropdown, MultiDropdown, Check, SwapIcon } from "./widgets.js";
 import { DEFAULT_MODES, PURPOSE_GROUPS, TYPOLOGIES, SLICE_LABELS, modeColor, modeLabel, purposeLabel, typeLabel, sliceRangeLabel } from "./widgetsFormat.js";
 import { toggled, swapOD, isDefaultFilters, daySpec } from "../lib/filters.js";
 import { t } from "./i18nUi.js";
@@ -53,7 +53,7 @@ export function SliceStrip({ from, to, onChange }) {
       </div>
       <div className="od-row">
         <span className="od-small" style={{ flex: "1 1 auto" }}>
-          {sliceRangeLabel(from, to) + "  " + t(anchor !== null ? "Filter.Time.ClickEnd" : "Filter.Time.ClickStart")}
+          {sliceRangeLabel(from, to) + " " + t(anchor !== null ? "Filter.Time.ClickEnd" : "Filter.Time.ClickStart")}
         </span>
         <Btn small onClick={() => { setAnchor(null); onChange(0, 11); }}>
           {t("Filter.Time.AllDay")}
@@ -95,7 +95,8 @@ export default function FilterPanel({ store, st }) {
 
       <div className="od-row" style={{ justifyContent: "center", marginTop: "8rem" }}>
         <Btn small onClick={() => { const g = swapOD(f); set({ origins: g.origins, dests: g.dests, oTypes: g.oTypes, dTypes: g.dTypes }); }} title={t("Filter.SwapTip")}>
-          {"⇅  " + t("Filter.Swap")}
+          <SwapIcon />
+          {t("Filter.Swap")}
         </Btn>
       </div>
 
