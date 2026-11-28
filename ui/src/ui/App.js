@@ -167,7 +167,7 @@ function Frame({ ui, store, st, children }) {
   const close = () => store.setOpen(false);
   if (ui && ui.Panel) {
     return (
-      <ui.Panel draggable onClose={close} className="od-panel" initialPosition={{ x: 0.06, y: 0.07 }} header={<Header st={st} />}>
+      <ui.Panel draggable onClose={close} className="od-panel" initialPosition={{ x: 0.06, y: 0.12 }} header={<Header st={st} />}>
         {children}
       </ui.Panel>
     );
