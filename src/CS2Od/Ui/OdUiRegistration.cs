@@ -16,7 +16,7 @@ namespace CS2Od.Ui
                 var settings = new OdUiSettings(mod);
                 OdUiSettings.Instance = settings;
                 settings.RegisterInOptionsUI();
-                GameManager.instance.localizationManager.AddSource("en-US", new OdUiLocaleEn(settings));
+                OdLocale.Register(settings); // the options page texts and the panel texts, every language (OdLocale.cs, ui/locales/*.json)
                 settings.RegisterKeyBindings();
                 OdUiSettings.ToggleAction = settings.GetAction(OdUiSettings.kToggleAction);
                 if (OdUiSettings.ToggleAction != null)

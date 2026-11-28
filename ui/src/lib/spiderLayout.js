@@ -2,6 +2,7 @@
 // React component only draws what this returns.
 import { modeColor, shortName } from "./format.js";
 import { modeEntries } from "./aggregate.js";
+import { t, localizeDecimal } from "./i18n.js";
 
 const OTHERS = "(others)";
 
@@ -167,7 +168,7 @@ export function layoutSpider(body, opts = {}) {
   let scaleBar = null;
   if (scale > 0) {
     const metres = niceLength((width * 0.2) / scale);
-    scaleBar = { px: metres * scale, metres, label: metres >= 1000 ? metres / 1000 + " km" : metres + " m", x: margin.l - 40 < 8 ? 8 : margin.l - 40, y: height - 14 };
+    scaleBar = { px: metres * scale, metres, label: metres >= 1000 ? t("Format.Km", { VALUE: localizeDecimal(String(metres / 1000)) }) : t("Format.M", { VALUE: String(metres) }), x: margin.l - 40 < 8 ? 8 : margin.l - 40, y: height - 14 };
   }
   return { width, height, nodes, edges, scaleBar, centre: centreNode, partners, others: others(body, direction), empty: partners.length === 0, scale, centreValue };
 }

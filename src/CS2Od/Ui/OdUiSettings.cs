@@ -282,76 +282,10 @@ namespace CS2Od.Ui
         }
     }
 
-    /// <summary>English texts of the options page and of the first-run notification (the panel's own texts are in the UI module).</summary>
-    public sealed class OdUiLocaleEn : IDictionarySource
+    /// <summary>Ids of the first-run notification texts (the texts themselves are in OdLocale.cs).</summary>
+    public static class OdNoticeIds
     {
         public const string NoticeTitleId = "CS2Od.Notice.Title";
         public const string NoticeTextId = "CS2Od.Notice.Text";
-        public const string NoticeTitle = "OD Analyzer is recording trips";
-        public const string NoticeText = "It counts trips per district (stored on this PC only, nothing is written into your save) and uses about 2 ms per tick. Click to review or switch it off.";
-
-        private readonly OdUiSettings _s;
-
-        public OdUiLocaleEn(OdUiSettings s)
-        {
-            _s = s;
-        }
-
-        public IEnumerable<KeyValuePair<string, string>> ReadEntries(IList<IDictionaryEntryError> errors, Dictionary<string, int> indexCounts)
-        {
-            var d = new Dictionary<string, string>
-            {
-                { _s.GetSettingsLocaleID(), "OD Analyzer" },
-                { _s.GetOptionTabLocaleID(OdUiSettings.kSection), "Main" },
-                { _s.GetOptionGroupLocaleID(OdUiSettings.kRecorderGroup), "Recorder" },
-                { _s.GetOptionGroupLocaleID(OdUiSettings.kClassGroup), "Recorded movers" },
-                { _s.GetOptionGroupLocaleID(OdUiSettings.kOverlayGroup), "Overlay defaults" },
-                { _s.GetOptionGroupLocaleID(OdUiSettings.kKeyGroup), "Hotkey" },
-                { _s.GetOptionGroupLocaleID(OdUiSettings.kDataGroup), "Data" },
-                { _s.GetOptionGroupLocaleID(OdUiSettings.kAdvancedGroup), "Advanced" },
-
-                { NoticeTitleId, NoticeTitle },
-                { NoticeTextId, NoticeText },
-
-                { _s.GetBindingKeyLocaleID(OdUiSettings.kToggleAction), "Open the OD panel" },
-                { _s.GetEnumValueLocaleID(OdDrapeStyle.Lifted), "Lifted above the terrain" },
-                { _s.GetEnumValueLocaleID(OdDrapeStyle.Projected), "Projected onto the surface" },
-            };
-            Opt(d, nameof(OdUiSettings.RecorderEnabled), "Record trips", "Counts trips between districts while a city is loaded: the origin and destination district, the mode and the purpose of each trip, aggregated per game day. Stored on this PC only; nothing is written into your save and nothing is sent anywhere.");
-            Opt(d, nameof(OdUiSettings.IntervalMinutes), "Interval (game minutes)", "How often the recorder visits all movers (5 to 720 game minutes). A shorter interval catches more short trips and costs more. Default 20.");
-            Opt(d, nameof(OdUiSettings.BudgetMs), "Time budget per tick (ms)", "The most time one simulation tick may spend on recording (0.5 to 3 ms). The recorder spreads a cycle over many ticks so the game never stalls. Default 2.");
-            Opt(d, nameof(OdUiSettings.DaysKept), "Days kept", "Recorded game days older than this are deleted from disk (1 to 120). Default 14.");
-            Opt(d, nameof(OdUiSettings.RecordPedestrians), "Pedestrians", "Walking trips (also the walking legs of transit trips). At least one mover class must stay on.");
-            Opt(d, nameof(OdUiSettings.RecordCars), "Cars", "Private cars.");
-            Opt(d, nameof(OdUiSettings.RecordTaxis), "Taxis", "Taxis.");
-            Opt(d, nameof(OdUiSettings.RecordBuses), "Buses", "Buses on transit lines.");
-            Opt(d, nameof(OdUiSettings.RecordTrucks), "Trucks", "Delivery and freight trucks.");
-            Opt(d, nameof(OdUiSettings.RecordRail), "Trams, trains and subways", "Rail vehicles.");
-            Opt(d, nameof(OdUiSettings.RecordWaterAir), "Ferries, ships and aircraft", "Water and air vehicles.");
-            Opt(d, nameof(OdUiSettings.RecordOther), "Bicycles, service vehicles and other", "Bicycles, service vehicles and anything else the recorder cannot classify.");
-            Opt(d, nameof(OdUiSettings.ArcWidthPercent), "Arc width (%)", "Starting width of the desire lines drawn in the 3D city. Also changes the World tab's slider now. The overlay itself always starts OFF.");
-            Opt(d, nameof(OdUiSettings.ArcOpacityPercent), "Arc opacity (%)", "Starting opacity of the desire lines. Also changes the World tab's slider now.");
-            Opt(d, nameof(OdUiSettings.ArcRings), "Rings at district centres", "Draw a ring at the centre of every district the lines touch.");
-            Opt(d, nameof(OdUiSettings.ArcDrape), "Drape style", "Lifted: curves follow the terrain a few metres above it. Projected: the game's projected decal style.");
-            Opt(d, nameof(OdUiSettings.ToggleBinding), "Open the OD panel", "Opens or closes the origin-destination panel (also the OD button at the top left). Default Ctrl+Shift+O; click to rebind.");
-            Opt(d, nameof(OdUiSettings.ResetHotkey), "Reset hotkey", "Puts the panel hotkey back to Ctrl+Shift+O.");
-            Opt(d, nameof(OdUiSettings.ClearAllData), "Clear all recorded data", "Deletes every recorded day of every city from this PC. Your settings stay.");
-            d[_s.GetOptionWarningLocaleID(nameof(OdUiSettings.ClearAllData))] = "This deletes all trips recorded by OD Analyzer, for every city. It cannot be undone. Continue?";
-            Opt(d, nameof(OdUiSettings.OpenDataFolder), "Open data folder", "Opens the folder with the recorded days and the settings file in the file explorer.");
-            Opt(d, nameof(OdUiSettings.ShowNoticeAgain), "Show the first-run notice again", "Shows the introduction banner at the top of the panel again.");
-            Opt(d, nameof(OdUiSettings.DataFolderPath), "Data folder", "Where recorded days and settings are kept.");
-            Opt(d, nameof(OdUiSettings.DemoData), "Demo data", "Shows a built-in demo city in the panel instead of your recorded trips. For screenshots and testing only.");
-            return d;
-        }
-
-        private void Opt(Dictionary<string, string> d, string name, string label, string description)
-        {
-            d[_s.GetOptionLabelLocaleID(name)] = label;
-            d[_s.GetOptionDescLocaleID(name)] = description;
-        }
-
-        public void Unload()
-        {
-        }
     }
 }

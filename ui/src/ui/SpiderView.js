@@ -5,7 +5,8 @@ import { Dropdown, Seg, Check, ModeLegend, ModeBar, Message } from "./widgets.js
 import { layoutSpider } from "../lib/spiderLayout.js";
 import { selectSpider } from "../lib/views.js";
 import { modeEntries } from "../lib/aggregate.js";
-import { fmtInt, fmtPct, cap, modeColor } from "./widgetsFormat.js";
+import { t } from "./i18nUi.js";
+import { fmtInt, fmtPct, modeLabel, modeColor } from "./widgetsFormat.js";
 
 const W = 640;
 const H = 560;
@@ -14,8 +15,8 @@ export function CentrePicker({ store, st }) {
   const zones = st.catalog.zones.map((z) => ({ value: z.zone, label: z.zone }));
   return (
     <div className="od-row">
-      <span className="od-lbl">Centre zone</span>
-      <Dropdown value={st.filter.centre} options={zones} onChange={(v) => store.setCentre(v)} width={190} placeholder="choose a zone" />
+      <span className="od-lbl">{t("Spider.Centre.Label")}</span>
+      <Dropdown value={st.filter.centre} options={zones} onChange={(v) => store.setCentre(v)} width={190} placeholder={t("Spider.Centre.Placeholder")} />
     </div>
   );
 }
@@ -35,28 +36,27 @@ export default function SpiderView({ store, st }) {
     <div className="od-row" style={{ marginTop: "4rem" }}>
       <CentrePicker store={store} st={st} />
       <span className="od-spacer" />
-      <Seg value={f.direction} onChange={(v) => store.setFilter({ direction: v })} options={[{ value: "out", label: "Out" }, { value: "in", label: "In" }, { value: "both", label: "Both" }]} />
-      <Check on={showAll} label="Show all zones" onChange={setShowAll} />
+      <Seg value={f.direction} onChange={(v) => store.setFilter({ direction: v })} options={[{ value: "out", label: t("Direction.Out") }, { value: "in", label: t("Direction.In") }, { value: "both", label: t("Direction.Both") }]} />
+      <Check on={showAll} label={t("Spider.ShowAll")} onChange={setShowAll} />
     </div>
   );
-  if (!f.centre) return <div>{head}<Message title="Pick a centre zone">Choose a zone above, or click an origin or destination in the table.</Message></div>;
-  if (sp.error && !sp.body) return <div>{head}<Message kind="err" title="The spider could not be read">{sp.error}</Message></div>;
-  if (!sp.body) return <div>{head}<Message title="Loading">Reading partners of {f.centre}...</Message></div>;
+  if (!f.centre) return <div>{head}<Message title={t("Spider.Pick.Title")}>{t("Spider.Pick.Text")}</Message></div>;
+  if (sp.error && !sp.body) return <div>{head}<Message kind="err" title={t("Spider.Err.Title")}>{sp.error}</Message></div>;
+  if (!sp.body) return <div>{head}<Message title={t("Common.Loading")}>{t("Spider.Loading.Reading", { ZONE: f.centre })}</Message></div>;
   const view = selectSpider(st);
   if (sp.body.found === false)
     return (
       <div>
         {head}
-        <Message kind="warn" title={"No recorded trips for " + sp.body.zone}>
-          {sp.body.similar && sp.body.similar.length ? "Similar zones: " + sp.body.similar.join(", ") + ". " : ""}
-          This zone has no trips under the current filters (day, time, types). Try another zone or loosen the filters.
+        <Message kind="warn" title={t("Spider.NoTrips.Title", { ZONE: String(sp.body.zone) })}>
+          {(sp.body.similar && sp.body.similar.length ? t("Spider.NoTrips.Similar", { LIST: sp.body.similar.join(", ") }) + " " : "") + t("Spider.NoTrips.Hint")}
         </Message>
       </div>
     );
   const lay = layoutSpider(sp.body, { width: W, height: H, direction: f.direction, showAll, catalog: st.catalog.zones });
   const centre = sp.body.centre;
   const dirVal = f.direction === "out" ? centre.total_out : f.direction === "in" ? centre.total_in : centre.total_out + centre.total_in;
-  const unit = f.measure === "trips" ? "trips" : f.measure === "est" ? "est. trips" : "passengers";
+  const unit = t("Unit.Lower." + f.measure);
   const hp = hover ? view.partners.find((p) => p.zone === hover) : null;
   return (
     <div>
@@ -99,29 +99,29 @@ export default function SpiderView({ store, st }) {
               <g>
                 <line x1={lay.scaleBar.x} y1={lay.scaleBar.y} x2={lay.scaleBar.x + lay.scaleBar.px} y2={lay.scaleBar.y} stroke="#9fb0cc" strokeWidth="2" />
                 <text x={lay.scaleBar.x} y={lay.scaleBar.y - 5} style={{ fontSize: "11px" }}>{lay.scaleBar.label}</text>
-                <text x={W - 10} y={20} textAnchor="end" style={{ fontSize: "11px", fill: "#9fb0cc" }}>{"N ↑"}</text>
+                <text x={W - 10} y={20} textAnchor="end" style={{ fontSize: "11px", fill: "#9fb0cc" }}>{t("Spider.North")}</text>
               </g>
             ) : null}
-            {lay.empty ? <text x={W / 2} y={H / 2} textAnchor="middle">No partner trips under these filters</text> : null}
+            {lay.empty ? <text x={W / 2} y={H / 2} textAnchor="middle">{t("Spider.Empty")}</text> : null}
           </svg>
           <ModeLegend list={["pedestrian", "car", "bus", "taxi", "truck"]} />
           <div className="od-hover">
             {hp ? (
               <div>
                 <b>{centre.zone + (f.direction === "in" ? " ← " : f.direction === "out" ? " → " : " ↔ ") + hp.zone}</b>
-                {": " + fmtInt(hp.value) + " " + unit + " (" + fmtPct(hp.share) + " of the " + (f.direction === "both" ? "in + out" : f.direction) + " total)"}
-                {f.direction === "both" ? " · out " + fmtInt(hp.out) + ", in " + fmtInt(hp.in) : ""}
-                <div className="od-small">{modeEntries(hp.modes).map(([m, v, s]) => cap(m) + " " + Math.round(s * 100) + "%").join("   ")}</div>
+                {t("Spider.Hover.Detail", { VALUE: fmtInt(hp.value), UNIT: unit, SHARE: fmtPct(hp.share), DIR: t("Spider.Dir." + f.direction) })}
+                {f.direction === "both" ? t("Spider.Hover.Both", { OUT: fmtInt(hp.out), IN: fmtInt(hp.in) }) : ""}
+                <div className="od-small">{modeEntries(hp.modes).map(([m, v, s]) => modeLabel(m) + " " + Math.round(s * 100) + "%").join("   ")}</div>
               </div>
             ) : (
               <span className="od-small">
-                {"Line width = " + unit + ", colour = main mode (thick lines are split by mode). Hover a line, click a zone to re-centre. Total " + f.direction + " of " + centre.zone + ": " + fmtInt(dirVal) + " " + unit + (centre.internal ? ", plus " + fmtInt(centre.internal) + " inside the zone" : "") + "."}
+                {t("Spider.Help", { UNIT: unit, DIR: t("Spider.Dir." + f.direction), ZONE: centre.zone, VALUE: fmtInt(dirVal), INSIDE: centre.internal ? t("Spider.Help.Inside", { N: fmtInt(centre.internal) }) : "" })}
               </span>
             )}
           </div>
         </div>
         <div className="od-list">
-          <div className="od-h3" style={{ marginTop: 0 }}>{"Top partners of " + centre.zone}</div>
+          <div className="od-h3" style={{ marginTop: 0 }}>{t("Spider.Partners.Title", { ZONE: centre.zone })}</div>
           {view.partners.map((p, i) => (
             <div key={p.zone} className={"od-li" + (hover === p.zone ? " hl" : "")} onMouseEnter={() => setHover(p.zone)} onMouseLeave={() => setHover(null)} onClick={() => store.setCentre(p.zone)}>
               <span className="rk">{i + 1}</span>
@@ -131,8 +131,8 @@ export default function SpiderView({ store, st }) {
               <div style={{ width: "58rem", marginLeft: "6rem" }}><ModeBar modes={p.modes} /></div>
             </div>
           ))}
-          {lay.others > 0 ? <div className="od-small" style={{ padding: "6rem" }}>{"+ " + fmtInt(lay.others) + " " + unit + " to the other partners"}</div> : null}
-          {sp.body.centre.internal > 0 ? <div className="od-small" style={{ padding: "2rem 6rem" }}>{"Inside the zone: " + fmtInt(sp.body.centre.internal) + " (" + fmtPct(sp.body.centre["self_containment_" + (f.direction === "in" ? "in" : "out")]) + " self-contained)"}</div> : null}
+          {lay.others > 0 ? <div className="od-small" style={{ padding: "6rem" }}>{t("Spider.Others", { N: fmtInt(lay.others), UNIT: unit })}</div> : null}
+          {sp.body.centre.internal > 0 ? <div className="od-small" style={{ padding: "2rem 6rem" }}>{t("Spider.Inside", { N: fmtInt(sp.body.centre.internal), PCT: fmtPct(sp.body.centre["self_containment_" + (f.direction === "in" ? "in" : "out")]) })}</div> : null}
         </div>
       </div>
     </div>

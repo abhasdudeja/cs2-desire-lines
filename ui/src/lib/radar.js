@@ -1,21 +1,22 @@
 // Radar (spider-web) chart data and geometry. Pure.
-import { typeLabel, cap, shortName } from "./format.js";
+import { typeLabel, modeLabel, purposeLabel, shortName } from "./format.js";
+import { t } from "./i18n.js";
 
 export const AXIS_KEYS = ["typology", "modes", "purposes", "time_of_day", "compass", "partners"];
-export const AXIS_TITLES = {
-  typology: "Building type of the other end",
-  modes: "Travel mode",
-  purposes: "Purpose",
-  time_of_day: "Time of day (2 h slices)",
-  compass: "Direction of the other end",
-  partners: "Partner zones",
-};
+const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+
+/** The title of a radar axis ("Axis.typology" ...) in the active language. */
+export function axisTitle(key) {
+  return t("Axis." + key);
+}
 
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 function labelFor(key, l) {
   if (key === "typology") return typeLabel(l);
-  if (key === "modes" || key === "purposes") return cap(l);
+  if (key === "modes") return modeLabel(l);
+  if (key === "purposes") return purposeLabel(l);
+  if (key === "compass" && COMPASS.includes(l)) return t("Compass." + l);
   return String(l);
 }
 
@@ -34,7 +35,7 @@ export function radarAxes(body, zone, maxPartners = 8) {
     const o = (a.out || []).map(n);
     const i = (a.in || []).map(n);
     if (o.every((v) => v === 0) && i.every((v) => v === 0)) continue;
-    out.push({ key, title: AXIS_TITLES[key], labels: a.labels.map((l) => labelFor(key, l)), out: o, in: i, outN: (a.out_n || []).map(n), inN: (a.in_n || []).map(n) });
+    out.push({ key, title: axisTitle(key), labels: a.labels.map((l) => labelFor(key, l)), out: o, in: i, outN: (a.out_n || []).map(n), inN: (a.in_n || []).map(n) });
   }
   const pa = partnerAxis(body, maxPartners);
   if (pa) out.push(pa);
@@ -61,7 +62,7 @@ export function partnerAxis(body, maxPartners = 8) {
   const inN = top.map((z) => val(inP, z));
   return {
     key: "partners",
-    title: AXIS_TITLES.partners,
+    title: axisTitle("partners"),
     labels: top.map((z) => shortName(z, 14)),
     out: outN.map((v) => (totOut > 0 ? v / totOut : 0)),
     in: inN.map((v) => (totIn > 0 ? v / totIn : 0)),

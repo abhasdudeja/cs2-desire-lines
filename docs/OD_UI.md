@@ -12,6 +12,7 @@ An in-game window (toolbar button at the top left + a hotkey) on top of the OD r
 * **Views**: ranked OD table (sortable, trips, share, mode split, optional split by purpose / types / line / time) · spider (desire-line) map · radar · day A against day B
   (gain/loss lists, mode shift, delta table) · recorder status and on/off switch.
 * **Export** of the current view to CSV and JSON under `<persistentDataPath>/ModsData/CS2Od/od_exports/`, the path is shown in the panel.
+* All texts come from the language files (`ui/locales/`), see [LOCALISATION.md](LOCALISATION.md); the English wording quoted in this document is the en-US catalogue.
 * Remembers the last filters for the session (JS module state + C# static + the JS store re-reads them after a UI reload), degrades to messages (never an exception) when
   there is no data, no zone or no module, scales with the game's `rem` (1080p and 4K look the same).
 
@@ -27,7 +28,7 @@ An in-game window (toolbar button at the top left + a hotkey) on top of the OD r
 | First-run notice | `OdNoticeUiSystem.cs`, `ui/src/ui/FirstRunBanner.js`, `ui/src/lib/notice.js` | banner at the top of the panel + one-time game notification; bindings group `CS2OdNotice` (`Dismiss()`, `OpenOptions()`, values `pending`, `info`) |
 | Registration | `OdUiRegistration.cs`, called from `Mod.cs`; the `OdUiCopyDist` target in `CS2Od.csproj` | all wrapped in try/catch: a failure costs the panel, never the mod |
 | Export | `OdUiExport.cs` | game-free, sanitised file names, atomic write, 32 MB cap |
-| Front end | `ui/` | `src/lib` pure logic, `src/ui` React components, `src/host` game and preview hosts, `build.mjs`, `test/`, `preview/`, `tools/OdUiHost` |
+| Front end | `ui/` | `src/lib` pure logic, `src/ui` React components, `src/host` game and preview hosts, `locales/` (the texts, one JSON per language, see `LOCALISATION.md`), `build.mjs`, `test/`, `preview/`, `tools/OdUiHost` |
 | Tests | `ui/test/*.test.js` (40), `tests/test_od_ui.py` | the JS tests run on REAL replies of the OD module (fixtures dumped by `OdUiHost --selftest --dump`) |
 
 ## 2. Architecture
@@ -109,7 +110,7 @@ cd ui
 npm install            # esbuild 0.25, react 18.3.1 + react-dom (preview and tests only)
 npm run build          # dist/CS2Od.mjs  (ES module, banner "Id: CS2Od", default export register(moduleRegistry))
 npm test               # node --test test/*.test.js   (40 tests, ~0.3 s)
-npm run build:preview && npm run preview     # browser preview on http://127.0.0.1:5178/preview/index.html (needs dotnet; ?scale=2 for 4K, ?fresh=1, ?latency=300)
+npm run build:preview && npm run preview     # browser preview on http://127.0.0.1:5178/preview/index.html (needs dotnet; ?scale=2 for 4K, ?fresh=1, ?latency=300, ?view=<tab>, ?locale=fr-FR|pseudo; screenshots: LOCALISATION.md section 8)
 dotnet build src/CS2Od -c Release        # DLL; the `OdUiCopyDist` target copies dist/** into the output, the toolchain's DeployWIP then copies it into Mods/CS2Od
 python -m unittest tests.test_od_ui          # node tests + bundle banner + C# host self test + wiring checks
 ```

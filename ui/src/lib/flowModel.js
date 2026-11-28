@@ -1,13 +1,14 @@
 // Pure logic of the road-flow section: option lists, the filter the overlay follows (the OD panel's own filter, or the section's copy), and the view model of the status the
 // C# side publishes (OdFlowHost.StatusJson, group CS2OdFlow). No React, no host: everything here runs under node --test.
 import { toQuery } from "./filters.js";
-import { clampInt, clampSlice, cap, typeLabel, sliceRangeLabel, fmtNum, fmtInt } from "./format.js";
+import { clampInt, clampSlice, modeLabel, purposeLabel, typeLabel, sliceRangeLabel, fmtNum, fmtInt, SLICE_LABELS } from "./format.js";
+import { t } from "./i18n.js";
 
 export const WINDOW_OPTIONS = [1, 2, 3, 4, 6, 8, 12];
 export const DECAY_OPTIONS = [
-  { value: 1, label: "None (plain count)" },
-  { value: 0.85, label: "Mild (0.85)" },
-  { value: 0.6, label: "Strong (0.6)" },
+  { value: 1, labelKey: "Flow.Decay.None" },
+  { value: 0.85, labelKey: "Flow.Decay.Mild" },
+  { value: 0.6, labelKey: "Flow.Decay.Strong" },
 ];
 export const WIDTH_OPTIONS = [3, 5, 6, 8, 12, 16];
 export const OPACITY_OPTIONS = [0.4, 0.6, 0.85, 1];
@@ -35,15 +36,16 @@ export const FLOW_DEFAULTS = Object.freeze({
   follow: true,
 });
 
+// the badge text of a state is the catalogue entry "Flow.State.<state>.Badge"
 export const STATES = {
-  off: { tone: "mute", label: "OFF" },
-  no_city: { tone: "warn", label: "NO CITY" },
-  recorder_off: { tone: "warn", label: "RECORDER OFF" },
-  waiting: { tone: "info", label: "WAITING" },
-  outside_slice: { tone: "info", label: "OUTSIDE SLICE" },
-  frozen: { tone: "info", label: "LAST WINDOW" },
-  showing: { tone: "ok", label: "SHOWING" },
-  faulted: { tone: "err", label: "FAULT" },
+  off: { tone: "mute" },
+  no_city: { tone: "warn" },
+  recorder_off: { tone: "warn" },
+  waiting: { tone: "info" },
+  outside_slice: { tone: "info" },
+  frozen: { tone: "info" },
+  showing: { tone: "ok" },
+  faulted: { tone: "err" },
 };
 
 // ------------------------------------------------------------------------------------------------------------------------ the filter
@@ -110,25 +112,25 @@ export function queryKey(q) {
   return JSON.stringify(keys.map((k) => [k, q[k]]));
 }
 
-/** "origin type Res high, mode Car": a short human text of a query, for the follow-mode line. */
+/** "from Res high, mode Car": a short human text of a query, for the follow-mode line. */
 export function describeQuery(q) {
   const parts = [];
   const list = (v) => (Array.isArray(v) ? v : String(v).split(","));
   if (q.slice !== undefined) {
     const s = String(q.slice).split("-");
-    parts.push("time " + sliceRangeLabel(Number(s[0]), Number(s[s.length - 1])));
+    parts.push(t("FlowQuery.Time", { RANGE: sliceRangeLabel(Number(s[0]), Number(s[s.length - 1])) }));
   }
-  if (q.class) parts.push("mode " + list(q.class).map(cap).join("/"));
-  if (q.purpose) parts.push("purpose " + list(q.purpose).map(cap).join("/"));
-  if (q.o_type) parts.push("from " + list(q.o_type).map(typeLabel).join("/"));
-  if (q.d_type) parts.push("to " + list(q.d_type).map(typeLabel).join("/"));
-  if (q.type) parts.push("either end " + list(q.type).map(typeLabel).join("/"));
-  if (q.origin) parts.push("origin " + list(q.origin).join("/"));
-  if (q.dest) parts.push("destination " + list(q.dest).join("/"));
-  if (q.any_zone) parts.push("zone " + list(q.any_zone).join("/"));
-  if (q.line) parts.push("line " + q.line);
-  if (q.measure && q.measure !== "trips") parts.push("count " + q.measure);
-  return parts.length ? parts.join(", ") : "all trips";
+  if (q.class) parts.push(t("FlowQuery.Mode", { LIST: list(q.class).map(modeLabel).join("/") }));
+  if (q.purpose) parts.push(t("FlowQuery.Purpose", { LIST: list(q.purpose).map(purposeLabel).join("/") }));
+  if (q.o_type) parts.push(t("FlowQuery.From", { LIST: list(q.o_type).map(typeLabel).join("/") }));
+  if (q.d_type) parts.push(t("FlowQuery.To", { LIST: list(q.d_type).map(typeLabel).join("/") }));
+  if (q.type) parts.push(t("FlowQuery.EitherEnd", { LIST: list(q.type).map(typeLabel).join("/") }));
+  if (q.origin) parts.push(t("FlowQuery.Origin", { LIST: list(q.origin).join("/") }));
+  if (q.dest) parts.push(t("FlowQuery.Destination", { LIST: list(q.dest).join("/") }));
+  if (q.any_zone) parts.push(t("FlowQuery.Zone", { LIST: list(q.any_zone).join("/") }));
+  if (q.line) parts.push(t("FlowQuery.Line", { LINE: q.line }));
+  if (q.measure && q.measure !== "trips") parts.push(t("FlowQuery.Count", { VALUE: t("Unit.Lower." + q.measure) }));
+  return parts.length ? parts.join(", ") : t("FlowQuery.All");
 }
 
 // ------------------------------------------------------------------------------------------------------------------------ the status
@@ -154,12 +156,17 @@ export function fmtFlow(v) {
   return fmtNum(v, v >= 10 ? 1 : 2);
 }
 
+/** "trips" / "estimated trips" / "passengers": the unit of a flow measure ("trips" | "est" | "pax") in the active language. */
+export function flowUnit(measure) {
+  return t("Flow.Unit." + (measure === "est" || measure === "pax" ? measure : "trips"));
+}
+
 /** Everything the component shows, derived from one status object (null before the first one arrives). */
 export function viewStatus(status) {
   if (!status) {
-    return { known: false, state: "off", tone: "mute", label: "WAITING FOR THE GAME", message: "Waiting for the game to answer.", enabled: false, recorderOn: false, settings: { ...FLOW_DEFAULTS }, legend: null, window: null, cost: null, canEnableRecorder: false };
+    return { known: false, state: "off", tone: "mute", label: t("Flow.State.unknown.Badge"), message: t("Flow.State.unknown.Message"), enabled: false, recorderOn: false, settings: { ...FLOW_DEFAULTS }, legend: null, window: null, cost: null, canEnableRecorder: false };
   }
-  const st = STATES[status.state] || { tone: "mute", label: String(status.state || "?").toUpperCase() };
+  const st = STATES[status.state] || { tone: "mute" };
   const settings = { ...FLOW_DEFAULTS, ...(status.settings || {}) };
   const lg = status.legend;
   let legend = null;
@@ -187,8 +194,8 @@ export function viewStatus(status) {
     known: true,
     state: status.state,
     tone: st.tone,
-    label: st.label,
-    message: String(status.message || ""),
+    label: STATES[status.state] ? t("Flow.State." + status.state + ".Badge") : String(status.state || "?").toUpperCase(),
+    message: stateMessage(status),
     enabled: !!settings.enabled,
     recorderOn: !!status.recorder_enabled,
     canEnableRecorder: status.state === "recorder_off",
@@ -219,7 +226,38 @@ export function viewStatus(status) {
 function windowText(w, settings) {
   const size = num(w.size, settings.window);
   const inView = num(w.in_view);
-  return inView + " of " + size + " cycles, " + fmtInt(num(w.trips_in_view)) + " trips";
+  return t("Flow.Window.Text", { VIEW: String(inView), SIZE: String(size), COUNT: num(w.trips_in_view) });
+}
+
+/**
+ * The headline message of a state, in the active language. The C# side sends its own English `message`; the states whose text only depends on fields of the status are
+ * rebuilt here from the catalogue (same wording in en-US), the others (faulted: it carries the reason of the fault; unknown states) keep the C# text.
+ */
+function stateMessage(status) {
+  const raw = String(status.message || "");
+  const w = status.window || {};
+  const slice = SLICE_LABELS[num(status.clock_slice, -1)];
+  switch (status.state) {
+    case "off":
+      return t("Flow.State.off.Message");
+    case "no_city":
+      return t("Flow.State.no_city.Message");
+    case "recorder_off":
+      return t("Flow.State.recorder_off.Message");
+    case "waiting":
+      return status.cycle_in_progress ? t("Flow.State.waiting.Reading") : t("Flow.State.waiting.Message");
+    case "outside_slice":
+      return slice ? t("Flow.State.outside_slice.Message", { SLICE: slice }) : raw;
+    case "frozen":
+      return slice ? t("Flow.State.frozen.Message", { SLICE: slice }) : raw;
+    case "showing": {
+      const size = num(w.size, num((status.settings || {}).window, FLOW_DEFAULTS.window));
+      const inView = num(w.in_view);
+      return inView < size ? t("Flow.State.showing.Filling", { VIEW: String(inView), SIZE: String(size) }) : t("Flow.State.showing.Message", { COUNT: inView });
+    }
+    default:
+      return raw;
+  }
 }
 
 /** The sections the user may expect to be filled in "own" mode but are not valid yet; kept tiny: the C# side validates, this only avoids silly requests. */

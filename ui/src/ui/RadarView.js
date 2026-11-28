@@ -4,8 +4,9 @@ import { h, useState } from "./jsx.js";
 import { Dropdown, Seg, Message } from "./widgets.js";
 import { CentrePicker } from "./SpiderView.js";
 import { selectSpider } from "../lib/views.js";
-import { radarGeometry, AXIS_TITLES } from "../lib/radar.js";
+import { radarGeometry, axisTitle, AXIS_KEYS } from "../lib/radar.js";
 import { fmtInt, fmtPct } from "./widgetsFormat.js";
+import { t } from "./i18nUi.js";
 
 const OUT = "#5aa9ff";
 const IN = "#ffb347";
@@ -18,28 +19,28 @@ export default function RadarView({ store, st }) {
   const head = (axes) => (
     <div className="od-row" style={{ marginTop: "4rem" }}>
       <CentrePicker store={store} st={st} />
-      <span className="od-lbl" style={{ marginLeft: "10rem" }}>Axes</span>
+      <span className="od-lbl" style={{ marginLeft: "10rem" }}>{t("Radar.Axes")}</span>
       <Dropdown
         value={f.radarAxis}
-        options={(axes && axes.length ? axes.map((a) => a.key) : Object.keys(AXIS_TITLES)).map((k) => ({ value: k, label: AXIS_TITLES[k] }))}
+        options={(axes && axes.length ? axes.map((a) => a.key) : AXIS_KEYS).map((k) => ({ value: k, label: axisTitle(k) }))}
         onChange={(v) => store.setFilter({ radarAxis: v })}
         width={270}
       />
     </div>
   );
-  if (!f.centre) return <div>{head()}<Message title="Pick a centre zone">Choose a zone above.</Message></div>;
-  if (sp.error && !sp.body) return <div>{head()}<Message kind="err" title="The radar could not be read">{sp.error}</Message></div>;
-  if (!sp.body) return <div>{head()}<Message title="Loading">Reading {f.centre}...</Message></div>;
-  if (sp.body.found === false) return <div>{head()}<Message kind="warn" title={"No recorded trips for " + sp.body.zone}>This zone has no trips under the current filters.</Message></div>;
+  if (!f.centre) return <div>{head()}<Message title={t("Spider.Pick.Title")}>{t("Radar.Pick.Text")}</Message></div>;
+  if (sp.error && !sp.body) return <div>{head()}<Message kind="err" title={t("Radar.Err.Title")}>{sp.error}</Message></div>;
+  if (!sp.body) return <div>{head()}<Message title={t("Common.Loading")}>{t("Radar.Loading.Reading", { ZONE: f.centre })}</Message></div>;
+  if (sp.body.found === false) return <div>{head()}<Message kind="warn" title={t("Spider.NoTrips.Title", { ZONE: String(sp.body.zone) })}>{t("Radar.NoTrips.Text")}</Message></div>;
   const view = selectSpider(st);
   const axes = view.axes;
   const axis = axes.find((a) => a.key === f.radarAxis) || axes[0];
-  if (!axis) return <div>{head(axes)}<Message kind="warn" title="Nothing to draw">The zone has too few trips for a radar under these filters.</Message></div>;
+  if (!axis) return <div>{head(axes)}<Message kind="warn" title={t("Radar.Nothing.Title")}>{t("Radar.Nothing.Text")}</Message></div>;
   const showOut = f.direction !== "in";
   const showIn = f.direction !== "out";
   const series = [];
-  if (showOut) series.push({ key: "out", name: "Leaving " + sp.body.zone, color: OUT, values: axis.out });
-  if (showIn) series.push({ key: "in", name: "Arriving at " + sp.body.zone, color: IN, values: axis.in });
+  if (showOut) series.push({ key: "out", name: t("Radar.Series.Out", { ZONE: String(sp.body.zone) }), color: OUT, values: axis.out });
+  if (showIn) series.push({ key: "in", name: t("Radar.Series.In", { ZONE: String(sp.body.zone) }), color: IN, values: axis.in });
   const g = radarGeometry(axis.labels, series, SIZE, 4);
   const cur = hover >= 0 ? hover : -1;
   return (
@@ -48,7 +49,7 @@ export default function RadarView({ store, st }) {
       <div className="od-two" style={{ marginTop: "6rem" }}>
         <div className="od-chart">
           {g.degenerate ? (
-            <Message kind="warn" title="Too few axes">{"This axis has fewer than three values for " + sp.body.zone + " (" + axis.labels.join(", ") + "). Pick another axis."}</Message>
+            <Message kind="warn" title={t("Radar.TooFew.Title")}>{t("Radar.TooFew.Text", { ZONE: String(sp.body.zone), LABELS: axis.labels.join(", ") })}</Message>
           ) : (
             <svg className="od-svg" viewBox={`0 0 ${SIZE} ${SIZE}`} preserveAspectRatio="xMidYMid meet" style={{ height: "452rem" }}>
               {g.rings.map((r) => (
@@ -85,15 +86,15 @@ export default function RadarView({ store, st }) {
             {cur >= 0 && axis.labels[cur] !== undefined ? (
               <span>
                 <b>{axis.labels[cur]}</b>
-                {": leaving " + fmtPct(axis.out[cur] || 0) + " (" + fmtInt(axis.outN[cur] || 0) + "), arriving " + fmtPct(axis.in[cur] || 0) + " (" + fmtInt(axis.inN[cur] || 0) + ")"}
+                {t("Radar.Hover", { OUTP: fmtPct(axis.out[cur] || 0), OUTN: fmtInt(axis.outN[cur] || 0), INP: fmtPct(axis.in[cur] || 0), INN: fmtInt(axis.inN[cur] || 0) })}
               </span>
             ) : (
-              <span className="od-small">{AXIS_TITLES[axis.key] + ". Each corner is a share of all trips leaving / arriving at " + sp.body.zone + " under the current filters. Hover an axis for the numbers."}</span>
+              <span className="od-small">{t("Radar.Help", { TITLE: axisTitle(axis.key), ZONE: String(sp.body.zone) })}</span>
             )}
           </div>
         </div>
         <div className="od-list">
-          <div className="od-h3" style={{ marginTop: 0 }}>{AXIS_TITLES[axis.key]}</div>
+          <div className="od-h3" style={{ marginTop: 0 }}>{axisTitle(axis.key)}</div>
           {axis.labels.map((l, i) => (
             <div key={l + i} className={"od-li" + (cur === i ? " hl" : "")} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(-1)}>
               <span className="nm">{l}</span>
@@ -101,7 +102,7 @@ export default function RadarView({ store, st }) {
               <span className="v" style={{ color: IN }}>{fmtPct(axis.in[i] || 0, 1)}</span>
             </div>
           ))}
-          <div className="od-small" style={{ padding: "6rem" }}>{"Totals: out " + fmtInt(sp.body.centre.total_out) + ", in " + fmtInt(sp.body.centre.total_in) + ", inside " + fmtInt(sp.body.centre.internal)}</div>
+          <div className="od-small" style={{ padding: "6rem" }}>{t("Radar.Totals", { OUT: fmtInt(sp.body.centre.total_out), IN: fmtInt(sp.body.centre.total_in), INSIDE: fmtInt(sp.body.centre.internal) })}</div>
         </div>
       </div>
     </div>

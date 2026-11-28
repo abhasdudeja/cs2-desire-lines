@@ -98,6 +98,12 @@
     </Reference>
   </ItemGroup>
 
+  <!-- The panel's texts, one file per language (ui/locales/LOCALE.json), embedded under the resource name CS2Od.lang.LOCALE.json; OdLocale.cs registers them with the game's
+       localisation manager. The UI module (CS2Od.mjs) carries only the English fallback itself. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\ui\locales\*.json" LogicalName="CS2Od.lang.%(Filename).json" />
+  </ItemGroup>
+
   <!-- Ship the panel's UI module (ui/dist, built by "npm run build" in ui/) next to the DLL. Skipped silently when it was not built, so the mod
        still builds on a machine without Node (the panel is then missing in the game: build the UI first). Runs before the toolchain's DeployWIP
        copies $(OutDir) into the Mods folder. -->

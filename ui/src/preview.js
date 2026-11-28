@@ -5,12 +5,14 @@ import { createPreviewHost } from "./host/previewHost.js";
 import { createRoot } from "./ui/App.js";
 import { createNoticeStore } from "./lib/notice.js";
 import { createNoticePreviewHost } from "./host/noticeHost.js";
+import { applyLocaleParam } from "./lib/i18nAll.js";
 // WORLD begin
 import { createWorldStore } from "./lib/worldStore.js";
 import { createWorldPreviewHost } from "./host/worldHost.js";
 // WORLD end
 
 const params = new URLSearchParams(window.location.search);
+applyLocaleParam(window.location.search); // ?locale=fr-FR | pseudo (every text wrapped and lengthened: [!! ... !!]) | en-US
 const host = createPreviewHost({ latencyMs: Number(params.get("latency") || 0) });
 if (params.get("fresh")) {
   try { window.localStorage.removeItem("od_preview_state"); } catch (e) { /* ignore */ }

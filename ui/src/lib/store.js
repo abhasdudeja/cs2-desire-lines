@@ -2,6 +2,7 @@
 // subscribes to it. The host (the game's bindings, or the browser preview's fetch) is injected, so everything here runs under node --test.
 import { cloneFilter, fillCompareDays, newFilter, sanitizeFilter, toQuery, VIEWS } from "./filters.js";
 import { zoneCatalog, lineNames } from "./aggregate.js";
+import { t } from "./i18n.js";
 
 /**
  * host: {
@@ -72,7 +73,7 @@ export function createStore(host, opts = {}) {
     lane.timer = timers.set(() => {
       if (lane.inflight && lane.inflight.seq === seq) {
         lane.inflight = null;
-        slotFail(kind, purpose, "no answer from the game within " + Math.round(timeoutMs / 1000) + " s");
+        slotFail(kind, purpose, t("Error.Timeout", { SECONDS: String(Math.round(timeoutMs / 1000)) }));
         flush(kind);
       }
     }, timeoutMs);
@@ -82,7 +83,7 @@ export function createStore(host, opts = {}) {
     } catch (e) {
       lane.inflight = null;
       timers.clear(lane.timer);
-      slotFail(kind, purpose, "request failed: " + (e && e.message ? e.message : e));
+      slotFail(kind, purpose, t("Error.RequestFailed", { MESSAGE: String(e && e.message ? e.message : e) }));
     }
   }
 

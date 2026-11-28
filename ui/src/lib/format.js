@@ -1,4 +1,6 @@
-// Formatting helpers and the fixed vocabularies of the OD panel. Pure: no DOM, no React, no game.
+// Formatting helpers and the fixed vocabularies of the OD panel. Pure: no DOM, no React, no game. Every visible text and every number separator comes from lib/i18n.js
+// (the catalogues in ui/locales), so the helpers below follow the language the game (or the preview's ?locale=) selected.
+import { t, formatInt, localizeDecimal } from "./i18n.js";
 
 export const MODES = ["pedestrian", "car", "bus", "taxi", "truck", "tram", "train", "subway", "ferry", "ship", "aircraft", "bicycle", "service", "other"];
 export const DEFAULT_MODES = ["pedestrian", "car", "bus", "taxi", "truck"];
@@ -29,35 +31,31 @@ export const TYPOLOGIES = [
   "commercial", "industrial", "office", "service", "transit_stop", "transit_station", "outside", "other",
 ];
 
-export const TYPE_LABELS = {
-  res: "Residential (any)",
-  res_low: "Res low",
-  res_medium: "Res medium",
-  res_high: "Res high",
-  res_row: "Res row",
-  res_mixed: "Res mixed",
-  res_other: "Res other",
-  commercial: "Commercial",
-  industrial: "Industrial",
-  office: "Office",
-  service: "Service",
-  transit_stop: "Transit stop",
-  transit_station: "Transit station",
-  transit: "Transit",
-  outside: "Outside",
-  other: "Other",
-  "?": "Unknown",
-};
+// ids that have a "Type.<id>" text in the catalogues ("?" is the unknown type: "Type.unknown")
+export const TYPE_IDS = [
+  "res", "res_low", "res_medium", "res_high", "res_row", "res_mixed", "res_other", "commercial", "industrial", "office", "service",
+  "transit_stop", "transit_station", "transit", "outside", "other",
+];
 
 export const SLICE_LABELS = ["00-02", "02-04", "04-06", "06-08", "08-10", "10-12", "12-14", "14-16", "16-18", "18-20", "20-22", "22-24"];
 
 export function cap(s) {
-  const t = String(s ?? "");
-  return t.length ? t[0].toUpperCase() + t.slice(1).replace(/_/g, " ") : t;
+  const txt = String(s ?? "");
+  return txt.length ? txt[0].toUpperCase() + txt.slice(1).replace(/_/g, " ") : txt;
 }
 
-export function typeLabel(t) {
-  return TYPE_LABELS[t] || cap(t);
+export function typeLabel(id) {
+  if (id === "?") return t("Type.unknown");
+  return TYPE_IDS.includes(id) ? t("Type." + id) : cap(id);
+}
+
+/** "Pedestrian" / "Fußgänger": the text of a mode id; an id without a text (a new mode in the data) is capitalised. */
+export function modeLabel(m) {
+  return MODES.includes(m) ? t("Mode." + m) : cap(m);
+}
+
+export function purposeLabel(p) {
+  return PURPOSE_GROUPS.includes(p) ? t("Purpose." + p) : cap(p);
 }
 
 export function modeColor(m) {
@@ -65,9 +63,7 @@ export function modeColor(m) {
 }
 
 export function fmtInt(n) {
-  const v = Number(n);
-  if (!Number.isFinite(v)) return "-";
-  return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return formatInt(n);
 }
 
 export function fmtNum(n, decimals = 1) {
@@ -75,14 +71,14 @@ export function fmtNum(n, decimals = 1) {
   if (!Number.isFinite(v)) return "-";
   if (Math.abs(v) >= 1000) return fmtInt(v);
   const s = v.toFixed(decimals);
-  return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+  return localizeDecimal(s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1"));
 }
 
 /** 0.1234 -> "12.3%" ; share is a fraction. */
 export function fmtPct(share, decimals = 1) {
   const v = Number(share);
   if (!Number.isFinite(v)) return "-";
-  return (v * 100).toFixed(decimals) + "%";
+  return t("Format.Pct", { VALUE: localizeDecimal((v * 100).toFixed(decimals)) });
 }
 
 /** A signed value: +12 / -3 / 0 */
@@ -97,29 +93,29 @@ export function fmtDelta(n) {
 export function fmtDeltaPct(p) {
   const v = Number(p);
   if (!Number.isFinite(v)) return "-";
-  return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+  return t("Format.Pct", { VALUE: (v > 0 ? "+" : "") + localizeDecimal(v.toFixed(1)) });
 }
 
 export function fmtMs(ms) {
   const v = Number(ms);
   if (!Number.isFinite(v)) return "-";
-  return v < 10 ? v.toFixed(1) + " ms" : Math.round(v) + " ms";
+  return t("Format.Ms", { VALUE: v < 10 ? localizeDecimal(v.toFixed(1)) : String(Math.round(v)) });
 }
 
 export function fmtBytes(n) {
   const v = Number(n);
   if (!Number.isFinite(v)) return "-";
-  if (v < 1024) return v + " B";
-  if (v < 1024 * 1024) return (v / 1024).toFixed(1) + " KB";
-  return (v / 1024 / 1024).toFixed(1) + " MB";
+  if (v < 1024) return t("Format.Bytes", { VALUE: String(v) });
+  if (v < 1024 * 1024) return t("Format.KiloBytes", { VALUE: localizeDecimal((v / 1024).toFixed(1)) });
+  return t("Format.MegaBytes", { VALUE: localizeDecimal((v / 1024 / 1024).toFixed(1)) });
 }
 
 /** "06-08" .. "10-12" style label of a slice range. */
 export function sliceRangeLabel(from, to) {
   const f = clampSlice(from, 0);
-  const t = clampSlice(to, 11);
-  if (f === 0 && t === 11) return "all day";
-  return SLICE_LABELS[f].slice(0, 2) + "-" + SLICE_LABELS[Math.max(f, t)].slice(3);
+  const to_ = clampSlice(to, 11);
+  if (f === 0 && to_ === 11) return t("Format.AllDay");
+  return SLICE_LABELS[f].slice(0, 2) + "-" + SLICE_LABELS[Math.max(f, to_)].slice(3);
 }
 
 export function clampSlice(v, fallback) {

@@ -69,5 +69,49 @@ class OdUiWiring(unittest.TestCase):
             self.assertIn(f'"{t}"', host, f"trigger {t} is never called by the JS host")
 
 
+class OdUiLocalisation(unittest.TestCase):
+    """The game side of the localisation (docs/LOCALISATION.md): the language files are embedded in the DLL, OdLocale.cs registers them, and every option of the settings
+    class has its texts in both option tables. The JS side (keys, placeholders, languages) is tested by ui/test/i18n*.test.js."""
+
+    def test_language_files_are_embedded_and_registered(self):
+        proj = (ROOT / "src" / "CS2Od" / "CS2Od.csproj").read_text(encoding="utf-8")
+        self.assertIn(r'Include="..\..\ui\locales\*.json"', proj)
+        self.assertIn('LogicalName="CS2Od.lang.%(Filename).json"', proj)
+        self.assertTrue((UI / "locales" / "en-US.json").exists() and (UI / "locales" / "fr-FR.json").exists())
+        reg = (ODUI / "OdUiRegistration.cs").read_text(encoding="utf-8")
+        self.assertIn("OdLocale.Register(settings)", reg)
+        self.assertNotIn("OdUiLocaleEn", reg + (ODUI / "OdUiSettings.cs").read_text(encoding="utf-8"))
+        loc = (ODUI / "OdLocale.cs").read_text(encoding="utf-8")
+        self.assertIn('"CS2Od.lang."', loc)
+        self.assertIn("AddSource(locale", loc)
+
+    def test_game_id_formula_is_the_same_in_c_sharp_and_js(self):
+        js = (UI / "src" / "lib" / "i18n.js").read_text(encoding="utf-8")
+        cs = (ODUI / "OdLocale.cs").read_text(encoding="utf-8")
+        self.assertIn('"CS2Od." + key.slice(0, i) + "[" + key.slice(i + 1) + "]"', js)
+        self.assertIn('"CS2Od." + key.Substring(0, dot) + "[" + key.Substring(dot + 1) + "]"', cs)
+        self.assertIn('"CS2Od.Misc["', js)
+        self.assertIn('"CS2Od.Misc["', cs)
+
+    def test_every_option_of_the_settings_class_has_a_label_and_a_description_in_both_languages(self):
+        settings = (ODUI / "OdUiSettings.cs").read_text(encoding="utf-8")
+        loc = (ODUI / "OdLocale.cs").read_text(encoding="utf-8")
+        props = re.findall(r"\[SettingsUI(?:Section|KeyboardBinding)[^\]]*\]\s*public\s+[\w<>?]+\s+(\w+)\s*\{", settings)
+        self.assertTrue(props, "no option property found")
+        for table in ("EnUs", "FrFr"):
+            body = re.search(r"static readonly string\[,\] " + table + r" = new string\[,\]\s*\{([\s\S]*?)\n\s*\};", loc).group(1)
+            for prop in props:
+                self.assertIn(f'"Option.{prop}.Label"', body, f"{table}: label of {prop}")
+                self.assertIn(f'"Option.{prop}.Desc"', body, f"{table}: description of {prop}")
+        for kw in re.findall(r'public const string (k\w+Group|kSection) = "(\w+)"', settings):
+            prefix = "SettingsTab." if kw[0] == "kSection" else "SettingsGroup."
+            self.assertIn(f'"{prefix}{kw[1]}"', loc, f"the text of {kw}")
+
+    def test_the_options_page_has_no_english_literals_left_in_the_settings_class(self):
+        settings = (ODUI / "OdUiSettings.cs").read_text(encoding="utf-8")
+        for lit in re.findall(r'"([^"]+)"', settings):
+            self.assertFalse(re.search(r"[a-z]+ [a-z]+", lit), f"English text in OdUiSettings.cs: {lit}")
+
+
 if __name__ == "__main__":
     unittest.main()

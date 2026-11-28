@@ -16,6 +16,7 @@ import { injectCss } from "./styles.js";
 import { selectTable, selectCompare, buildExport } from "../lib/views.js";
 import { describe, daySpecLabel } from "../lib/filters.js";
 import { fmtInt, fmtMs, fmtBytes } from "./widgetsFormat.js";
+import { t, tRich, useGameLocalization } from "./i18nUi.js";
 
 export function useStoreState(store) {
   const [st, setSt] = useState(store.getState());
@@ -27,12 +28,13 @@ export function useStoreState(store) {
   return st;
 }
 
+// the tab text is the catalogue entry "Tab.<id>"
 const TABS = [
-  { id: "table", label: "OD table" },
-  { id: "spider", label: "Spider map" },
-  { id: "radar", label: "Radar" },
-  { id: "compare", label: "Compare days" },
-  { id: "recorder", label: "Recorder and data" },
+  { id: "table" },
+  { id: "spider" },
+  { id: "radar" },
+  { id: "compare" },
+  { id: "recorder" },
   WORLD_TAB, // WORLD
 ];
 
@@ -43,18 +45,18 @@ function Summary({ st }) {
   let ms = null;
   let busy = false;
   if (view === "table") {
-    const t = selectTable(st);
-    parts.push(<span key="a"><b>{fmtInt(t.count)}</b> pairs, <b>{fmtInt(t.total)}</b> {f.measure === "trips" ? "trips" : f.measure}</span>);
+    const tbl = selectTable(st);
+    parts.push(<span key="a">{tRich("Summary.Table", { PAIRS: <b>{fmtInt(tbl.count)}</b>, TOTAL: <b>{fmtInt(tbl.total)}</b>, UNIT: t("Unit.Lower." + f.measure) })}</span>);
     ms = st.matrix.ms;
     busy = st.matrix.loading;
   } else if (view === "spider" || view === "radar") {
     const b = st.spider.body;
-    if (b && b.found !== false && b.centre) parts.push(<span key="a"><b>{b.zone}</b>: out <b>{fmtInt(b.centre.total_out)}</b>, in <b>{fmtInt(b.centre.total_in)}</b>, city total {fmtInt(b.city_total)}</span>);
+    if (b && b.found !== false && b.centre) parts.push(<span key="a">{tRich("Summary.Spider", { ZONE: <b>{b.zone}</b>, OUT: <b>{fmtInt(b.centre.total_out)}</b>, IN: <b>{fmtInt(b.centre.total_in)}</b>, CITY: fmtInt(b.city_total) })}</span>);
     ms = st.spider.ms;
     busy = st.spider.loading;
   } else if (view === "compare") {
     const c = selectCompare(st);
-    if (c) parts.push(<span key="a">{daySpecLabel(f.cmpA)} vs {daySpecLabel(f.cmpB)}: <b>{fmtInt(c.totalA)}</b> to <b>{fmtInt(c.totalB)}</b></span>);
+    if (c) parts.push(<span key="a">{tRich("Summary.Compare", { A: daySpecLabel(f.cmpA), B: daySpecLabel(f.cmpB), TOTALA: <b>{fmtInt(c.totalA)}</b>, TOTALB: <b>{fmtInt(c.totalB)}</b> })}</span>);
     ms = st.compare.ms;
     busy = st.compare.loading;
   } else {
@@ -68,7 +70,7 @@ function Summary({ st }) {
       {parts.length ? <span style={{ margin: "0 8rem" }}>{"·"}</span> : null}
       <span>{filt.join(" · ")}</span>
       <span className="od-spacer" />
-      {busy ? <span className="od-spin">reading...</span> : ms !== null && ms !== undefined ? <span className="od-small">{fmtMs(ms)}</span> : null}
+      {busy ? <span className="od-spin">{t("Summary.Reading")}</span> : ms !== null && ms !== undefined ? <span className="od-small">{fmtMs(ms)}</span> : null}
     </div>
   );
 }
@@ -79,18 +81,18 @@ function ExportBar({ store, st }) {
   const last = st.lastExport;
   return (
     <div className="od-foot">
-      <Btn primary disabled={!ex} onClick={() => ex && store.exportFile("csv", ex.stem, ex.csv)} title="Write the current view as a CSV file under the mod data folder">
-        Export CSV
+      <Btn primary disabled={!ex} onClick={() => ex && store.exportFile("csv", ex.stem, ex.csv)} title={t("Export.CsvTip")}>
+        {t("Export.Csv")}
       </Btn>
-      <Btn disabled={!ex} onClick={() => ex && store.exportFile("json", ex.stem, ex.json)} title="Write the current view and its filters as a JSON file">
-        Export JSON
+      <Btn disabled={!ex} onClick={() => ex && store.exportFile("json", ex.stem, ex.json)} title={t("Export.JsonTip")}>
+        {t("Export.Json")}
       </Btn>
-      <Btn onClick={() => store.refresh()} title="Read the view again">Refresh</Btn>
+      <Btn onClick={() => store.refresh()} title={t("Export.RefreshTip")}>{t("Export.Refresh")}</Btn>
       <span className="od-small" style={{ marginLeft: "6rem", flex: "1 1 0", minWidth: 0 }}>
-        {!last ? (ex ? ex.rows + " rows ready to export. Files go to ModsData/CS2Od/od_exports." : "Nothing to export for this view yet.")
-          : last.pending ? "Writing..."
-          : last.ok ? <span>Saved <span className="od-mono">{last.path}</span> ({fmtBytes(last.bytes)})</span>
-          : <span className="od-neg">{"Export failed: " + last.error}</span>}
+        {!last ? (ex ? t("Export.Ready", { COUNT: ex.rows }) : t("Export.Nothing"))
+          : last.pending ? t("Export.Writing")
+          : last.ok ? <span>{tRich("Export.Saved", { PATH: <span className="od-mono">{last.path}</span>, SIZE: fmtBytes(last.bytes) })}</span>
+          : <span className="od-neg">{t("Export.Failed", { ERROR: String(last.error) })}</span>}
       </span>
     </div>
   );
@@ -101,9 +103,9 @@ function Header({ st }) {
   const rec = st.status.body ? st.status.body.enabled : null;
   return (
     <div className="od-root" style={{ display: "flex", flexDirection: "row", alignItems: "center", width: "100%" }}>
-      <span style={{ fontSize: "16rem", fontWeight: 600 }}>Origin - Destination</span>
-      {demo ? <span className="od-badge demo" title="The numbers come from a built-in demo city">DEMO DATA</span> : <span className="od-badge real">RECORDED</span>}
-      {rec !== null ? <span className={"od-badge rec" + (rec ? " on" : "")}>{rec ? "RECORDING" : "RECORDER OFF"}</span> : null}
+      <span style={{ fontSize: "16rem", fontWeight: 600 }}>{t("Header.Title")}</span>
+      {demo ? <span className="od-badge demo" title={t("Header.Badge.DemoTip")}>{t("Header.Badge.Demo")}</span> : <span className="od-badge real">{t("Header.Badge.Recorded")}</span>}
+      {rec !== null ? <span className={"od-badge rec" + (rec ? " on" : "")}>{rec ? t("Header.Badge.Recording") : t("Header.Badge.RecorderOff")}</span> : null}
     </div>
   );
 }
@@ -118,9 +120,9 @@ function Body({ store, st }) {
         <FilterPanel store={store} st={st} />
         <div className="od-main">
           <div className="od-tabs">
-            {TABS.map((t) => (
-              <div key={t.id} className={"od-tab" + (view === t.id ? " on" : "")} onClick={() => store.setView(t.id)}>
-                {t.label}
+            {TABS.map((tab) => (
+              <div key={tab.id} className={"od-tab" + (view === tab.id ? " on" : "")} onClick={() => store.setView(tab.id)}>
+                {t("Tab." + tab.id)}
               </div>
             ))}
           </div>
@@ -166,6 +168,7 @@ function Frame({ ui, store, st, children }) {
 export function createRoot(store, ui) {
   return function OdRoot() {
     injectCss();
+    useGameLocalization();
     const st = useStoreState(store);
     useEffect(() => {
       if (store.getState().open) store.onOpened();
@@ -177,11 +180,11 @@ export function createRoot(store, ui) {
     const btn = Button ? (
       <Button src="Media/Game/Icons/MapMarker.svg" selected={open} variant="floating" onSelect={toggle} />
     ) : (
-      <div className={"od-btn" + (open ? " pri" : "")} onClick={toggle} style={{ position: "fixed", left: "8rem", top: "8rem", zIndex: 20, marginRight: 0 }}>OD</div>
+      <div className={"od-btn" + (open ? " pri" : "")} onClick={toggle} style={{ position: "fixed", left: "8rem", top: "8rem", zIndex: 20, marginRight: 0 }}>{t("Toolbar.ButtonText")}</div>
     );
     return (
       <div>
-        {Tooltip ? <Tooltip tooltip="Origin-destination analysis (OD panel)">{btn}</Tooltip> : btn}
+        {Tooltip ? <Tooltip tooltip={t("Toolbar.Tooltip")}>{btn}</Tooltip> : btn}
         {open ? <Frame ui={ui} store={store} st={st}><Body store={store} st={st} /></Frame> : null}
       </div>
     );

@@ -3,12 +3,13 @@
 // own component onto it from their module. ArcsSection below is this feature's section and has no dependency on the others.
 import { h, useState, useEffect } from "./jsx.js";
 import { Section, Btn, Seg, Dropdown, Check } from "./widgets.js";
-import { modeColor, MODES, cap, fmtInt } from "./widgetsFormat.js";
-import { WIDTH_STEPS, OPACITY_STEPS, PARTNER_STEPS, MODES as ARC_MODES, DRAPES, describeStatus, legendText, nearestStep } from "../lib/world.js";
+import { modeColor, MODES, modeLabel, fmtInt } from "./widgetsFormat.js";
+import { WIDTH_STEPS, OPACITY_STEPS, PARTNER_STEPS, MAX_ARCS, MODES as ARC_MODES, DRAPES, describeStatus, legendText, nearestStep } from "../lib/world.js";
 import { DIRECTIONS } from "../lib/filters.js";
+import { t } from "./i18nUi.js";
 
 /** The tab entry (App.js lists it with the others). */
-export const WORLD_TAB = { id: "world", label: "World" };
+export const WORLD_TAB = { id: "world" };
 
 export function useWorldState(world) {
   const [ws, setWs] = useState(world ? world.getState() : null);
@@ -31,7 +32,7 @@ function Steps({ steps, value, onPick, suffix = "%" }) {
     <div className="od-chips">
       {steps.map((s) => (
         <div key={s} className={"od-chip" + (s === cur ? " on" : "")} onClick={() => onPick(s)}>
-          {s + suffix}
+          {suffix === "%" ? t("Format.Pct", { VALUE: String(s) }) : s + suffix}
         </div>
       ))}
     </div>
@@ -60,11 +61,11 @@ function Legend({ ws, direction }) {
         {modes.map((m) => (
           <div key={m} className="od-chip" style={{ cursor: "default" }}>
             <span className="od-dot" style={{ background: modeColor(m) }} />
-            <span>{cap(m)}</span>
+            <span>{modeLabel(m)}</span>
           </div>
         ))}
       </div>
-      <div className="od-note">{legendText(ws.mode, direction) + " Width follows the trips, opacity the share; colour is the dominant mode. Rings mark zone centres, sized by the zone's total."}</div>
+      <div className="od-note">{legendText(ws.mode, direction) + " " + t("World.Legend.Details")}</div>
     </div>
   );
 }
@@ -79,48 +80,48 @@ export function ArcsSection({ store, st, world, ws }) {
   const centreKnown = f.centre && zoneOptions.some((o) => o.value === f.centre);
   const demo = st.source === "synthetic";
   return (
-    <Section title="Desire lines in the city" right={<span className="od-small">{ws.enabled ? "ON" : "OFF"}</span>}>
+    <Section title={t("World.Arcs.Title")} right={<span className="od-small">{ws.enabled ? t("World.Arcs.On") : t("World.Arcs.Off")}</span>}>
       <div className="od-row" style={{ marginBottom: "6rem" }}>
-        <Btn primary={!ws.enabled} onClick={() => world.setEnabled(!ws.enabled)} title="Draw the arcs of the panel's current view on the map. Off by default; nothing is read or drawn while it is off.">
-          {ws.enabled ? "Hide arcs in the city" : "Show arcs in the city"}
+        <Btn primary={!ws.enabled} onClick={() => world.setEnabled(!ws.enabled)} title={t("World.Arcs.SwitchTip")}>
+          {ws.enabled ? t("World.Arcs.Hide") : t("World.Arcs.Show")}
         </Btn>
         {ws.status && ws.status.state === "disabled" ? (
-          <Btn small onClick={() => world.resetGuard()} title="Clears the error count (then switch the arcs on again)">
-            Reset error guard
+          <Btn small onClick={() => world.resetGuard()} title={t("World.Arcs.ResetTip")}>
+            {t("World.Arcs.Reset")}
           </Btn>
         ) : null}
       </div>
-      {demo ? <div className="od-note" style={{ color: "#ffb347" }}>The panel shows the DEMO city: its zones are not on your map, so nothing is drawn. Record real trips first (Recorder tab).</div> : null}
+      {demo ? <div className="od-note" style={{ color: "#ffb347" }}>{t("World.Arcs.DemoNote")}</div> : null}
       <StatusLine ws={ws} />
 
-      <Lbl>What to draw</Lbl>
-      <Seg options={ARC_MODES} value={ws.mode} onChange={(v) => world.setMode(v)} />
+      <Lbl>{t("World.WhatToDraw")}</Lbl>
+      <Seg options={ARC_MODES.map((o) => ({ value: o.value, label: t(o.labelKey), title: t(o.titleKey) }))} value={ws.mode} onChange={(v) => world.setMode(v)} />
       {ws.mode === "centre" ? (
         <div>
-          <Lbl>Centre zone</Lbl>
+          <Lbl>{t("Spider.Centre.Label")}</Lbl>
           <div className="od-row">
-            <Dropdown value={centreKnown ? f.centre : null} options={zoneOptions} onChange={(z) => store.setCentre(z)} width={230} placeholder="Pick a centre zone" />
+            <Dropdown value={centreKnown ? f.centre : null} options={zoneOptions} onChange={(z) => store.setCentre(z)} width={230} placeholder={t("World.Centre.Placeholder")} />
           </div>
-          <Lbl>Direction</Lbl>
+          <Lbl>{t("Filter.Direction.Label")}</Lbl>
           <Seg
-            options={DIRECTIONS.map((d) => ({ value: d, label: d === "out" ? "Out" : d === "in" ? "In" : "Both" }))}
+            options={DIRECTIONS.map((d) => ({ value: d, label: d === "out" ? t("Direction.Out") : d === "in" ? t("Direction.In") : t("Direction.Both") }))}
             value={f.direction}
             onChange={(d) => store.setFilter({ direction: d })}
           />
-          <Lbl>Partner zones</Lbl>
+          <Lbl>{t("World.Partners")}</Lbl>
           <Steps steps={PARTNER_STEPS} value={f.topN} suffix="" onPick={(n) => store.setFilter({ topN: n })} />
         </div>
       ) : (
-        <div className="od-note">The largest zone pairs (at most 150 arcs) under the filters on the left: days, time, modes, purposes, types, line, minimum trips. Intra-zone trips are not drawn.</div>
+        <div className="od-note">{t("World.PairsNote", { MAX: String(MAX_ARCS) })}</div>
       )}
 
-      <Lbl>Line width</Lbl>
+      <Lbl>{t("World.LineWidth")}</Lbl>
       <Steps steps={WIDTH_STEPS} value={ws.widthPct} onPick={(v) => world.setWidthPct(v)} />
-      <Lbl>Opacity</Lbl>
+      <Lbl>{t("World.Opacity")}</Lbl>
       <Steps steps={OPACITY_STEPS} value={ws.opacityPct} onPick={(v) => world.setOpacityPct(v)} />
-      <Lbl>Drawing style</Lbl>
-      <Seg options={DRAPES} value={ws.drape} onChange={(v) => world.setDrape(v)} />
-      <Check on={ws.markers} label="Ring marker at each zone centre" onChange={(v) => world.setMarkers(v)} />
+      <Lbl>{t("World.DrawingStyle")}</Lbl>
+      <Seg options={DRAPES.map((o) => ({ value: o.value, label: t(o.labelKey), title: t(o.titleKey) }))} value={ws.drape} onChange={(v) => world.setDrape(v)} />
+      <Check on={ws.markers} label={t("World.Markers")} onChange={(v) => world.setMarkers(v)} />
       <Legend ws={ws} direction={f.direction} />
     </Section>
   );
@@ -137,7 +138,7 @@ function FlowSectionGuarded(props) {
   } catch (e) {
     flow = null;
   }
-  if (!flow) return <div className="od-note">The road-flow overlay is not available in this build.</div>;
+  if (!flow) return <div className="od-note">{t("World.FlowUnavailable")}</div>;
   return <FlowSection {...props} flow={flow} />;
 }
 worldSections.push(FlowSectionGuarded);
@@ -150,7 +151,7 @@ export default function WorldView({ store, st }) {
     if (world) world.syncNow();
   }, [world]);
   if (!world || !ws) {
-    return <div className="od-note">The in-world overlays are not available in this build.</div>;
+    return <div className="od-note">{t("World.Unavailable")}</div>;
   }
   return (
     <div>

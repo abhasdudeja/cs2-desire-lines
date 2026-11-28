@@ -8,6 +8,8 @@
   Browser preview of the in-game OD panel. Serve it with the OdUiHost web server (npm run preview), which runs the real OD query code over the synthetic city:
     http://127.0.0.1:5178/preview/index.html
   Query options:  ?scale=2  (4K: the game scales rem with the screen height; 1 rem = 1 px at 1080p)   ?fresh=1  (forget saved filters)   ?latency=300 (slow answers, ms)
+                  ?view=table|spider|radar|compare|recorder|world   (open that tab)
+                  ?locale=fr-FR|pseudo|en-US   (language; "pseudo" wraps and lengthens every text as [!! ... !!] to find overflow, see docs/LOCALISATION.md)
 -->
 <style>
   html { font-size: 1px; }
