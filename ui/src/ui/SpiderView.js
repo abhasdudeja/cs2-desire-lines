@@ -70,7 +70,7 @@ export default function SpiderView({ store, st }) {
             ht={H}
             labels={[
               ...lay.nodes
-                .filter((n) => n.kind === "partner")
+                .filter((n) => n.kind === "partner" && n.label)
                 .map((n) => <Lab key={"l" + n.id} x={n.labelX} y={n.labelY} anchor={n.anchor} text={n.label} onClick={() => store.setCentre(n.zone)} onEnter={() => setHover(n.zone)} onLeave={() => setHover(null)} />),
               lay.centre ? <Lab key="lc" x={lay.centre.labelX} y={lay.centre.labelY} anchor="middle" text={lay.centre.label} cls="b" /> : null,
               lay.scaleBar ? <Lab key="ls" x={lay.scaleBar.x} y={lay.scaleBar.y - 5} text={lay.scaleBar.label} cls="dim" /> : null,

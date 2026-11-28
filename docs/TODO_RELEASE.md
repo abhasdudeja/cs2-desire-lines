@@ -44,3 +44,11 @@ Three launches of the standalone build with the lab mod removed from the Mods fo
 * **City key:** the city "Silchester" bound with session key `8f4e00ec...`; the autosave and the older BuckShit save of the same playthrough gave the SAME key (one city folder, no duplicate).
 * **Timelines:** loading BuckShit (frame 21,453,918) after the later autosave logged `older save of this city was loaded ... recording continues in a new timeline`: `active_branch` 2, parent 1, fork day 42, file `od_day_000042.b2.jsonl.gz`. A second load of BuckShit kept branch 2 (no third branch).
 * **Not seen (needs eyes or a second playthrough):** the panel, options page, notification appearance, hotkey rebinding, French layout, the Cities section, a DIFFERENT playthrough getting a different key, disk-cap deletion, behaviour on a 500k-population city.
+
+## Found in the second live look (2026-11-28), fixed in code and waiting for a look in the game
+* Spider map: labels only for the ten biggest partners (crowded centre), name column keeps a gap to the numbers.
+* Open dropdown lists collapsed to two rows (the game's Scrollable takes its height from its box): explicit height from the row count, at most 260.
+* Split-by columns of the OD table are 150 wide (purpose names were clipped).
+
+## Open design question: timelines keep growing
+Every load of an OLDER save of the same city after recording past its frame starts a new timeline (BuckShit was at timeline 4 after four test sessions). That is correct but noisy for someone who reloads the same save often. Options: (a) leave it (the disk cap prunes), (b) when the loaded frame equals the start of an earlier abandoned timeline that holds less than N cycles, replace that timeline, (c) a settings switch 'Replace the timeline when the same save is loaded again'. Decide after real feedback.

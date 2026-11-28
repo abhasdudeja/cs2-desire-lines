@@ -8,6 +8,13 @@ import { t } from "./i18nUi.js";
 
 // Drawn symbols: the game's font has no arrow / check / swap / cross glyphs (they came out as empty boxes), so they are CSS shapes (see docs/COHTML_NOTES.md).
 /** A small chevron; dir = down | up | left | right. */
+// Height of an open dropdown list: the game's Scrollable takes its size from its box, and a box with only a max-height collapsed to two rows in the game (2026-11-28).
+const DD_ROW = 27;
+const DD_MAX = 260;
+function ddHeight(rows) {
+  return Math.min(DD_MAX, rows * DD_ROW + 10) + "rem";
+}
+
 export function Chev({ dir }) {
   return <i className={"od-chev " + (dir || "down")} />;
 }
@@ -89,7 +96,7 @@ export function Dropdown({ value, options, onChange, width, up, disabled, placeh
       </div>
       {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
       {open ? (
-        <ScrollArea className={"od-dd-l" + (up ? " up" : "")} innerClassName="od-dd-in">
+        <ScrollArea className={"od-dd-l" + (up ? " up" : "")} innerClassName="od-dd-in" style={{ height: ddHeight(options.length) }}>
           {options.map((o) => (
             <div
               key={String(o.value)}
@@ -127,7 +134,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
       </div>
       {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
       {open ? (
-        <ScrollArea className={"od-dd-l" + (up ? " up" : "")} innerClassName="od-dd-in">
+        <ScrollArea className={"od-dd-l" + (up ? " up" : "")} innerClassName="od-dd-in" style={{ height: ddHeight(options.length + 1) }}>
           <div className="od-dd-i" onClick={() => onChange([])}>
             <span className="od-small">{t("Widget.Clear", { ANY: anyLabel })}</span>
           </div>

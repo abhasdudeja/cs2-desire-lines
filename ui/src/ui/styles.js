@@ -126,7 +126,7 @@ export const CSS = `
 .od-list{width:292rem;flex:0 0 292rem;margin-left:12rem}
 .od-li{display:flex;flex-direction:row;align-items:center;padding:5rem 6rem;border-bottom:1rem solid rgba(255,255,255,.07);cursor:pointer}
 .od-li:hover,.od-li.hl{background:rgba(90,169,255,.18)}
-.od-li .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-li .nm{flex:1 1 auto;min-width:0;margin-right:8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .od-li .v{width:54rem;text-align:right;flex:0 0 54rem;font-variant-numeric:tabular-nums}
 .od-li .p{width:48rem;text-align:right;flex:0 0 48rem;color:#9fb0cc;font-size:11.5rem}
 .od-li .od-bar{min-width:0}

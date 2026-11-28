@@ -31,7 +31,7 @@ export default function TableView({ store, st }) {
     { id: "rank", w: 38, label: t("Table.Col.Rank") },
     { id: "origin", grow: 3, label: t("Table.Col.Origin"), sort: "origin" },
     { id: "destination", grow: 3, label: t("Table.Col.Destination"), sort: "destination" },
-    ...f.groupBy.map((g) => ({ id: "g_" + g, grow: 2, label: dimTitle(g), sort: g })),
+    ...f.groupBy.map((g) => ({ id: "g_" + g, w: 150, label: dimTitle(g), sort: g })),
     { id: "value", w: 72, num: true, label: unit, sort: "value" },
     { id: "share", w: 120, label: t("Table.Col.Share"), sort: "share" },
     { id: "modes", w: 108, label: t("Table.Col.ModeSplit") },

@@ -140,7 +140,10 @@ export function layoutSpider(body, opts = {}) {
   for (const z of backdrop) nodes.push({ id: "bg:" + z.zone, zone: z.zone, x: px(Number(z.x)), y: py(Number(z.z)), r: 3, label: "", kind: "backdrop" });
 
   const centreNode = { id: "c:" + centreRaw.zone, zone: centreRaw.zone, x: ccx, y: ccy, r: 17, label: shortName(centreRaw.zone, 20), kind: "centre", value: centreValue, labelX: ccx, labelY: ccy - 24, anchor: "middle" };
+  const maxLabels = Number.isFinite(opts.maxLabels) ? opts.maxLabels : 10;
+  let partnerIndex = -1;
   for (const p of partners) {
+    partnerIndex++;
     const x = p._px, y = p._py;
     const w = 2 + 18 * Math.sqrt(p.value / maxV);
     const dx = x - ccx, dy = y - ccy;
@@ -156,12 +159,12 @@ export function layoutSpider(body, opts = {}) {
     });
     const right = dx >= 0;
     nodes.push({
-      id: "p:" + p.zone, zone: p.zone, x, y, r, label: shortName(p.zone, 16), kind: "partner", value: p.value, share: p.share, dominant: p.dominant,
+      id: "p:" + p.zone, zone: p.zone, x, y, r, label: partnerIndex < maxLabels ? shortName(p.zone, 16) : "", kind: "partner", value: p.value, share: p.share, dominant: p.dominant,
       labelX: x + (right ? r + 5 : -r - 5), labelY: y + 4, anchor: right ? "start" : "end",
     });
   }
-  separateLabels(nodes.filter((nd) => nd.kind === "partner" && nd.anchor === "start"), height);
-  separateLabels(nodes.filter((nd) => nd.kind === "partner" && nd.anchor === "end"), height);
+  separateLabels(nodes.filter((nd) => nd.kind === "partner" && nd.anchor === "start" && nd.label), height);
+  separateLabels(nodes.filter((nd) => nd.kind === "partner" && nd.anchor === "end" && nd.label), height);
   nodes.push(centreNode);
 
   // scale bar
