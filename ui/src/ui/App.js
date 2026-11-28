@@ -98,13 +98,26 @@ function ExportBar({ store, st }) {
   );
 }
 
+/** The city the panel shows: from the recorder status when it is loaded, else from the days answer (null while neither is known). */
+export function currentCity(st) {
+  const sc = st.status && st.status.body && st.status.body.city;
+  const dc = st.days && st.days.body && st.days.body.city;
+  const c = sc && sc.name ? sc : dc && dc.name ? dc : null;
+  if (!c) return null;
+  const branch = st.days && st.days.body && st.days.body.branch ? st.days.body.branch : sc && sc.view_branch ? sc.view_branch : 1;
+  const count = st.days && st.days.body && Array.isArray(st.days.body.branches) ? st.days.body.branches.length : 1;
+  return { name: c.name, branch, branches: count };
+}
+
 function Header({ st }) {
   const demo = st.source === "synthetic";
   const rec = st.status.body ? st.status.body.enabled : null;
+  const city = currentCity(st);
   return (
     <div className="od-root" style={{ display: "flex", flexDirection: "row", alignItems: "center", width: "100%" }}>
       <span style={{ fontSize: "16rem", fontWeight: 600 }}>{t("Header.Title")}</span>
       {demo ? <span className="od-badge demo" title={t("Header.Badge.DemoTip")}>{t("Header.Badge.Demo")}</span> : <span className="od-badge real">{t("Header.Badge.Recorded")}</span>}
+      {city ? <span className="od-badge city" title={t("Header.Badge.CityTip")}>{city.branches > 1 ? t("Header.Badge.CityTimeline", { NAME: city.name, BRANCH: String(city.branch), COUNT: String(city.branches) }) : city.name}</span> : null}
       {rec !== null ? <span className={"od-badge rec" + (rec ? " on" : "")}>{rec ? t("Header.Badge.Recording") : t("Header.Badge.RecorderOff")}</span> : null}
     </div>
   );

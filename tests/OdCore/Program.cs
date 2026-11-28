@@ -96,6 +96,16 @@ internal static partial class Program
             WeightTests(Path.Combine(root, "weights"));
             PendingTests(Path.Combine(root, "pending"));
             SettingsTests(Path.Combine(root, "settings"));
+            CityIdentityTests();
+            PlannerTests();
+            IdSetTests();
+            CityLayoutTests(Path.Combine(root, "cities"));
+            BranchTests(Path.Combine(root, "branches"));
+            CityRetentionTests(Path.Combine(root, "retention"));
+            CityApiTests(Path.Combine(root, "api"));
+            MaxDiskSettingsTests();
+            ClearAllCitiesTests(Path.Combine(root, "clearall"));
+            ScaleTests(Path.Combine(root, "scale"));
         }
         finally
         {
@@ -440,10 +450,11 @@ internal static partial class Program
         Check(left.Count == 3 && left[0].Day == 12 && left[2].Day == 14, "retention keeps the newest 3 days: " + string.Join(",", left.ConvertAll(x => x.Day.ToString())));
         Check(!File.Exists(Path.Combine(dir, OdStore.FileName(10))) && !File.Exists(Path.Combine(dir, OdStore.FileName(11))), "old day files deleted");
 
-        // ---- a day that went backwards (an older save restored) is reopened, not lost
+        // ---- a day that went backwards (an older save restored) starts a new timeline (branch 2); the first timeline's day 12 is not touched (the details: BranchTests)
         core.OnReload();
         Cycle(core, 600500, 7.0, 12, () => Many(core, 3, "car", "going_home", "A", "B", "res_low", "office"));
-        Check(core.Current.Day == 12 && core.Current.Trips == 8 && !core.Current.Closed, "day 12 reopened after going back: " + core.Current.Trips);
+        Check(core.Current.Day == 12 && core.Current.Branch == 2 && core.Current.Trips == 3 && !core.Current.Closed, "day 12 after going back is branch 2, counting from zero: " + core.Current.Trips);
+        Check(store.Has(1, 12) && store.Has(2, 12) && File.Exists(Path.Combine(dir, OdStore.FileName(1, 12))), "the first timeline's day 12 is kept");
 
         // ---- the action
         object set = J(svc.Set(OdService.Query(new Dictionary<string, string> { { "enabled", "0" }, { "interval_game_minutes", "30" }, { "classes", "car,bus" }, { "keep_days", "5" } })));
@@ -463,8 +474,10 @@ internal static partial class Program
             Check(bad, "bad action parameter " + kv[0] + "=" + kv[1]);
         }
         Check(!core.Settings.Enabled && core.Settings.IntervalMin == 30, "a rejected set changes nothing");
-        svc.Set(OdService.Query(new Dictionary<string, string> { { "clear_day", "13" }, { "confirm", "clear" } }));
-        Check(!store.Has(13) && !File.Exists(Path.Combine(dir, OdStore.FileName(13))), "clear_day with confirm deletes the day");
+        core.Flush(true);
+        svc.Set(OdService.Query(new Dictionary<string, string> { { "clear_day", "12" }, { "confirm", "clear" } }));
+        Check(!store.Has(2, 12) && !File.Exists(Path.Combine(dir, OdStore.FileName(2, 12))) && File.Exists(Path.Combine(dir, OdStore.FileName(1, 12))) && core.Current == null,
+            "clear_day with confirm deletes the day of the viewed timeline and leaves the other timeline's");
     }
 
     // ------------------------------------------------------------------------------------------------------------------------ parity with experiments/od_model.py

@@ -7,10 +7,10 @@ import { t } from "./i18n.js";
 /**
  * host: {
  *   initial: { open, source, state },
- *   request(seq, kind, query)            kind: days | matrix | spider | compare | status | recorder; query: flat object (the HTTP parameters)
+ *   request(seq, kind, query)            kind: days | cities | matrix | spider | compare | status | recorder; query: flat object (the HTTP parameters)
  *   exportFile(seq, kind, stem, content) kind: csv | json
  *   setOpen(open), saveState(text), setDemo(on),
- *   on(event, fn) -> off                 events: reply(envelope {seq,kind,ms,source,body}), export(envelope), open(bool), source(string)
+ *   on(event, fn) -> off                 events: reply(envelope {seq,kind,ms,source,body}), export(envelope), open(bool), source(string), city(string: the loaded city + timeline, changes on a load)
  * }
  */
 export function createStore(host, opts = {}) {
@@ -26,6 +26,7 @@ export function createStore(host, opts = {}) {
     open: !!(host.initial && host.initial.open),
     source: (host.initial && host.initial.source) || "synthetic",
     days: empty(),
+    cities: empty(),
     matrix: empty(),
     spider: empty(),
     compare: empty(),
@@ -54,6 +55,7 @@ export function createStore(host, opts = {}) {
   }
 
   let lastDaysKey = null;
+  let lastCity = host.initial && typeof host.initial.city === "string" ? host.initial.city : null;
   const lanes = {};
   const laneFor = (kind) => (lanes[kind] || (lanes[kind] = { inflight: null, queue: [], timer: null }));
 
@@ -185,6 +187,7 @@ export function createStore(host, opts = {}) {
       case "recorder":
         send("status", "status", {});
         send("days", "days", {});
+        send("cities", "cities", {});
         break;
       default:
         break;
@@ -287,7 +290,7 @@ export function createStore(host, opts = {}) {
     /** Source changed (demo toggled, module started): everything is stale. */
     resetData() {
       lastDaysKey = null;
-      set({ days: empty(), matrix: empty(), spider: empty(), compare: empty(), status: empty(), catalog: { zones: [], lines: [], loaded: false } });
+      set({ days: empty(), cities: empty(), matrix: empty(), spider: empty(), compare: empty(), status: empty(), catalog: { zones: [], lines: [], loaded: false } });
       if (state.open) store.onOpened();
     },
 
@@ -324,6 +327,13 @@ export function createStore(host, opts = {}) {
       set({ source: src });
       store.resetData();
     }
+  }));
+  // another city (or timeline) was loaded: everything held is stale, read again when the panel is open
+  offs.push(host.on("city", (key) => {
+    if (typeof key !== "string" || key === lastCity) return;
+    const known = lastCity !== null;
+    lastCity = key;
+    if (known) store.resetData();
   }));
   store.dispose = () => offs.forEach((o) => o && o());
   return store;

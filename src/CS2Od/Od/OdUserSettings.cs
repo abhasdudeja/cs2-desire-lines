@@ -141,6 +141,7 @@ namespace CS2Od
         {
             s.IntervalMin = Math.Max(OdConst.MinIntervalMin, Math.Min(OdConst.MaxIntervalMin, s.IntervalMin));
             s.KeepDays = Math.Max(1, Math.Min(OdConst.MaxKeepDays, s.KeepDays));
+            s.MaxDiskMb = s.MaxDiskMb <= 0 ? 0 : Math.Max(OdConst.MinMaxDiskMb, Math.Min(OdConst.MaxMaxDiskMb, s.MaxDiskMb));
             if (double.IsNaN(s.BudgetMs) || double.IsInfinity(s.BudgetMs))
                 s.BudgetMs = OdConst.DefaultBudgetMs;
             s.BudgetMs = Math.Round(Math.Max(OdConst.MinBudgetMs, Math.Min(OdConst.MaxBudgetMs, s.BudgetMs)), 2);
@@ -197,6 +198,8 @@ namespace CS2Od
                 Enabled = OdJsonReader.B(OdJsonReader.Get(h, "enabled"), OdConst.DefaultEnabled),
                 IntervalMin = OdJsonReader.I(OdJsonReader.Get(h, "interval_min"), OdConst.DefaultIntervalMin),
                 KeepDays = OdJsonReader.I(OdJsonReader.Get(h, "keep_days"), OdConst.DefaultKeepDays),
+                // added with the per-city data layout (schema stays 2): a file without it gets the default cap, 0 = no cap
+                MaxDiskMb = OdJsonReader.I(OdJsonReader.Get(h, "max_disk_mb"), OdConst.DefaultMaxDiskMb),
                 BudgetMs = OdJsonReader.D(OdJsonReader.Get(h, "budget_ms"), OdConst.DefaultBudgetMs),
             };
             if (OdJsonReader.Get(h, "classes") is List<object> cl)
@@ -234,7 +237,7 @@ namespace CS2Od
             Sanitize();
             var w = new OdJsonWriter();
             w.Obj().P("schema_version", CurrentSchema);
-            w.P("enabled", Recorder.Enabled).P("interval_min", Recorder.IntervalMin).P("keep_days", Recorder.KeepDays).P("budget_ms", Recorder.BudgetMs, 2);
+            w.P("enabled", Recorder.Enabled).P("interval_min", Recorder.IntervalMin).P("keep_days", Recorder.KeepDays).P("max_disk_mb", Recorder.MaxDiskMb).P("budget_ms", Recorder.BudgetMs, 2);
             w.Key("classes").Arr();
             foreach (string c in Recorder.Classes) w.Str(c);
             w.EndArr();
@@ -342,7 +345,7 @@ namespace CS2Od
             get
             {
                 OdService s = OdService.Instance;
-                return s != null && s.Store.HasDisk ? s : null;
+                return s != null && (s.Store.HasDisk || (s.Core.Cities != null && s.Core.Cities.HasDisk)) ? s : null;
             }
         }
 
@@ -368,7 +371,7 @@ namespace CS2Od
                 OdService svc = Live;
                 if (svc != null)
                 {
-                    svc.Configure(new OdRecorderRequest { Enabled = next.Enabled, IntervalMin = next.IntervalMin, Classes = next.Classes, KeepDays = next.KeepDays, BudgetMs = next.BudgetMs });
+                    svc.Configure(new OdRecorderRequest { Enabled = next.Enabled, IntervalMin = next.IntervalMin, Classes = next.Classes, KeepDays = next.KeepDays, MaxDiskMb = next.MaxDiskMb, BudgetMs = next.BudgetMs });
                     return null;
                 }
                 User.Recorder = next;
@@ -406,16 +409,24 @@ namespace CS2Od
 
         // ------------------------------------------------------------------------------------------------ clear data
 
-        /// <summary>True for the files this mod writes as recorded data: the day files, their temp files and the exports' sibling folders are NOT included.</summary>
-        public static bool IsRecordedDataFile(string fileName)
+        /// <summary>True for a day file of any timeline (od_day_N.jsonl.gz, od_day_N.bK.jsonl.gz) or its temp file.</summary>
+        public static bool IsDayFile(string fileName)
         {
             if (string.IsNullOrEmpty(fileName)) return false;
             string n = fileName.ToLowerInvariant();
             return n.StartsWith("od_day_", StringComparison.Ordinal) && (n.EndsWith(".jsonl.gz", StringComparison.Ordinal) || n.EndsWith(".tmp", StringComparison.Ordinal));
         }
 
-        /// <summary>Deletes every recorded day file under <paramref name="root"/> (all sub folders, so a per-city layout is covered), then empty sub folders. od_settings.json and
-        /// everything else stays. Returns the number of files deleted.</summary>
+        /// <summary>True for the files this mod writes as recorded data: the day files (every timeline), their temp files and a city folder's city.json. od_settings.json and the exports are NOT included.</summary>
+        public static bool IsRecordedDataFile(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName)) return false;
+            string n = fileName.ToLowerInvariant();
+            return IsDayFile(n) || n == OdCityMeta.FileName || n == OdCityMeta.FileName + ".tmp";
+        }
+
+        /// <summary>Deletes every recorded file (day files of every timeline, temp files, city.json) under <paramref name="root"/> (all sub folders, so the per-city layout is covered), then empty sub folders.
+        /// od_settings.json and everything else stays. Returns the number of day files deleted. This is the sweep for leftovers; the cities themselves go through OdCities.DeleteAllExcept.</summary>
         public static int DeleteRecordedFiles(string root, out string error)
         {
             error = null;
@@ -428,7 +439,7 @@ namespace CS2Od
                 {
                     if (!IsRecordedDataFile(Path.GetFileName(f)))
                         continue;
-                    try { File.Delete(f); n++; }
+                    try { File.Delete(f); if (IsDayFile(Path.GetFileName(f))) n++; }
                     catch (IOException ex) { error = ex.Message; }
                     catch (UnauthorizedAccessException ex) { error = ex.Message; }
                 }
@@ -452,27 +463,49 @@ namespace CS2Od
             return n;
         }
 
-        /// <summary>"Clear all recorded data" of the options page: forgets the days in memory (when a city is loaded) and deletes every recorded day file. Settings are kept.
-        /// Returns the number of files deleted; error is set when something could not be removed.</summary>
+        /// <summary>
+        /// "Clear all recorded data" of the options page. It ends in the same code path as the panel's "Delete all data": OdService.Configure with DeleteCity = "all" (every city folder
+        /// including _legacy, the loaded city cleared in memory and on disk; the confirm flag is set here because the options page asked for the confirmation itself). Without a running service
+        /// the folders are deleted through OdCities directly. A last sweep removes leftover recorded files (a flat file in the root, a temp file). Settings are kept.
+        /// Returns the number of day files that were deleted; error is set when something could not be removed.
+        /// </summary>
         public static int ClearAllData(out string error)
         {
             error = null;
+            int n = CountDayFiles(Root);
             OdService svc = Live;
-            if (svc != null)
+            try
             {
-                try
-                {
-                    svc.Configure(new OdRecorderRequest { ClearDay = "all", ClearConfirmed = true });
-                }
-                catch (Exception ex)
-                {
-                    error = ex.Message;
-                }
+                if (svc != null && svc.Core.Cities != null)
+                    svc.Configure(new OdRecorderRequest { DeleteCity = "all", DeleteConfirmed = true });
+                else if (svc != null)
+                    svc.Configure(new OdRecorderRequest { ClearDay = "all", ClearConfirmed = true });       // the single-folder mode (no city folders)
+                else if (!string.IsNullOrEmpty(Root))
+                    new OdCities(Root).DeleteAllExcept(null);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
             }
             string sweepError;
-            int n = DeleteRecordedFiles(Root, out sweepError);
+            DeleteRecordedFiles(Root, out sweepError);
             if (error == null)
                 error = sweepError;
+            return n;
+        }
+
+        private static int CountDayFiles(string root)
+        {
+            if (string.IsNullOrEmpty(root) || !Directory.Exists(root))
+                return 0;
+            int n = 0;
+            try
+            {
+                foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+                    if (IsDayFile(Path.GetFileName(f)))
+                        n++;
+            }
+            catch (Exception) { }
             return n;
         }
     }

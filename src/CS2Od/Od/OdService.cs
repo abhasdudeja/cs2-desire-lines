@@ -30,12 +30,31 @@ namespace CS2Od
             Core = core;
         }
 
-        public static OdService Create(string dataRoot)
+        /// <summary>
+        /// The service over a data root with one folder per city. The store starts unbound (no city's data is shown) until the game layer tells the recorder which city is loaded
+        /// (OdRecorderCore.BindCity). Day files left in the root by versions without city keys are moved to the folder "_legacy"; keep_days is applied to every city folder.
+        /// </summary>
+        public static OdService Create(string dataRoot, Func<DateTime> now = null)
         {
-            var store = new OdStore(dataRoot);
-            store.ScanIndex();
-            var core = new OdRecorderCore(store);
+            var store = new OdStore(null);
+            OdCities cities = new OdCities(dataRoot);
+            if (now != null)
+                cities.Now = now;
+            var core = new OdRecorderCore(store, cities);
             core.LoadSettings();
+            if (cities.HasDisk)
+            {
+                try
+                {
+                    cities.MigrateLegacy();
+                    cities.PruneAll(core.Settings.KeepDays);
+                    cities.EnforceCap(core.Settings.MaxDiskBytes, null, null, 0, int.MinValue);
+                }
+                catch (Exception ex)
+                {
+                    core.LastError = "start-up clean-up: " + ex.Message;
+                }
+            }
             return new OdService(store, core);
         }
 
@@ -59,6 +78,46 @@ namespace CS2Od
         /// <summary>The recorded days (counts, closed flag, per-class coverage, file size, slice labels).</summary>
         public string Days() => WithFrame(OdQueries.Days(Store, Core.Settings, Core.Current != null ? Core.Current.Day : Day));
 
+        /// <summary>Every city with recorded data (name, days, size on disk, last played) and the overall disk numbers.</summary>
+        public string Cities()
+        {
+            var w = new OdJsonWriter();
+            w.Obj();
+            w.P("current", Core.CityKey).P("disk_cap_mb", Core.Settings.MaxDiskMb).P("cap_freed_bytes", Core.CapFreedBytes);
+            w.P("directory", Core.Cities != null ? Core.Cities.Root : Store.Directory);
+            w.Key("cities").Arr();
+            long total = 0;
+            if (Core.Cities != null)
+            {
+                foreach (OdCityInfo c in Core.Cities.List(Core.CityKey))
+                {
+                    total += c.Bytes;
+                    w.Obj().P("key", c.Key).P("name", c.Name).P("map", c.Map).P("source", c.Source).P("current", c.Current).P("days", c.Days).P("files", c.Files).P("branches", c.Branches)
+                        .P("first_day", c.FirstDay).P("last_day", c.LastDay).P("bytes", c.Bytes).P("first_seen", c.FirstSeen).P("last_seen", c.LastSeen).P("game_version", c.GameVersion)
+                        .P("legacy", c.Key == OdCities.LegacyKey).EndObj();
+                }
+            }
+            else
+            {
+                // the single-folder mode (the demo city): one entry for what the store holds
+                List<OdDayInfo> days = Store.Days();
+                long bytes = 0;
+                foreach (OdDayInfo i in days) bytes += i.Bytes;
+                total = bytes;
+                w.Obj().P("key", Store.Meta.Key.Length > 0 ? Store.Meta.Key : "demo").P("name", Store.Meta.Name.Length > 0 ? Store.Meta.Name : "Demo city").P("map", Store.Meta.Map).P("source", "demo").P("current", true)
+                    .P("days", days.Count).P("files", days.Count).P("branches", Store.Branches().Count).P("first_day", days.Count > 0 ? days[0].Day : -1).P("last_day", days.Count > 0 ? days[days.Count - 1].Day : -1)
+                    .P("bytes", bytes).P("first_seen", Store.Meta.FirstSeen).P("last_seen", Store.Meta.LastSeen).P("game_version", Store.Meta.GameVersion).P("legacy", false).EndObj();
+            }
+            w.EndArr();
+            w.P("total_bytes", total);
+            w.Key("notes").Arr()
+                .Str("one folder per city, named by the game's session id of the playthrough; deleting a city removes its folder with all its days and timelines")
+                .Str("the overall disk cap deletes the oldest days of the least recently played city first")
+                .EndArr();
+            w.EndObj();
+            return w.ToString();
+        }
+
         /// <summary>Zone-pair rows. Build the filter with OdFilter.ForDays(Store, "latest") and set the public fields (SliceFrom/SliceTo, Classes, Purposes, OTypes, DTypes, Origins, Dests, Line, MinValue, TopN, ...).</summary>
         public string Matrix(OdFilter f) => WithFrame(OdQueries.Matrix(Store, f));
 
@@ -79,6 +138,7 @@ namespace CS2Od
 
         // ---- the query forms: query dictionary -> OdFilter -> the methods above ----
         public string Days(IDictionary<string, string> q) => Days();
+        public string Cities(IDictionary<string, string> q) => Cities();
         public string Matrix(IDictionary<string, string> q) => Matrix(OdFilter.ParseMatrix(q, Store));
         public string Spider(IDictionary<string, string> q) => Spider(OdFilter.ParseSpider(q, Store));
         public string Compare(IDictionary<string, string> q)
@@ -131,8 +191,13 @@ namespace CS2Od
             var w = new OdJsonWriter();
             w.Obj();
             w.P("frame", Frame).P("game_day", Day).P("hour", Hour, 2).P("city_active", CityActive);
-            w.P("enabled", s.Enabled).P("interval_game_minutes", s.IntervalMin).P("keep_days", s.KeepDays).P("budget_ms", s.BudgetMs, 2)
+            w.P("enabled", s.Enabled).P("interval_game_minutes", s.IntervalMin).P("keep_days", s.KeepDays).P("max_disk_mb", s.MaxDiskMb).P("budget_ms", s.BudgetMs, 2)
                 .P("idle_reason", Core.IdleReason).P("cycle_in_progress", Core.Cycle != null).P("cycles_run", Core.CyclesRun);
+            w.Key("city").Obj().P("bound", Core.CityKey != null || !Core.NeedsCity).P("key", Core.CityKey).P("name", Store.Meta.Name).P("source", Store.Meta.Source)
+                .P("branch", cur != null ? cur.Branch : Store.WriteBranch).P("view_branch", Store.EffectiveViewBranch).P("branches", Store.Branches().Count);
+            if (Core.BranchNotice != null)
+                w.P("branch_notice", Core.BranchNotice);
+            w.EndObj();
             w.Key("classes").Arr();
             foreach (string c in s.Classes) w.Str(c);
             w.EndArr();
@@ -144,7 +209,7 @@ namespace CS2Od
             if (cur != null)
             {
                 w.P("day", cur.Day).P("trips", cur.Trips).P("est", cur.Est, 1).P("cells", cur.Cells.Count).P("zones", cur.Zones.Count - 1).P("cycles", cur.Cycles)
-                    .P("dropped", cur.Dropped).P("dedupe_set", cur.Seen.Count).P("first_frame", cur.FirstFrame).P("last_frame", cur.LastFrame);
+                    .P("dropped", cur.Dropped).P("dedupe_set", cur.Seen.Count).P("dedupe_bytes", cur.Seen.Bytes).P("first_frame", cur.FirstFrame).P("last_frame", cur.LastFrame);
                 w.Key("slice_cycles").Arr();
                 foreach (int v in cur.SliceCycles) w.Int(v);
                 w.EndArr();
@@ -162,8 +227,8 @@ namespace CS2Od
                 w.EndObj();
             }
             w.EndObj();
-            w.Key("disk").Obj().P("directory", Store.Directory).P("days", Store.Days().Count).P("writes", Store.Writes).P("last_write_ms", Store.LastWriteMs)
-                .P("last_write_bytes", Store.LastWriteBytes).P("write_in_flight", Store.WriteInFlight);
+            w.Key("disk").Obj().P("directory", Store.Directory).P("root", Core.Cities != null ? Core.Cities.Root : Store.Directory).P("days", Store.Days().Count).P("writes", Store.Writes).P("last_write_ms", Store.LastWriteMs)
+                .P("last_write_bytes", Store.LastWriteBytes).P("last_snapshot_ms", Store.LastSnapshotMs, 2).P("write_in_flight", Store.WriteInFlight).P("cap_freed_bytes", Core.CapFreedBytes);
             if (Store.LastIoError != null)
                 w.P("io_error", Store.LastIoError);
             w.EndObj();
@@ -189,7 +254,7 @@ namespace CS2Od
             }
         }
 
-        /// <summary>od_recorder_set: enabled, interval_game_minutes, classes, keep_days, budget_ms, flush, run_now, clear_day (N or all, with confirm=clear). Validates everything first.</summary>
+        /// <summary>od_recorder_set: enabled, interval_game_minutes, classes, keep_days, max_disk_mb, budget_ms, flush, run_now, view_branch, clear_day (N or all, with confirm=clear), delete_city (a city key or all, with confirm=delete_city). Validates everything first.</summary>
         public string Set(IDictionary<string, string> q)
         {
             var r = new OdRecorderRequest();
@@ -208,6 +273,18 @@ namespace CS2Od
                     throw new OdBadRequest("keep_days must be 1.." + OdConst.MaxKeepDays);
                 r.KeepDays = kd;
             }
+            if ((v = OdFilter.Get(q, "max_disk_mb")) != null)
+            {
+                if (!int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int md))
+                    throw new OdBadRequest("max_disk_mb must be 0 (no cap) or " + OdConst.MinMaxDiskMb + ".." + OdConst.MaxMaxDiskMb);
+                r.MaxDiskMb = md;
+            }
+            if ((v = OdFilter.Get(q, "view_branch")) != null)
+            {
+                if (!int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int vb))
+                    throw new OdBadRequest("view_branch must be a branch number (od_days lists them), 0 = the newest");
+                r.ViewBranch = vb;
+            }
             if ((v = OdFilter.Get(q, "budget_ms")) != null)
             {
                 if (!double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double bm))
@@ -218,6 +295,8 @@ namespace CS2Od
             r.RunNow = (v = OdFilter.Get(q, "run_now")) != null && Flag(v, "run_now");
             r.ClearDay = OdFilter.Get(q, "clear_day");
             r.ClearConfirmed = string.Equals(OdFilter.Get(q, "confirm"), "clear", StringComparison.OrdinalIgnoreCase);
+            r.DeleteCity = OdFilter.Get(q, "delete_city");
+            r.DeleteConfirmed = string.Equals(OdFilter.Get(q, "confirm"), "delete_city", StringComparison.OrdinalIgnoreCase);
             return Configure(r);
         }
 
@@ -254,6 +333,15 @@ namespace CS2Od
                 s.KeepDays = r.KeepDays.Value;
                 applied.Add("keep_days");
             }
+            if (r.MaxDiskMb.HasValue)
+            {
+                if (!OdSettings.ValidMaxDiskMb(r.MaxDiskMb.Value))
+                    throw new OdBadRequest("max_disk_mb must be 0 (no cap) or " + OdConst.MinMaxDiskMb + ".." + OdConst.MaxMaxDiskMb);
+                s.MaxDiskMb = r.MaxDiskMb.Value;
+                applied.Add("max_disk_mb");
+            }
+            if (r.ViewBranch.HasValue && r.ViewBranch.Value < 0)
+                throw new OdBadRequest("view_branch must be a branch number (od_days lists them), 0 = the newest");
             if (r.BudgetMs.HasValue)
             {
                 if (double.IsNaN(r.BudgetMs.Value) || r.BudgetMs.Value < 0.5 || r.BudgetMs.Value > OdConst.MaxBudgetMs)
@@ -272,22 +360,74 @@ namespace CS2Od
                 else if (!int.TryParse(r.ClearDay, NumberStyles.Integer, CultureInfo.InvariantCulture, out clearDay))
                     throw new OdBadRequest("clear_day must be a game day number or all");
             }
+            bool deleteAll = false;
+            string deleteKey = null;
+            if (r.DeleteCity != null)
+            {
+                if (!r.DeleteConfirmed)
+                    throw new OdBadRequest("delete_city deletes a city's recorded data: add confirm=delete_city");
+                if (Core.Cities == null || !Core.Cities.HasDisk)
+                    throw new OdBadRequest("delete_city needs the data folder (there are no city folders in this mode)");
+                if (string.Equals(r.DeleteCity, "all", StringComparison.OrdinalIgnoreCase))
+                    deleteAll = true;
+                else if (OdCities.IsValidKey(r.DeleteCity) && (r.DeleteCity == Core.CityKey || Directory.Exists(Core.Cities.DirOf(r.DeleteCity))))
+                    deleteKey = r.DeleteCity;
+                else
+                    throw new OdBadRequest("delete_city: no such city '" + r.DeleteCity + "' (the Cities list shows the keys)");
+            }
             if (r.RunNow && !s.Enabled)
                 throw new OdBadRequest("run_now needs the recorder enabled (enabled=1)");
 
             Core.Apply(s);
+            if (r.ViewBranch.HasValue)
+            {
+                Store.ViewBranch = r.ViewBranch.Value;
+                applied.Add("view_branch");
+            }
             if (clearAll)
             {
                 Store.ForgetAll();
-                Core.Current = null;
+                Core.AfterClear();
                 applied.Add("clear_day=all");
             }
             else if (r.ClearDay != null)
             {
-                if (Core.Current != null && Core.Current.Day == clearDay)
+                OdDay cd = Core.Current;
+                if (cd != null && cd.Day == clearDay && Store.Has(cd.Branch, clearDay))
+                {
+                    Store.ForgetDay(cd.Branch, clearDay);
                     Core.Current = null;
-                Store.ForgetDay(clearDay);
+                }
+                else
+                {
+                    Store.ForgetDay(clearDay);
+                }
                 applied.Add("clear_day=" + clearDay.ToString(CultureInfo.InvariantCulture));
+            }
+            if (deleteAll)
+            {
+                Store.WaitForWrites(5000);
+                Core.Cities.DeleteAllExcept(Core.CityKey);
+                if (Core.CityKey != null)
+                {
+                    Store.ForgetAll();
+                    Core.AfterClear();
+                }
+                applied.Add("delete_city=all");
+            }
+            else if (deleteKey != null)
+            {
+                if (deleteKey == Core.CityKey)
+                {
+                    Store.ForgetAll();
+                    Core.AfterClear();
+                }
+                else
+                {
+                    Store.WaitForWrites(5000);
+                    Core.Cities.Delete(deleteKey);
+                }
+                applied.Add("delete_city=" + deleteKey);
             }
             if (r.Flush)
             {
@@ -300,14 +440,14 @@ namespace CS2Od
                 applied.Add("run_now");
             }
             var w = new OdJsonWriter();
-            w.Obj().P("enabled", s.Enabled).P("interval_game_minutes", s.IntervalMin).P("keep_days", s.KeepDays).P("budget_ms", s.BudgetMs, 2);
+            w.Obj().P("enabled", s.Enabled).P("interval_game_minutes", s.IntervalMin).P("keep_days", s.KeepDays).P("max_disk_mb", s.MaxDiskMb).P("budget_ms", s.BudgetMs, 2);
             w.Key("classes").Arr();
             foreach (string c in s.Classes) w.Str(c);
             w.EndArr();
             w.Key("applied").Arr();
             foreach (string a in applied) w.Str(a);
             w.EndArr();
-            w.P("settings_file", Store.HasDisk ? Path.Combine(Store.Directory, OdRecorderCore.SettingsFile) : null);
+            w.P("settings_file", Core.SettingsDir != null ? Path.Combine(Core.SettingsDir, OdRecorderCore.SettingsFile) : null);
             w.Key("status").Raw(StatusBody());
             w.Key("notes").Arr()
                 .Str("only the mod's own recorder state changes; no game state is written. The recorder is OFF until enabled=1; the settings persist across launches")
@@ -324,10 +464,17 @@ namespace CS2Od
         public int? IntervalMin;
         public string[] Classes;
         public int? KeepDays;
+        /// <summary>Overall disk cap over all cities in MB; 0 = no cap.</summary>
+        public int? MaxDiskMb;
+        /// <summary>The branch (timeline) the reads show; 0 = the newest.</summary>
+        public int? ViewBranch;
         public double? BudgetMs;
         public bool Flush, RunNow;
         /// <summary>A game day number or "all" (needs ClearConfirmed).</summary>
         public string ClearDay;
         public bool ClearConfirmed;
+        /// <summary>A city key, or "all" (every city's data, the loaded city's included); needs DeleteConfirmed.</summary>
+        public string DeleteCity;
+        public bool DeleteConfirmed;
     }
 }

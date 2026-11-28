@@ -62,6 +62,7 @@ export const CSS = `
 .od-badge{display:block;padding:2rem 8rem;border-radius:9rem;font-size:11rem;font-weight:700;letter-spacing:.5rem;margin-left:8rem}
 .od-badge.demo{background:#f0a23a;color:#1b1b1b}
 .od-badge.real{background:#46b97a;color:#07210f}
+.od-badge.city{background:rgba(120,170,255,.25);color:#e8f0ff;max-width:260rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .od-badge.rec{background:rgba(255,255,255,.14);color:#dfe6f4}
 .od-badge.rec.on{background:#d9453a;color:#fff}
 .od-tbl{width:100%;border-collapse:collapse;font-size:12.5rem}

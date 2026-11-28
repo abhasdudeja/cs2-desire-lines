@@ -79,6 +79,15 @@ internal static class Program
 
         string st = data.Status();
         Check(OdJsonReader.Get(J(st), "enabled") is bool, "status has enabled");
+        object stj = J(st);
+        Check(OdJsonReader.Get(OdJsonReader.Get(stj, "city"), "name") as string == "Demo city" && OdJsonReader.Get(stj, "max_disk_mb") is double, "status names the city and the disk cap");
+        object daysj = J(days);
+        Check(OdJsonReader.Get(OdJsonReader.Get(daysj, "city"), "name") as string == "Demo city" && OdJsonReader.Get(daysj, "branches") is List<object> bl && bl.Count == 1, "days names the city and lists one timeline");
+        string cities = data.Cities();
+        object cj = J(cities);
+        Check(OdJsonReader.Get(cj, "cities") is List<object> cl && cl.Count == 1 && OdJsonReader.B(OdJsonReader.Get(cl[0], "current")), "the demo store lists one city: " + cities);
+        string delDemo = data.SetRecorder("{\"delete_city\":\"all\",\"confirm\":\"delete_city\"}");
+        Check(OdJsonReader.Get(J(delDemo), "error") != null, "the demo city cannot be deleted");
         string set = data.SetRecorder("{\"enabled\":false}");
         Check(OdJsonReader.Get(J(set), "error") == null, "recorder set ok: " + set.Substring(0, Math.Min(100, set.Length)));
         Check(OdJsonReader.Get(J(data.Status()), "enabled") is bool eb && !eb, "recorder switched off");
@@ -113,6 +122,7 @@ internal static class Program
         {
             Directory.CreateDirectory(dump);
             File.WriteAllText(Path.Combine(dump, "days.json"), days);
+            File.WriteAllText(Path.Combine(dump, "cities.json"), cities);
             File.WriteAllText(Path.Combine(dump, "matrix.json"), matrix);
             File.WriteAllText(Path.Combine(dump, "matrix_by_many.json"), byMany);
             File.WriteAllText(Path.Combine(dump, "matrix_filtered.json"), filtered);
@@ -202,6 +212,7 @@ internal static class Program
             switch (path.Substring(5))
             {
                 case "days": reply = data.Days(); break;
+                case "cities": reply = data.Cities(); break;
                 case "matrix": reply = data.Matrix(body); break;
                 case "spider": reply = data.Spider(body); break;
                 case "compare": reply = data.Compare(body); break;

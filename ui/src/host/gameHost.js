@@ -18,7 +18,9 @@ export function createGameHost(api) {
     panelOpen: bind("panelOpen", false),
     source: bind("source", "real"),
     state: bind("state", ""),
+    city: bind("city", ""),
     days: bind("days", ""),
+    cities: bind("cities", ""),
     matrix: bind("matrix", ""),
     spider: bind("spider", ""),
     compare: bind("compare", ""),
@@ -44,11 +46,12 @@ export function createGameHost(api) {
     return valueOf(binding, sub);
   };
 
-  const initial = { open: false, source: "real", state: "" };
+  const initial = { open: false, source: "real", state: "", city: "" };
   initial.open = !!watch(b.panelOpen, (v) => emit("open", !!v));
   initial.source = watch(b.source, (v) => emit("source", v)) || "real";
   initial.state = watch(b.state, () => {}) || "";
-  for (const kind of ["days", "matrix", "spider", "compare", "status", "recorder"]) {
+  initial.city = watch(b.city, (v) => emit("city", v || "")) || "";
+  for (const kind of ["days", "cities", "matrix", "spider", "compare", "status", "recorder"]) {
     watch(b[kind], (v) => {
       const env = parse(v);
       if (env && env.kind) emit("reply", env);

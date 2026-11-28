@@ -1,11 +1,90 @@
 // View 5: the recorder's status and on/off switch, the recorded days, and the data source (real recorder or demo city).
-import { h, useEffect } from "./jsx.js";
+import { h, useEffect, useState } from "./jsx.js";
 import { Btn, Dropdown, Kpi, Message, ShareBar } from "./widgets.js";
 import { fmtInt, fmtNum, fmtMs, fmtBytes, fmtPct, modeLabel, modeColor } from "./widgetsFormat.js";
 import { t } from "./i18nUi.js";
+import { cityRows, deleteRequest, capOptions } from "../lib/cities.js";
 
 const INTERVAL_VALUES = [5, 10, 20, 30, 60, 120];
 const intervalOption = (v) => ({ value: v, label: t("Recorder.Interval.Option", { N: String(v) }) });
+
+// "[2] (days 40-52, recording)": the viewed timeline is in brackets.
+const timelineLabel = (x) => t(x.active ? "Recorder.Timelines.ItemActive" : "Recorder.Timelines.Item", { ID: x.viewed ? "[" + x.id + "]" : String(x.id), FIRST: String(x.first_day), LAST: String(x.last_day) });
+
+// The Cities section: every city with recorded data, the current one first; deleting needs a second click (a confirm step in the row).
+function Cities({ store, st }) {
+  const [confirm, setConfirm] = useState(null); // a city key, or "all": the delete awaiting its confirmation
+  const c = st.cities;
+  const rows = cityRows(c.body);
+  const total = c.body && c.body.total_bytes ? c.body.total_bytes : 0;
+  const doDelete = (key) => {
+    setConfirm(null);
+    store.setRecorder(deleteRequest(key));
+  };
+  if (c.error && !c.body) return <div className="od-neg">{t("Cities.Error", { MESSAGE: String(c.error) })}</div>;
+  if (!c.body) return <div className="od-small">{t("Cities.Loading")}</div>;
+  const nameOf = (key) => {
+    const r = rows.find((x) => x.key === key);
+    return r ? r.name : key;
+  };
+  return (
+    <div>
+      {rows.length === 0 ? (
+        <div className="od-small">{t("Cities.None")}</div>
+      ) : (
+        <table className="od-tbl">
+          <thead>
+            <tr><th>{t("Cities.Col.City")}</th><th className="num">{t("Cities.Col.Days")}</th><th className="num">{t("Cities.Col.Size")}</th><th>{t("Cities.Col.LastPlayed")}</th><th></th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <td title={t("Cities.Row.Tip", { KEY: r.key })}>
+                  {r.name}
+                  {r.current ? <span className="od-badge real" style={{ display: "inline-block", marginLeft: "6rem" }}>{t("Cities.Current")}</span> : null}
+                  {r.legacy ? <span className="od-small">{" " + t("Cities.Legacy.Note")}</span> : null}
+                  {r.branches > 1 ? <span className="od-small">{" · " + t("Cities.Timelines", { COUNT: r.branches })}</span> : null}
+                </td>
+                <td className="num">{r.days ? t("Cities.DaysRange", { DAYS: String(r.days), FIRST: String(r.first_day), LAST: String(r.last_day) }) : String(r.days)}</td>
+                <td className="num">{fmtBytes(r.bytes)}</td>
+                <td>{r.lastPlayed}</td>
+                <td>
+                  {confirm === r.key ? (
+                    <span>
+                      <Btn small primary onClick={() => doDelete(r.key)} title={t("Cities.Delete.YesTip")}>{t("Cities.Delete.Yes")}</Btn>
+                      <Btn small onClick={() => setConfirm(null)}>{t("Cities.Cancel")}</Btn>
+                    </span>
+                  ) : (
+                    <Btn small onClick={() => setConfirm(r.key)} title={t("Cities.Delete.Tip")}>{t("Cities.Delete")}</Btn>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {confirm && confirm !== "all" ? <div className="od-small od-neg" style={{ marginTop: "4rem" }}>{t("Cities.Confirm.One", { NAME: nameOf(confirm) })}</div> : null}
+      <div className="od-row" style={{ marginTop: "6rem" }}>
+        <span className="od-small" style={{ marginRight: "8rem" }}>{t("Cities.Total", { SIZE: fmtBytes(total) })}</span>
+        <Dropdown value={c.body.disk_cap_mb} options={capOptions(c.body.disk_cap_mb)} onChange={(v) => store.setRecorder({ max_disk_mb: v })} width={110} up />
+        {rows.length > 0 ? (
+          confirm === "all" ? (
+            <span>
+              <Btn small primary onClick={() => doDelete("all")} title={t("Cities.DeleteAll.YesTip")}>{t("Cities.DeleteAll.Yes")}</Btn>
+              <Btn small onClick={() => setConfirm(null)}>{t("Cities.Cancel")}</Btn>
+            </span>
+          ) : (
+            <Btn small onClick={() => setConfirm("all")} title={t("Cities.DeleteAll.Tip")}>{t("Cities.DeleteAll")}</Btn>
+          )
+        ) : null}
+      </div>
+      {confirm === "all" ? <div className="od-small od-neg" style={{ marginTop: "4rem" }}>{t("Cities.Confirm.All")}</div> : null}
+      <div className="od-small" style={{ marginTop: "4rem" }}>
+        {t("Cities.Footer", { N: String(st.status.body ? st.status.body.keep_days : 14) })}
+      </div>
+    </div>
+  );
+}
 
 export default function RecorderView({ store, st }) {
   useEffect(() => {
@@ -24,8 +103,11 @@ export default function RecorderView({ store, st }) {
   const maxTrips = Math.max(1, ...days.map((d) => d.trips));
   const set = (req) => store.setRecorder(req);
   const INTERVALS = INTERVAL_VALUES.map(intervalOption);
+  const city = b.city || (st.days.body && st.days.body.city) || null;
+  const branches = st.days.body && Array.isArray(st.days.body.branches) ? st.days.body.branches : [];
   return (
     <div>
+      {city && city.branch_notice ? <Message kind="warn" title={t("Recorder.Branch.Title")}>{city.branch_notice}</Message> : null}
       {demo ? (
         <Message kind="warn" title={t("Recorder.Demo.Title")}>
           {t("Recorder.Demo.Text")}
@@ -57,7 +139,12 @@ export default function RecorderView({ store, st }) {
 
       <div className="od-cols" style={{ marginTop: "10rem" }}>
         <div>
-          <div className="od-h3">{t("Recorder.Days.Title")}</div>
+          <div className="od-h3">{city && city.name ? t("Recorder.Days.Of", { CITY: city.name }) : t("Recorder.Days.Title")}</div>
+          {branches.length > 1 ? (
+            <div className="od-small" style={{ marginBottom: "4rem" }}>
+              {t("Recorder.Timelines", { LIST: branches.map(timelineLabel).join(", ") })}
+            </div>
+          ) : null}
           {days.length === 0 ? (
             <div className="od-small">{t("Recorder.Days.None")}</div>
           ) : (
@@ -75,7 +162,7 @@ export default function RecorderView({ store, st }) {
               <tbody>
                 {[...days].reverse().map((d) => (
                   <tr key={d.day}>
-                    <td>{d.closed ? String(d.day) : t("Recorder.Days.Open", { DAY: String(d.day) })}</td>
+                    <td>{(d.closed ? String(d.day) : t("Recorder.Days.Open", { DAY: String(d.day) })) + (d.branch > 1 ? t("Recorder.Days.Timeline", { BRANCH: String(d.branch) }) : "")}</td>
                     <td className="num">{fmtInt(d.trips)}</td>
                     <td><ShareBar share={d.trips / maxTrips} text="" /></td>
                     <td className="num">{d.cycles}</td>
@@ -110,11 +197,13 @@ export default function RecorderView({ store, st }) {
           )}
           <div className="od-h3">{t("Recorder.Source.Title")}</div>
           <div className="od-small">
-            {(demo ? t("Recorder.Source.Demo") : t("Recorder.Source.Real")) + " " + (b.disk && b.disk.directory ? t("Recorder.Source.Files", { PATH: b.disk.directory }) : "")}
+            {(demo ? t("Recorder.Source.Demo") : city && city.name ? t("Recorder.Source.RealCity", { CITY: city.name }) : t("Recorder.Source.Real")) + " " + (b.disk && b.disk.directory ? t("Recorder.Source.Files", { PATH: b.disk.directory }) : "")}
           </div>
           {b.last_error ? <div className="od-neg" style={{ marginTop: "6rem" }}>{t("Recorder.LastError", { MESSAGE: String(b.last_error) })}</div> : null}
         </div>
       </div>
+      <div className="od-h3" style={{ marginTop: "10rem" }}>{t("Cities.Title")}</div>
+      <Cities store={store} st={st} />
     </div>
   );
 }
