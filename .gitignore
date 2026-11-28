@@ -16,3 +16,7 @@ __pycache__/
 Thumbs.db
 # toolchain scratch (IL post processor)
 src/CS2Od/Library/
+
+# publisher output
+publish.log
+**/publish.log
