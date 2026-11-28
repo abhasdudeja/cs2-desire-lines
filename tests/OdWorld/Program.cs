@@ -77,6 +77,7 @@ internal static class Program
         ControllerChecks();
         GuardChecks();
         PaletteChecks();
+        OptionsDefaultsChecks();
         if (_fails > 0)
         {
             Console.WriteLine("ODWORLD FAILED " + _fails + " of " + _checks);
@@ -479,6 +480,30 @@ internal static class Program
             if (i % 2 == 0) t.Success();
         }
         Check(tripped && t.Tripped, "20 failures in total trip it even when interleaved with good frames");
+    }
+
+    // the options page's overlay defaults (docs/OPTIONS.md): applied to the arcs' settings, never switching the overlay on
+    private static void OptionsDefaultsChecks()
+    {
+        var fresh = new OdWorldSettings();
+        var d = new OdOverlayDefaults();
+        Check(!fresh.Enabled, "the arcs are OFF by default");
+        Check(fresh.WidthPct == d.ArcWidthPct && fresh.OpacityPct == d.ArcOpacityPct && fresh.Markers == d.Rings && fresh.Drape == d.Drape, "the overlay defaults of the options page equal the arcs' own defaults");
+        var s = new OdWorldSettings();
+        s.ApplyDefaults(new OdOverlayDefaults { ArcWidthPct = 250, ArcOpacityPct = 40, Rings = false, Drape = "projected" });
+        Check(s.WidthPct == 250 && s.OpacityPct == 40 && !s.Markers && s.Drape == "projected" && s.Projected, "defaults are applied to the arcs");
+        Check(!s.Enabled, "applying defaults never switches the arcs on");
+        s.Enabled = true;
+        s.ApplyDefaults(new OdOverlayDefaults { ArcWidthPct = 100 });
+        Check(s.Enabled, "...and never switches them off either");
+        var wild = new OdWorldSettings();
+        wild.ApplyDefaults(new OdOverlayDefaults { ArcWidthPct = 9000, ArcOpacityPct = -3, Drape = "x" });
+        Check(wild.WidthPct == 400 && wild.OpacityPct == 10 && wild.Drape == "lifted", "an out-of-range default is clamped");
+        wild.ApplyDefaults(null);
+        new OdWorldSettings().ApplyDefaults(null);
+        OdWorldSettings none = null;
+        none.ApplyDefaults(new OdOverlayDefaults());
+        Check(true, "null is ignored");
     }
 
     private static void PaletteChecks()

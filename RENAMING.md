@@ -16,8 +16,9 @@ Placeholders below: `NEW` = the new identifier (no spaces, a valid C# identifier
 | Logger name (= `Logs/<name>.log`) | `src/CS2Od/Mod.cs` (`nameof(CS2Od)`), `src/CS2Od/Od/OdRecorderSystem.cs` (`LogManager.GetLogger("CS2Od")`) | `CS2Od` |
 | `OdHost.ModName` default | `src/CS2Od/Od/OdModel.cs`, set in `Mod.cs` | `CS2Od` |
 | Log message prefixes | `Mod.log.*("CS2Od panel: ...")`, `"CS2Od world arcs: ..."`, `"CS2Od road flow ..."` in `Ui/`, `World/`, `Flow/` | `CS2Od ...` |
-| Settings file and hotkey action | `src/CS2Od/Ui/OdUiSettings.cs` (`[FileLocation("CS2OdUi")]`, `kToggleAction = "CS2Od_Toggle"`), `OdUiRegistration.cs` (`LoadSettings("CS2OdUi", ...)`) | `CS2OdUi`, `CS2Od_Toggle` |
-| Options page title (display name) | `OdUiSettings.cs` locale entry `"CS2Od panel"` | `CS2Od panel` -> `New Name` |
+| Settings file and hotkey action | `src/CS2Od/Ui/OdUiSettings.cs` (`[FileLocation("ModsSettings/CS2Od/CS2Od")]`, `kToggleAction = "CS2Od_Toggle"`), `OdUiRegistration.cs` (`LoadSettings("CS2OdUi", ...)`, a free key) | `ModsSettings/CS2Od/CS2Od`, `CS2Od_Toggle` |
+| Options page title (display name), notice texts | `OdUiSettings.cs` locale entry `"OD Analyzer"`, `OdUiLocaleEn.NoticeTitle`, `ui/src/ui/FirstRunBanner.js` ("Welcome to OD Analyzer") | `OD Analyzer` -> `New Name` |
+| Notice bindings group, notification id | `src/CS2Od/Ui/OdNoticeUiSystem.cs` (`Group = "CS2OdNotice"`, `ToastId = "CS2Od.FirstRun"`), `ui/src/lib/notice.js` (`NOTICE_GROUP`) | `CS2OdNotice`, `CS2Od.FirstRun` |
 
 ## 2. Binding groups: C# and JS must change TOGETHER (a mismatch leaves the panel blank)
 
@@ -26,6 +27,7 @@ Placeholders below: `NEW` = the new identifier (no spaces, a valid C# identifier
 | `CS2Od` (panel) | `src/CS2Od/Ui/OdUiSystem.cs` (`Group`) | `ui/src/host/gameHost.js` (`GROUP`) | `ui/test/ui.test.js` |
 | `CS2OdWorld` | `src/CS2Od/World/OdWorldUiSystem.cs` (`Group`) | `ui/src/lib/world.js` (`WORLD_GROUP`) | `ui/test/world.test.js`, `tests/test_od_world.py` |
 | `CS2OdFlow` | `src/CS2Od/Flow/OdFlowUiSystem.cs` (`Group`) | `ui/src/host/flowHost.js` (`FLOW_GROUP`) | `ui/test/flow.test.js`, `tests/test_od_flow.py` |
+| `CS2OdNotice` (first-run notice) | `src/CS2Od/Ui/OdNoticeUiSystem.cs` (`Group`) | `ui/src/lib/notice.js` (`NOTICE_GROUP`) | `ui/test/notice.test.js`, `tests/test_od_settings.py` |
 
 ## 3. UI module
 

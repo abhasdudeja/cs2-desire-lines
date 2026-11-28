@@ -40,7 +40,7 @@ UI:    FlowSection.js  <-- binding CS2OdFlow/status (JSON: state, legend, window
 ## 3. Design
 
 * **No stored routes, so a tracker.** The recorder does not keep paths. The hook sits inside `DecodeAndCount`, after the trip candidate is decoded and counted, and offers `(trip, class, mover, PathElement buffer)` to the observer, in the same loop and
-  **under the same wall-clock budget** (2.5 ms per tick, checked every 4 movers): work done in the hook makes the cycle take more ticks, never a longer tick. Pending movers (no path yet) are not offered.
+  **under the same wall-clock budget** (the recorder's budget, 2 ms per tick by default, checked every 4 movers): work done in the hook makes the cycle take more ticks, never a longer tick. Pending movers (no path yet) are not offered.
 * **Filter.** `OdFlowTripFilter` applies the OD filter (the very `OdFilter` the reads use: slice range, class, purpose names and groups, origin / destination / either-end typologies with the `res` group, zones, line substring) to ONE
   decoded trip. OdFilter itself tests stored cells (ids into per-day tables), so this adapter repeats those rules on the strings; `tests/OdFlow` proves the adapter's match count equals the sum of `n` over the cells the store's
   own filter passes, for 28 filters over 3,000 trips recorded in 8 cycles in 8 different time slices, and `tests/test_od_flow.py` cross-checks it with the Python model for 20 filters x 12 slices.

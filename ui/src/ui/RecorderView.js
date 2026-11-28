@@ -25,7 +25,7 @@ export default function RecorderView({ store, st }) {
     <div>
       {demo ? (
         <Message kind="warn" title="Demo data">
-          The numbers in this panel come from a built-in demo city, not from your game. Either the OD recorder is not running, or demo data is forced in the mod options. The recorder switch below changes the demo store only.
+          The numbers in this panel come from a built-in demo city, not from your game: the advanced "Demo data" option is on (Options, Mods, OD Analyzer). The recorder switch below changes the demo store only.
           <div style={{ marginTop: "8rem" }}>
             <Btn small onClick={() => store.setDemo(false)}>Use recorded data when available</Btn>
           </div>
@@ -49,7 +49,7 @@ export default function RecorderView({ store, st }) {
         {rec.body && rec.body.error ? <span className="od-neg" style={{ marginLeft: "8rem" }}>{rec.body.error}</span> : null}
       </div>
       <div className="od-note">
-        {"Recording is OFF by default and costs a few ms per cycle while it runs (worst tick above). The choice is saved with the mod's settings. Recorded modes: " + (b.classes || []).join(", ") + "."}
+        {"Recording is ON by default and spends at most " + fmtNum(b.budget_ms) + " ms per tick (worst tick above). Interval, budget, days kept and the recorded modes are also in Options, Mods, OD Analyzer; both places show the same saved settings. Recorded modes: " + (b.classes || []).join(", ") + "."}
       </div>
 
       <div className="od-cols" style={{ marginTop: "10rem" }}>
@@ -109,9 +109,11 @@ export default function RecorderView({ store, st }) {
           <div className="od-small">
             {demo ? "Demo city (synthetic)." : "Recorded trips of this save."} {b.disk && b.disk.directory ? "Files: " + b.disk.directory : ""}
           </div>
-          <div style={{ marginTop: "6rem" }}>
-            <Btn small onClick={() => store.setDemo(!demo)}>{demo ? "Try recorded data" : "Show demo data"}</Btn>
-          </div>
+          {demo ? (
+            <div style={{ marginTop: "6rem" }}>
+              <Btn small onClick={() => store.setDemo(false)}>Try recorded data</Btn>
+            </div>
+          ) : null}
           {b.last_error ? <div className="od-neg" style={{ marginTop: "6rem" }}>{"Recorder error: " + b.last_error}</div> : null}
         </div>
       </div>

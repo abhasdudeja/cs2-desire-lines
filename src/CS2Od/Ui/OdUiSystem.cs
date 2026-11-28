@@ -26,9 +26,9 @@ namespace CS2Od.Ui
         /// <summary>Survives the system being recreated by a city reload within one session: the panel's last filters (JSON written by the JS side).</summary>
         private static string s_State = "";
         private static bool s_Open;
-        private static bool s_Demo;
-        // the in-world arcs read this to stay off while the panel is forced onto the demo city (docs/OD_WORLD.md)
-        public static bool DemoForced => s_Demo || (OdUiSettings.Instance != null && OdUiSettings.Instance.ForceDemoData);
+        // the in-world arcs read this to stay off while the panel is forced onto the demo city (docs/OD_WORLD.md). The demo city is a hidden advanced option
+        // of the options page (od_settings.json "demo_data", default off): it is never shown otherwise, not even when no store exists (the panel shows an empty state then).
+        public static bool DemoForced => OdSettingsHub.DemoData;
 
         private ValueBinding<bool> _panelOpen;
         private ValueBinding<string> _source;
@@ -41,15 +41,15 @@ namespace CS2Od.Ui
 
         public override GameMode gameMode => GameMode.Game;
 
-        /// <summary>The data source in use: the real module, or the demo city when the module is not running or the demo is forced.</summary>
+        /// <summary>The data source in use: the demo city only when the hidden "Demo data" option is on, else the real module (which answers "unavailable" while no city
+        /// is running; the panel then shows an empty state).</summary>
         public IOdUiData Data
         {
             get
             {
-                bool forced = s_Demo || (OdUiSettings.Instance != null && OdUiSettings.Instance.ForceDemoData);
-                if (!forced && OdUiDataReal.Available)
-                    return _real ?? (_real = new OdUiDataReal());
-                return _synthetic ?? (_synthetic = new OdUiDataSynthetic());
+                if (OdSettingsHub.DemoData)
+                    return _synthetic ?? (_synthetic = new OdUiDataSynthetic());
+                return _real ?? (_real = new OdUiDataReal());
             }
         }
 
@@ -57,7 +57,7 @@ namespace CS2Od.Ui
         {
             base.OnCreate();
             _panelOpen = new ValueBinding<bool>(Group, "panelOpen", s_Open);
-            _source = new ValueBinding<string>(Group, "source", "synthetic");
+            _source = new ValueBinding<string>(Group, "source", "real");
             _state = new ValueBinding<string>(Group, "state", s_State);
             _days = Str("days");
             _matrix = Str("matrix");
@@ -123,9 +123,11 @@ namespace CS2Od.Ui
             _panelOpen.Update(open);
         }
 
+        // The demo city can only be switched OFF from the panel (a leftover offer in older front ends); switching it on is the options page's hidden advanced option.
         private void SetDemo(bool demo)
         {
-            s_Demo = demo;
+            if (!demo && OdSettingsHub.DemoData)
+                OdSettingsHub.SetDemoData(false);
             _source.Update(Data.Source);
         }
 

@@ -31,7 +31,7 @@ namespace CS2Od
     /// </summary>
     public sealed class OdRecorderCore
     {
-        public const string SettingsFile = "od_settings.json";
+        public const string SettingsFile = OdUserSettings.FileName;
         public const int FlushEveryCycles = 3;
         public const double MinDurationFrames = 600.0;     // a trip is observable for at least ~10 s of the pathfinder's seconds
         public const double MaxWeight = 20.0;
@@ -59,37 +59,32 @@ namespace CS2Od
 
         // ---------------------------------------------------------------- settings ----
 
-        private string SettingsPath => Store.HasDisk ? Path.Combine(Store.Directory, SettingsFile) : null;
+        /// <summary>od_settings.json: next to the day files, or in OdSettingsHub.Root when the mod sets one (the day files may then live in sub folders). Null for a store without a disk.</summary>
+        private string SettingsPath => Store.HasDisk ? Path.Combine(OdSettingsHub.Root ?? Store.Directory, SettingsFile) : null;
+
+        /// <summary>The whole settings file (recorder, overlay defaults, notice flags); its Recorder is this core's Settings object.</summary>
+        public OdUserSettings User = new OdUserSettings();
 
         public void LoadSettings()
         {
             string p = SettingsPath;
-            if (p == null || !File.Exists(p))
+            if (p == null)
                 return;
             try
             {
-                object h = OdJsonReader.Parse(File.ReadAllText(p, Encoding.UTF8));
-                var s = new OdSettings
+                OdUserSettings u = OdSettingsHub.For(p);
+                if (u.LoadWarning != null)
+                    LastError = "settings: " + u.LoadWarning;
+                if (!u.LoadedFromFile)
                 {
-                    Enabled = OdJsonReader.B(OdJsonReader.Get(h, "enabled")),
-                    IntervalMin = Clamp(OdJsonReader.I(OdJsonReader.Get(h, "interval_min"), OdConst.DefaultIntervalMin), OdConst.MinIntervalMin, OdConst.MaxIntervalMin),
-                    KeepDays = Clamp(OdJsonReader.I(OdJsonReader.Get(h, "keep_days"), OdConst.DefaultKeepDays), 1, OdConst.MaxKeepDays),
-                    BudgetMs = Math.Max(0.5, Math.Min(OdConst.MaxBudgetMs, OdJsonReader.D(OdJsonReader.Get(h, "budget_ms"), OdConst.DefaultBudgetMs))),
-                };
-                if (OdJsonReader.Get(h, "classes") is List<object> cl && cl.Count > 0)
-                {
-                    var names = new List<string>();
-                    foreach (object c in cl)
-                    {
-                        string n = OdJsonReader.S(c);
-                        if (n != null && OdConst.ClassIndex(n) >= 0 && !names.Contains(n))
-                            names.Add(n);
-                    }
-                    if (names.Count > 0)
-                        s.Classes = names.ToArray();
+                    // no file yet (first run): the defaults of a fresh OdSettings stay and the file is created by the first save
+                    u.Recorder = Settings;
+                    User = u;
+                    return;
                 }
-                Settings = s;
-                IdleReason = s.Enabled ? "waiting for the first cycle" : "disabled";
+                User = u;
+                Settings = u.Recorder;
+                IdleReason = Settings.Enabled ? "waiting for the first cycle" : "disabled";
             }
             catch (Exception ex)
             {
@@ -102,25 +97,10 @@ namespace CS2Od
             string p = SettingsPath;
             if (p == null)
                 return;
-            try
-            {
-                Directory.CreateDirectory(Store.Directory);
-                var w = new OdJsonWriter();
-                w.Obj().P("enabled", Settings.Enabled).P("interval_min", Settings.IntervalMin).P("keep_days", Settings.KeepDays).P("budget_ms", Settings.BudgetMs, 2);
-                w.Key("classes").Arr();
-                foreach (string c in Settings.Classes) w.Str(c);
-                w.EndArr().EndObj();
-                string tmp = p + ".tmp";
-                File.WriteAllText(tmp, w.ToString(), new UTF8Encoding(false));
-                if (File.Exists(p))
-                    File.Replace(tmp, p, null);
-                else
-                    File.Move(tmp, p);
-            }
-            catch (Exception ex)
-            {
-                LastError = "settings write: " + ex.Message;
-            }
+            User.Recorder = Settings;
+            string err = User.Save(p);
+            if (err != null)
+                LastError = err;
         }
 
         private static int Clamp(int v, int lo, int hi) => v < lo ? lo : v > hi ? hi : v;

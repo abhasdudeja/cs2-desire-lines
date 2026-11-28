@@ -76,6 +76,11 @@
       <HintPath>$(ManagedPath)\Unity.InputSystem.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- NotificationSystem.Push (the first-run notification) takes a Colossal.PSI.Common.ProgressState? parameter. -->
+    <Reference Include="Colossal.PSI.Common">
+      <HintPath>$(ManagedPath)\Colossal.PSI.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <!-- The UI systems expose Colossal.UI.Binding value / trigger bindings. -->
     <Reference Include="Colossal.UI.Binding">
       <HintPath>$(ManagedPath)\Colossal.UI.Binding.dll</HintPath>

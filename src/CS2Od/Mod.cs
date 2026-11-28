@@ -25,6 +25,12 @@ namespace CS2Od
             {
                 OdHost.ModName = nameof(CS2Od);
                 OdHost.DataRoot = Path.Combine(UnityEngine.Application.persistentDataPath, "ModsData", "CS2Od", "od");
+                // the settings file (options page, panel and recorder share it): read before anything else, written on a first run
+                string settingsWarning = OdSettingsHub.Init(OdHost.DataRoot);
+                if (settingsWarning != null)
+                    log.Warn("settings: " + settingsWarning);
+                else if (OdSettingsHub.FirstRun)
+                    log.Info("first run: default settings written (recorder " + (OdSettingsHub.User.Recorder.Enabled ? "ON" : "off") + ")");
                 updateSystem.UpdateBefore<OdRecorderSystem, Game.Common.ModificationSystem>(SystemUpdatePhase.MainLoop);
             }
             catch (Exception ex)

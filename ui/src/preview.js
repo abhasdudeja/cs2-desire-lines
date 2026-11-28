@@ -3,6 +3,8 @@ import { h } from "./ui/jsx.js";
 import { createStore } from "./lib/store.js";
 import { createPreviewHost } from "./host/previewHost.js";
 import { createRoot } from "./ui/App.js";
+import { createNoticeStore } from "./lib/notice.js";
+import { createNoticePreviewHost } from "./host/noticeHost.js";
 // WORLD begin
 import { createWorldStore } from "./lib/worldStore.js";
 import { createWorldPreviewHost } from "./host/worldHost.js";
@@ -20,6 +22,7 @@ if (params.get("view")) { try { store.setView(params.get("view")); } catch (e) {
 // WORLD begin: the World tab on a stub host (no game to draw into)
 store.world = createWorldStore(createWorldPreviewHost(), store);
 // WORLD end
+store.notice = createNoticeStore(createNoticePreviewHost(params.get("notice") !== "0")); // the first-run banner (?notice=0 hides it)
 const Root = createRoot(store, null);
 const rootEl = document.getElementById("root");
 window.ReactDOM.createRoot(rootEl).render(h(Root, null));

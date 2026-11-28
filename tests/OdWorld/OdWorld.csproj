@@ -19,6 +19,7 @@
     <Compile Include="../../src/CS2Od/Od/OdTypology.cs" Link="Od/OdTypology.cs" />
     <Compile Include="../../src/CS2Od/Od/OdStore.cs" Link="Od/OdStore.cs" />
     <Compile Include="../../src/CS2Od/Od/OdRecorder.cs" Link="Od/OdRecorder.cs" />
+    <Compile Include="../../src/CS2Od/Od/OdUserSettings.cs" Link="Od/OdUserSettings.cs" />
     <Compile Include="../../src/CS2Od/Od/OdFilter.cs" Link="Od/OdFilter.cs" />
     <Compile Include="../../src/CS2Od/Od/OdQueries.cs" Link="Od/OdQueries.cs" />
     <Compile Include="../../src/CS2Od/Od/OdService.cs" Link="Od/OdService.cs" />
@@ -27,6 +28,7 @@
     <Compile Include="../../src/CS2Od/Ui/OdUiDataService.cs" Link="OdUi/OdUiDataService.cs" />
     <Compile Include="../../src/CS2Od/Ui/OdUiDataSynthetic.cs" Link="OdUi/OdUiDataSynthetic.cs" />
     <Compile Include="../../src/CS2Od/World/OdWorldTypes.cs" Link="World/OdWorldTypes.cs" />
+    <Compile Include="../../src/CS2Od/World/OdWorldDefaults.cs" Link="World/OdWorldDefaults.cs" />
     <Compile Include="../../src/CS2Od/World/OdWorldScene.cs" Link="World/OdWorldScene.cs" />
     <Compile Include="../../src/CS2Od/World/OdWorldGeometry.cs" Link="World/OdWorldGeometry.cs" />
     <Compile Include="../../src/CS2Od/World/OdWorldController.cs" Link="World/OdWorldController.cs" />

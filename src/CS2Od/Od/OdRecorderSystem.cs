@@ -13,7 +13,7 @@ namespace CS2Od
     /// <summary>
     /// The game side of the OD recorder: a system that, while enabled, enumerates ALL movers of the wanted classes every interval_game_minutes of game time and
     /// hands them, decoded, to OdRecorderCore. One cycle visits the 16 UpdateFrame groups of the movers one after the other: a group's entities are listed once
-    /// (the list is a plain array copy), then decoded a few at a time under a wall-clock budget per tick (default 2.5 ms, at most 3 ms), so no tick is ever
+    /// (the list is a plain array copy), then decoded a few at a time under a wall-clock budget per tick (default 2 ms, at most 3 ms), so no tick is ever
     /// spent on more than a slice of one group. Strictly read-only: no component write, no command buffer. Decoding is in OdRecorderSystem.Decode.cs.
     /// Registration (the host's job): one UpdateAt call; and OdHost.DataRoot before the first update. See docs/OD_STORE.md.
     /// </summary>

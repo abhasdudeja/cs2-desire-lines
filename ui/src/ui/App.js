@@ -7,6 +7,8 @@ import SpiderView from "./SpiderView.js";
 import RadarView from "./RadarView.js";
 import CompareView from "./CompareView.js";
 import RecorderView from "./RecorderView.js";
+import FirstRunBanner from "./FirstRunBanner.js";
+import EmptyState, { emptyReason } from "./EmptyState.js";
 // WORLD begin: the World tab (in-world overlays)
 import WorldView, { WORLD_TAB } from "./WorldView.js";
 // WORLD end
@@ -108,8 +110,10 @@ function Header({ st }) {
 
 function Body({ store, st }) {
   const view = st.filter.view;
+  const empty = view !== "recorder" && view !== "world" ? emptyReason(st) : null; // nothing recorded yet: a message instead of empty tables
   return (
     <div className="od-root">
+      <FirstRunBanner store={store} />
       <div className="od-body">
         <FilterPanel store={store} st={st} />
         <div className="od-main">
@@ -122,10 +126,11 @@ function Body({ store, st }) {
           </div>
           <Summary st={st} />
           <div className="od-content">
-            {view === "table" ? <TableView store={store} st={st} /> : null}
-            {view === "spider" ? <SpiderView store={store} st={st} /> : null}
-            {view === "radar" ? <RadarView store={store} st={st} /> : null}
-            {view === "compare" ? <CompareView store={store} st={st} /> : null}
+            {empty ? <EmptyState reason={empty} store={store} /> : null}
+            {!empty && view === "table" ? <TableView store={store} st={st} /> : null}
+            {!empty && view === "spider" ? <SpiderView store={store} st={st} /> : null}
+            {!empty && view === "radar" ? <RadarView store={store} st={st} /> : null}
+            {!empty && view === "compare" ? <CompareView store={store} st={st} /> : null}
             {view === "recorder" ? <RecorderView store={store} st={st} /> : null}
             {view === "world" ? <WorldView store={store} st={st} /> : null /* WORLD */}
           </div>

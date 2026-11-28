@@ -23,7 +23,7 @@ python -m unittest tests.test_od_core                           # layout checks 
 
 ## 2. The recorder
 
-The panel's recorder switch (`OdService.SetEnabled`) turns it on (default OFF; settings are saved in `ModsData/CS2Od/od/od_settings.json` and come back at the next launch). Every
+The panel's recorder switch (`OdService.SetEnabled`) turns it on (default ON since the options page work, see `OPTIONS.md`; settings are saved in `ModsData/CS2Od/od/od_settings.json` and come back at the next launch). Every
 `interval_game_minutes` (default 20, 5..720) of game time it runs one **cycle**.
 
 * **Enumeration, complete and sliced.** A cycle visits the 16 `UpdateFrame` groups of the movers (the mover query of the lab's `/state/paths` read: `PathOwner + PathElement + Transform +
@@ -129,7 +129,7 @@ string status = od.Status();                             // od_status body: on/o
 | `OdService.Configure(OdRecorderRequest)` | | nullable `Enabled`, `IntervalMin`, `Classes`, `KeepDays`, `BudgetMs`; `Flush`, `RunNow`, `ClearDay` + `ClearConfirmed`; every field validated first, a bad one applies none |
 | `OdService.RecorderEnabled` | | the current switch, for a checkbox |
 
-The recorder stays OFF by default (see TODO_RELEASE.md, item 4); the UI switches it with `SetEnabled(true)` or an interval / class change through `Configure`, and the choice is saved
+The recorder is ON by default (20 game minutes, 2 ms budget; `OPTIONS.md` section 2); the UI and the options page switch it with `SetEnabled(true)` or an interval / class change through `Configure`, and the choice is saved
 in `od_settings.json`. A panel that wants a live status line polls `Status()` (cheap: no ECS access) and, for a "recording..." indicator, reads `cycle_in_progress`, `last_cycle`,
 `today.trips`. To draw a map layer from `Spider()`: `centre.x/z` and each partner's `x/z` are map metres (x east, z north), `bearing_deg` is 0 = north clockwise, `value` is in the chosen
 measure. `tests/OdCore` checks that the typed calls and the query forms return byte-identical text, and the C# core against `tests/parity/od_model.py` on 31 queries.

@@ -35,6 +35,15 @@ namespace CS2Od.Ui
             {
                 Mod.log.Warn("CS2Od panel: UI system not registered: " + ex.Message);
             }
+            try
+            {
+                // the first-run notice (panel banner + one-time game notification), docs/OPTIONS.md
+                updateSystem.UpdateAt<OdNoticeUiSystem>(SystemUpdatePhase.UIUpdate);
+            }
+            catch (Exception ex)
+            {
+                Mod.log.Warn("CS2Od notice: UI system not registered: " + ex.Message);
+            }
         }
     }
 }

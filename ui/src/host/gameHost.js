@@ -16,7 +16,7 @@ export function createGameHost(api) {
   const bind = (name, fallback) => api.bindValue(GROUP, name, fallback);
   const b = {
     panelOpen: bind("panelOpen", false),
-    source: bind("source", "synthetic"),
+    source: bind("source", "real"),
     state: bind("state", ""),
     days: bind("days", ""),
     matrix: bind("matrix", ""),
@@ -44,9 +44,9 @@ export function createGameHost(api) {
     return valueOf(binding, sub);
   };
 
-  const initial = { open: false, source: "synthetic", state: "" };
+  const initial = { open: false, source: "real", state: "" };
   initial.open = !!watch(b.panelOpen, (v) => emit("open", !!v));
-  initial.source = watch(b.source, (v) => emit("source", v)) || "synthetic";
+  initial.source = watch(b.source, (v) => emit("source", v)) || "real";
   initial.state = watch(b.state, () => {}) || "";
   for (const kind of ["days", "matrix", "spider", "compare", "status", "recorder"]) {
     watch(b[kind], (v) => {

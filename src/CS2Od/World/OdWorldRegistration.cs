@@ -9,6 +9,15 @@ namespace CS2Od.World
     {
         public static void Register(IMod mod, UpdateSystem updateSystem)
         {
+            // the options page's overlay defaults (width, opacity, rings, drape); the arcs themselves stay OFF until the World tab switches them on
+            try
+            {
+                OdWorldDefaults.ApplyToRunning();
+            }
+            catch (Exception ex)
+            {
+                Mod.log.Warn("CS2Od world arcs: overlay defaults not applied: " + ex.Message);
+            }
             try
             {
                 updateSystem.UpdateAt<OdWorldUiSystem>(SystemUpdatePhase.UIUpdate);
