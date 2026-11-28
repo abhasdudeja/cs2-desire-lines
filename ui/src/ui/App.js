@@ -2,6 +2,7 @@
 import { h, useState, useEffect } from "./jsx.js";
 import { Btn } from "./widgets.js";
 import FilterPanel from "./FilterPanel.js";
+import { ScrollArea } from "./ScrollArea.js";
 import TableView from "./TableView.js";
 import SpiderView from "./SpiderView.js";
 import RadarView from "./RadarView.js";
@@ -140,7 +141,7 @@ function Body({ store, st }) {
             ))}
           </div>
           <Summary st={st} />
-          <div className="od-content">
+          <ScrollArea className="od-content" innerClassName="od-content-in">
             {empty ? <EmptyState reason={empty} store={store} /> : null}
             {!empty && view === "table" ? <TableView store={store} st={st} /> : null}
             {!empty && view === "spider" ? <SpiderView store={store} st={st} /> : null}
@@ -148,7 +149,7 @@ function Body({ store, st }) {
             {!empty && view === "compare" ? <CompareView store={store} st={st} /> : null}
             {view === "recorder" ? <RecorderView store={store} st={st} /> : null}
             {view === "world" ? <WorldView store={store} st={st} /> : null /* WORLD */}
-          </div>
+          </ScrollArea>
           <ExportBar store={store} st={st} />
         </div>
       </div>

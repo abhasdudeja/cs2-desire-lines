@@ -1,6 +1,7 @@
 // Small building blocks of the panel. Plain DOM elements and flexbox only: nothing here depends on a game component, so a change in the game's UI library
 // cannot break the layout. Clicks only (no text input, no native select): typing into a game UI would also trigger the game's hotkeys.
 import { h, useState } from "./jsx.js";
+import { ScrollArea } from "./ScrollArea.js";
 import { modeColor, modeLabel, modeLabelOrder } from "./widgetsFormat.js";
 import { modeEntries } from "../lib/aggregate.js";
 import { t } from "./i18nUi.js";
@@ -59,7 +60,7 @@ export function Dropdown({ value, options, onChange, width, up, disabled, placeh
       </div>
       {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
       {open ? (
-        <div className={"od-dd-l" + (up ? " up" : "")}>
+        <ScrollArea className={"od-dd-l" + (up ? " up" : "")} innerClassName="od-dd-in">
           {options.map((o) => (
             <div
               key={String(o.value)}
@@ -73,7 +74,7 @@ export function Dropdown({ value, options, onChange, width, up, disabled, placeh
               {o.label}
             </div>
           ))}
-        </div>
+        </ScrollArea>
       ) : null}
     </div>
   );
@@ -97,7 +98,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
       </div>
       {open ? <div className="od-dd-ov" onClick={() => setOpen(false)} /> : null}
       {open ? (
-        <div className={"od-dd-l" + (up ? " up" : "")}>
+        <ScrollArea className={"od-dd-l" + (up ? " up" : "")} innerClassName="od-dd-in">
           <div className="od-dd-i" onClick={() => onChange([])}>
             <span className="od-small">{t("Widget.Clear", { ANY: anyLabel })}</span>
           </div>
@@ -111,7 +112,7 @@ export function MultiDropdown({ selected, options, onChange, anyLabel, width, up
               </div>
             );
           })}
-        </div>
+        </ScrollArea>
       ) : null}
     </div>
   );

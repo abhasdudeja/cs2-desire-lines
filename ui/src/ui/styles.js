@@ -5,8 +5,10 @@ export const CSS = `
 .od-root *{box-sizing:border-box}
 .od-panel{width:1180rem;max-width:96vw}
 .od-body{display:flex;flex-direction:row;height:700rem;max-height:82vh;background:rgba(24,32,50,0.94);border-top:1rem solid rgba(255,255,255,.08)}
-.od-side{width:292rem;flex:0 0 292rem;overflow-y:auto;overflow-x:hidden;padding:8rem 10rem 12rem 10rem;border-right:1rem solid rgba(255,255,255,.08);background:rgba(15,21,36,.55)}
-.od-main{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.od-side{width:292rem;flex:0 0 292rem;min-height:0;border-right:1rem solid rgba(255,255,255,.08);background:rgba(15,21,36,.55)}
+.od-side-in{padding:8rem 10rem 12rem 10rem}
+.od-scroll{overflow-y:auto;overflow-x:hidden}
+.od-main{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
 .od-tabs{display:flex;flex-direction:row;align-items:center;padding:6rem 10rem 0 10rem;border-bottom:1rem solid rgba(255,255,255,.1)}
 .od-tab{padding:8rem 14rem;margin-right:4rem;border-radius:6rem 6rem 0 0;color:#aeb9cf;cursor:pointer;font-size:14rem;border-bottom:3rem solid transparent}
 .od-tab:hover{color:#fff;background:rgba(255,255,255,.06)}
@@ -14,7 +16,8 @@ export const CSS = `
 .od-spacer{flex:1 1 auto}
 .od-summary{padding:6rem 12rem;color:#aeb9cf;font-size:12rem;min-height:30rem;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap}
 .od-summary b{color:#fff;font-weight:600}
-.od-content{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4rem 12rem 10rem 12rem;position:relative}
+.od-content{flex:1 1 0;min-height:0;position:relative}
+.od-content-in{padding:4rem 12rem 10rem 12rem}
 .od-foot{display:flex;flex-direction:row;align-items:center;padding:7rem 12rem;border-top:1rem solid rgba(255,255,255,.1);background:rgba(15,21,36,.55);min-height:44rem;flex-wrap:wrap}
 .od-sec{margin-top:11rem}
 .od-sec>.od-sec-t{font-size:11rem;letter-spacing:.6rem;text-transform:uppercase;color:#8d9bb8;margin-bottom:5rem;display:flex;flex-direction:row;align-items:center}
@@ -34,7 +37,7 @@ export const CSS = `
 .od-dd-b:hover{background:rgba(255,255,255,.17)}
 .od-dd-b .car{margin-left:8rem;color:#8d9bb8;font-size:9rem}
 .od-dd-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:40}
-.od-dd-l{position:absolute;left:0;top:100%;margin-top:2rem;min-width:100%;max-height:260rem;overflow-y:auto;z-index:41;background:#1b2740;border:1rem solid rgba(255,255,255,.28);border-radius:5rem;box-shadow:0 6rem 20rem rgba(0,0,0,.6)}
+.od-dd-l{position:absolute;left:0;top:100%;margin-top:2rem;min-width:100%;max-height:260rem;z-index:41;background:#1b2740;border:1rem solid rgba(255,255,255,.28);border-radius:5rem;box-shadow:0 6rem 20rem rgba(0,0,0,.6)}
 .od-dd-l.up{top:auto;bottom:100%;margin-top:0;margin-bottom:2rem}
 .od-dd-i{display:flex;flex-direction:row;align-items:center;padding:5rem 10rem;cursor:pointer;color:#dfe6f4;white-space:nowrap;font-size:12.5rem}
 .od-dd-i:hover{background:rgba(90,169,255,.25)}

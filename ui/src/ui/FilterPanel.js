@@ -1,4 +1,5 @@
 // The filter sidebar: every filter the user asked for. Changing any control calls store.setFilter, which re-reads the active view after a short pause.
+import { ScrollArea } from "./ScrollArea.js";
 import { h, useState } from "./jsx.js";
 import { Section, Chip, Btn, Seg, Dropdown, MultiDropdown, Check } from "./widgets.js";
 import { DEFAULT_MODES, PURPOSE_GROUPS, TYPOLOGIES, SLICE_LABELS, modeColor, modeLabel, purposeLabel, typeLabel, sliceRangeLabel } from "./widgetsFormat.js";
@@ -78,7 +79,7 @@ export default function FilterPanel({ store, st }) {
   const cmp = f.view === "compare";
 
   return (
-    <div className="od-side">
+    <ScrollArea className="od-side" innerClassName="od-side-in">
       <Section title={cmp ? t("Filter.Day.TitleCompare") : t("Filter.Day.Title")}>
         <DayPicker value={f.day} onChange={(v) => set({ day: v })} days={days} currentDay={currentDay} />
       </Section>
@@ -147,6 +148,6 @@ export default function FilterPanel({ store, st }) {
         </Btn>
         <span className="od-small">{daySpec(f.day) === "latest" ? t("Day.LatestLower") : ""}</span>
       </div>
-    </div>
+    </ScrollArea>
   );
 }
