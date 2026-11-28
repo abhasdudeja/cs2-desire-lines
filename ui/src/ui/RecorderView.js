@@ -22,6 +22,13 @@ const cityCols = () => [
 ];
 
 // The Cities section: every city with recorded data, the current one first; deleting needs a second click (a confirm step in the row).
+// The folder of the recorded days, from "ModsData" on (the full path is long and would be clipped): backslashes become slashes without a regex.
+function shortDataPath(dir) {
+  const p = String(dir).split("\\").join("/");
+  const i = p.indexOf("ModsData/");
+  return i >= 0 ? p.slice(i) : p;
+}
+
 function Cities({ store, st }) {
   const [confirm, setConfirm] = useState(null); // a city key, or "all": the delete awaiting its confirmation
   const c = st.cities;
@@ -144,7 +151,7 @@ export default function RecorderView({ store, st }) {
         <Kpi label={t("Recorder.Kpi.Recorder")} value={b.enabled ? t("Recorder.Kpi.On") : t("Recorder.Kpi.Off")} cls={b.enabled ? "od-pos" : ""} sub={b.idle_reason || ""} />
         <Kpi label={t("Recorder.Kpi.TripsToday")} value={fmtInt(today.trips || 0)} sub={today.est ? t("Recorder.Kpi.Est", { N: fmtInt(today.est) }) : t("Recorder.Kpi.GameDay", { DAY: String(b.game_day || "-") })} />
         <Kpi label={t("Recorder.Kpi.Cycles")} value={fmtInt(b.cycles_run || 0)} sub={b.cycle_in_progress ? t("Recorder.Kpi.InProgress") : t("Recorder.Kpi.Every", { N: String(b.interval_game_minutes) })} />
-        <Kpi label={t("Recorder.Kpi.WorstTick")} value={fmtMs(b.worst_tick_ms || 0)} sub={t("Recorder.Kpi.Budget", { MS: fmtNum(b.budget_ms) })} />
+        <Kpi label={t("Recorder.Kpi.WorstTick")} value={fmtMs(b.last_cycle && b.last_cycle.max_tick_ms != null ? b.last_cycle.max_tick_ms : b.worst_tick_ms || 0)} sub={t("Recorder.Kpi.BudgetSince", { MS: fmtNum(b.budget_ms), WORST: fmtMs(b.worst_tick_ms || 0) })} />
         <Kpi label={t("Recorder.Kpi.DaysOnDisk")} value={fmtInt(b.disk ? b.disk.days : days.length)} sub={t("Recorder.Kpi.Keeps", { N: String(b.keep_days) })} />
       </div>
       <div className="od-row" style={{ marginTop: "4rem" }}>
@@ -216,9 +223,8 @@ export default function RecorderView({ store, st }) {
             </Grid>
           )}
           <div className="od-h3">{t("Recorder.Source.Title")}</div>
-          <div className="od-small">
-            {(demo ? t("Recorder.Source.Demo") : city && city.name ? t("Recorder.Source.RealCity", { CITY: city.name }) : t("Recorder.Source.Real")) + " " + (b.disk && b.disk.directory ? t("Recorder.Source.Files", { PATH: b.disk.directory }) : "")}
-          </div>
+          <div className="od-small">{demo ? t("Recorder.Source.Demo") : city && city.name ? t("Recorder.Source.RealCity", { CITY: city.name }) : t("Recorder.Source.Real")}</div>
+          {b.disk && b.disk.directory ? <div className="od-small od-path">{t("Recorder.Source.Files", { PATH: shortDataPath(b.disk.directory) })}</div> : null}
           {b.last_error ? <div className="od-neg" style={{ marginTop: "6rem" }}>{t("Recorder.LastError", { MESSAGE: String(b.last_error) })}</div> : null}
         </div>
       </div>

@@ -134,14 +134,15 @@ export const CSS = `
 .od-hover{min-height:36rem;margin-top:6rem;padding:6rem 10rem;border-radius:5rem;background:rgba(255,255,255,.06);font-size:12.5rem;color:#dfe6f4}
 .od-svg{display:block;position:absolute;left:0;top:0}
 .od-svgbox{position:relative;overflow:hidden;max-width:100%;background:rgba(10,15,28,.55);border-radius:7rem}
-.od-lab{pointer-events:none;position:absolute;font-size:11.5rem;line-height:14rem;height:14rem;white-space:nowrap;color:#e8edf7;overflow:hidden}
-.od-lab>span{background:rgba(10,15,28,.72);padding:0 3rem;border-radius:3rem}
+.od-lab{display:flex;flex-direction:row;pointer-events:none;position:absolute;font-size:11.5rem;line-height:14rem;height:14rem;white-space:nowrap;color:#e8edf7;overflow:hidden}
+.od-lab>span{flex:0 0 auto;background:rgba(10,15,28,.72);padding:0 3rem;border-radius:3rem}
 .od-lab.b{font-weight:700}
 .od-lab.dim{font-size:9rem;color:#8d9bb8}
 .od-lab.dim>span{background:transparent;padding:0}
-.od-lab.start{text-align:left}
-.od-lab.middle{text-align:center}
-.od-lab.end{text-align:right}
+.od-lab.start{justify-content:flex-start}
+.od-lab.middle{justify-content:center}
+.od-lab.end{justify-content:flex-end}
+.od-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .od-lab.click>span{pointer-events:auto;cursor:pointer}
 .od-legend{display:flex;flex-direction:row;flex-wrap:wrap;margin:4rem 0 2rem 0}
 .od-legend>div{display:flex;flex-direction:row;align-items:center;margin-right:12rem;font-size:11.5rem;color:#c3cde0}
