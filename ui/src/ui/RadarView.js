@@ -1,6 +1,7 @@
 // View 3: the radar chart of one zone. Axes can be the partner zones or the building types, modes, purposes, hours or compass sectors of the other end of the
 // zone's trips; the blue polygon is what leaves the zone, the orange one what arrives (shares of that direction's total).
 import { h, useState } from "./jsx.js";
+import { ChartBox, Lab } from "./chartBox.js";
 import { Dropdown, Seg, Message } from "./widgets.js";
 import { CentrePicker } from "./SpiderView.js";
 import { selectSpider } from "../lib/views.js";
@@ -10,7 +11,7 @@ import { t } from "./i18nUi.js";
 
 const OUT = "#5aa9ff";
 const IN = "#ffb347";
-const SIZE = 460;
+const SIZE = 452; // rem (one SVG unit = one rem, see chartBox.js)
 
 export default function RadarView({ store, st }) {
   const [hover, setHover] = useState(-1);
@@ -51,17 +52,20 @@ export default function RadarView({ store, st }) {
           {g.degenerate ? (
             <Message kind="warn" title={t("Radar.TooFew.Title")}>{t("Radar.TooFew.Text", { ZONE: String(sp.body.zone), LABELS: axis.labels.join(", ") })}</Message>
           ) : (
-            <svg className="od-svg" viewBox={`0 0 ${SIZE} ${SIZE}`} preserveAspectRatio="xMidYMid meet" style={{ height: "452rem" }}>
+            <ChartBox
+              w={SIZE}
+              ht={SIZE}
+              labels={[
+                ...g.rings.map((r) => <Lab key={"r" + r.frac} x={r.labelX} y={r.labelY} text={fmtPct(r.value, r.value < 0.1 ? 1 : 0)} cls="dim" />),
+                ...g.axes.map((a) => <Lab key={"a" + a.i} x={a.lx} y={a.ly} anchor={a.anchor} text={a.label} cls={cur === a.i ? "b" : ""} onEnter={() => setHover(a.i)} onLeave={() => setHover(-1)} />),
+              ]}
+            >
               {g.rings.map((r) => (
-                <g key={r.frac}>
-                  <polygon points={r.points} fill="none" stroke="#ffffff" strokeOpacity={r.frac === 1 ? 0.35 : 0.14} strokeWidth="1" />
-                  <text x={r.labelX} y={r.labelY} style={{ fontSize: "9px", fill: "#8d9bb8" }}>{fmtPct(r.value, r.value < 0.1 ? 1 : 0)}</text>
-                </g>
+                <polygon key={r.frac} points={r.points} fill="none" stroke="#ffffff" strokeOpacity={r.frac === 1 ? 0.35 : 0.14} strokeWidth="1" />
               ))}
               {g.axes.map((a) => (
                 <g key={a.i} onMouseEnter={() => setHover(a.i)} onMouseLeave={() => setHover(-1)}>
                   <line x1={g.cx} y1={g.cy} x2={a.x} y2={a.y} stroke="#ffffff" strokeOpacity={cur === a.i ? 0.7 : 0.18} strokeWidth="1" />
-                  <text x={a.lx} y={a.ly} textAnchor={a.anchor} style={{ fontSize: "11.5px", fontWeight: cur === a.i ? 700 : 400 }}>{a.label}</text>
                 </g>
               ))}
               {g.polygons.map((p) => (
@@ -72,7 +76,7 @@ export default function RadarView({ store, st }) {
                   ))}
                 </g>
               ))}
-            </svg>
+            </ChartBox>
           )}
           <div className="od-legend">
             {series.map((s) => (

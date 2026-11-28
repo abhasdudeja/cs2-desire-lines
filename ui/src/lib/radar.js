@@ -86,7 +86,7 @@ export function radarGeometry(labels, series, size = 440, ringCount = 4) {
   const count = labels.length;
   const cx = size / 2;
   const cy = size / 2;
-  const R = size / 2 - 78;
+  const R = size / 2 - 96; // leaves about 80 rem at each side for the axis labels
   if (count < 3) return { cx, cy, R, max: 0, axes: [], rings: [], polygons: [], degenerate: true };
   let peak = 0;
   for (const s of series) for (const v of s.values) peak = Math.max(peak, n(v));

@@ -1,6 +1,7 @@
 // View 2: the spider / desire-line chart. Zones are nodes at their map centroids; the line width is the trips and the colour the dominant mode (a thick line
 // is drawn as parallel strands, one per mode). Click a node or a list row to make that zone the centre.
 import { h, useState } from "./jsx.js";
+import { ChartBox, Lab } from "./chartBox.js";
 import { Dropdown, Seg, Check, ModeLegend, ModeBar, Message } from "./widgets.js";
 import { layoutSpider } from "../lib/spiderLayout.js";
 import { selectSpider } from "../lib/views.js";
@@ -8,8 +9,9 @@ import { modeEntries } from "../lib/aggregate.js";
 import { t } from "./i18nUi.js";
 import { fmtInt, fmtPct, modeLabel, modeColor } from "./widgetsFormat.js";
 
-const W = 640;
-const H = 560;
+// chart size in rem (one SVG unit = one rem, see chartBox.js): the chart column of the panel is about 546 rem wide
+const W = 540;
+const H = 470;
 
 export function CentrePicker({ store, st }) {
   const zones = st.catalog.zones.map((z) => ({ value: z.zone, label: z.zone }));
@@ -53,7 +55,7 @@ export default function SpiderView({ store, st }) {
         </Message>
       </div>
     );
-  const lay = layoutSpider(sp.body, { width: W, height: H, direction: f.direction, showAll, catalog: st.catalog.zones });
+  const lay = layoutSpider(sp.body, { width: W, height: H, direction: f.direction, showAll, catalog: st.catalog.zones, margin: { l: 100, r: 100, t: 36, b: 44 } });
   const centre = sp.body.centre;
   const dirVal = f.direction === "out" ? centre.total_out : f.direction === "in" ? centre.total_in : centre.total_out + centre.total_in;
   const unit = t("Unit.Lower." + f.measure);
@@ -63,7 +65,19 @@ export default function SpiderView({ store, st }) {
       {head}
       <div className="od-two" style={{ marginTop: "6rem" }}>
         <div className="od-chart">
-          <svg className="od-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" style={{ height: "466rem" }}>
+          <ChartBox
+            w={W}
+            ht={H}
+            labels={[
+              ...lay.nodes
+                .filter((n) => n.kind === "partner")
+                .map((n) => <Lab key={"l" + n.id} x={n.labelX} y={n.labelY} anchor={n.anchor} text={n.label} onClick={() => store.setCentre(n.zone)} onEnter={() => setHover(n.zone)} onLeave={() => setHover(null)} />),
+              lay.centre ? <Lab key="lc" x={lay.centre.labelX} y={lay.centre.labelY} anchor="middle" text={lay.centre.label} cls="b" /> : null,
+              lay.scaleBar ? <Lab key="ls" x={lay.scaleBar.x} y={lay.scaleBar.y - 5} text={lay.scaleBar.label} cls="dim" /> : null,
+              lay.scaleBar ? <Lab key="ln" x={W - 24} y={24} anchor="end" text={t("Spider.North")} cls="dim" /> : null,
+              lay.empty ? <Lab key="le" x={W / 2} y={H / 2} anchor="middle" text={t("Spider.Empty")} /> : null,
+            ]}
+          >
             {lay.nodes.filter((n) => n.kind === "backdrop").map((n) => (
               <circle key={n.id} cx={n.x} cy={n.y} r={n.r} fill="#56637f" opacity="0.7" />
             ))}
@@ -83,32 +97,27 @@ export default function SpiderView({ store, st }) {
             {lay.nodes.filter((n) => n.kind === "partner").map((n) => (
               <g key={n.id} onMouseEnter={() => setHover(n.zone)} onMouseLeave={() => setHover(null)} onClick={() => store.setCentre(n.zone)} style={{ cursor: "pointer" }}>
                 <circle cx={n.x} cy={n.y} r={n.r} fill={modeColor(n.dominant)} fillOpacity="0.35" stroke={modeColor(n.dominant)} strokeWidth={hover === n.zone ? 3 : 1.6} />
-                <text x={n.labelX} y={n.labelY} textAnchor={n.anchor} stroke="#0a0f1c" strokeWidth="3" opacity="0.9">{n.label}</text>
-                <text x={n.labelX} y={n.labelY} textAnchor={n.anchor}>{n.label}</text>
               </g>
             ))}
             {lay.centre ? (
               <g>
                 <circle cx={lay.centre.x} cy={lay.centre.y} r={lay.centre.r} fill="#ffffff" fillOpacity="0.22" stroke="#ffffff" strokeWidth="2.4" />
                 <circle cx={lay.centre.x} cy={lay.centre.y} r="4" fill="#ffffff" />
-                <text x={lay.centre.labelX} y={lay.centre.labelY} textAnchor="middle" stroke="#0a0f1c" strokeWidth="3.5" style={{ fontWeight: 700 }}>{lay.centre.label}</text>
-                <text x={lay.centre.labelX} y={lay.centre.labelY} textAnchor="middle" style={{ fontWeight: 700 }}>{lay.centre.label}</text>
               </g>
             ) : null}
             {lay.scaleBar ? (
               <g>
                 <line x1={lay.scaleBar.x} y1={lay.scaleBar.y} x2={lay.scaleBar.x + lay.scaleBar.px} y2={lay.scaleBar.y} stroke="#9fb0cc" strokeWidth="2" />
-                <text x={lay.scaleBar.x} y={lay.scaleBar.y - 5} style={{ fontSize: "11px" }}>{lay.scaleBar.label}</text>
-                <text x={W - 10} y={20} textAnchor="end" style={{ fontSize: "11px", fill: "#9fb0cc" }}>{t("Spider.North")}</text>
+                <polygon points={`${W - 16},12 ${W - 20},20 ${W - 12},20`} fill="#9fb0cc" />
+                <line x1={W - 16} y1="20" x2={W - 16} y2="34" stroke="#9fb0cc" strokeWidth="2" />
               </g>
             ) : null}
-            {lay.empty ? <text x={W / 2} y={H / 2} textAnchor="middle">{t("Spider.Empty")}</text> : null}
-          </svg>
+          </ChartBox>
           <ModeLegend list={["pedestrian", "car", "bus", "taxi", "truck"]} />
           <div className="od-hover">
             {hp ? (
               <div>
-                <b>{centre.zone + (f.direction === "in" ? " ← " : f.direction === "out" ? " → " : " ↔ ") + hp.zone}</b>
+                <b>{centre.zone + (f.direction === "in" ? " <- " : f.direction === "out" ? " -> " : " <-> ") + hp.zone}</b>
                 {t("Spider.Hover.Detail", { VALUE: fmtInt(hp.value), UNIT: unit, SHARE: fmtPct(hp.share), DIR: t("Spider.Dir." + f.direction) })}
                 {f.direction === "both" ? t("Spider.Hover.Both", { OUT: fmtInt(hp.out), IN: fmtInt(hp.in) }) : ""}
                 <div className="od-small">{modeEntries(hp.modes).map(([m, v, s]) => modeLabel(m) + " " + Math.round(s * 100) + "%").join("   ")}</div>

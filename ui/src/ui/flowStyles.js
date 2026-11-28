@@ -17,11 +17,11 @@ export const FLOW_CSS = `
 .fl-legend{margin-top:10rem;padding:10rem 12rem;border-radius:7rem;background:rgba(255,255,255,.06);border:1rem solid rgba(255,255,255,.12)}
 .fl-bar{height:14rem;border-radius:4rem;border:1rem solid rgba(255,255,255,.25);margin:4rem 0 3rem 0}
 .fl-ticks{position:relative;height:30rem;margin-bottom:2rem}
-.fl-tick{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11rem;color:#c3cde0;white-space:nowrap}
+.fl-tick{position:absolute;top:0;width:60rem;margin-left:-30rem;text-align:center;font-size:11rem;color:#c3cde0;white-space:nowrap}
 .fl-tick i{display:block;width:1rem;height:5rem;margin:0 auto 1rem auto;background:rgba(255,255,255,.5)}
-.fl-tick.first{transform:none;text-align:left}
+.fl-tick.first{margin-left:0;text-align:left}
 .fl-tick.first i{margin:0 0 1rem 0}
-.fl-tick.last{transform:translateX(-100%);text-align:right}
+.fl-tick.last{margin-left:-60rem;text-align:right}
 .fl-tick.last i{margin:0 0 1rem auto}
 .fl-nums{display:flex;flex-direction:row;flex-wrap:wrap}
 .fl-num{margin-right:16rem;font-size:12rem;color:#9fb0cc}
