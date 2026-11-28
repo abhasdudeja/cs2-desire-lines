@@ -38,7 +38,7 @@ wiki (`data/wiki_cs2/pages/0/Localize your mod.txt`), and the game's own `Coloss
 | A source is only attached to a language the game knows; the active language gets **every missing key from en-US** | `Colossal.Localization.LocalizationManager`: `AddSourceInternal` does `if (m_LocaleInfos.TryGetValue(localeId, ...))`; `LoadLocale` ends with `AddMissingEntriesFromFallback(target)` (merges the fallback dictionary with `fallback: true`); user sources are kept in `m_UserSources` and re-added when the locale assets reload; `onActiveDictionaryChanged` fires on a language switch |
 | The id shape the game validates is `Group.Name`, `Group.Name[hash]` (the hash may hold letters, digits and `- + / * . _ & < >` and space) and `...:index` | `Colossal.Localization.LocalizationValidation` regexes. `MemorySource` does not reject other shapes, but CSV / locale assets would, and the installed mods use the hashed shape (`Anarchy.TOOLTIP_DESCRIPTION[IncreaseElevation]`). Hence the key `Tab.table` is registered as `CS2Od.Tab[table]`, not as `CS2Od.Tab.table` (a four-segment plain id would be invalid) |
 | Placeholders in the game's own dictionaries are upper case `{NAME}` | same regex (`{(?!\d)([A-Z0-9_]+)}`); we use the same convention so the entries also work with the game's `LocalizedString args={{ NAME: ... }}` |
-| The options page strings are registered under ids built by `ModSetting` | `Game.Modding.ModSetting`: `GetSettingsLocaleID`, `GetOptionLabelLocaleID(prop)`, `GetOptionDescLocaleID(prop)`, `GetOptionWarningLocaleID(prop)`, `GetOptionTabLocaleID`, `GetOptionGroupLocaleID`, `GetBindingKeyLocaleID(action)`; the old `OdUiLocaleEn` used the same calls |
+| The options page strings are registered under ids built by `ModSetting` | `Game.Modding.ModSetting`: `GetSettingsLocaleID`, `GetOptionLabelLocaleID(prop)`, `GetOptionDescLocaleID(prop)`, `GetOptionWarningLocaleID(prop)`, `GetOptionTabLocaleID`, `GetOptionGroupLocaleID`, `GetBindingKeyLocaleID(action)`, `GetEnumValueLocaleID(value)`; the first version of the options page registered its English texts with these same calls |
 
 Decisions that follow:
 
@@ -58,10 +58,14 @@ Decisions that follow:
 * **Meta entries** (every language file must have them): `Meta.Locale` (its own id, equals the file name), `Meta.Plural` (a rule id: `one_other`, `fr`, `other`, `ru`, `pl`; more are one line in
   `PLURAL_RULES` of `i18n.js`), `Meta.DecimalSeparator`, `Meta.GroupSeparator`, `Meta.Status` (a human note; for a machine translation it says so).
 * **Options page** rows (the language files do not hold them; they depend on ids that only C# can build) are in the two tables of `src/CS2Od/Ui/OdLocale.cs` (`EnUs`, `FrFr`), keyed by the settings
-  class's PROPERTY names: `Option.<Property>.Label`, `.Desc`, `.Warning`, `SettingsTab.<tab>`, `SettingsGroup.<group>`, `Binding.<action>`, `Settings.Title`. The table already holds the rows for
-  the options the release plan asks for (recorder on/off `RecorderEnabled`, `IntervalMinutes`, `BudgetMs`, `KeepDays`, `RecordClasses`, overlay defaults `ArcsDefault` / `FlowDefault`, hotkey
-  `ToggleBinding`, `ClearData` with its `.Warning`, `OpenDataFolder`, the first-run text `FirstRunNotice`), ahead of the settings class: name the new properties the same and the texts are found.
-* The first-run banner (a panel component) needs its own keys in `ui/locales/*.json` (area `Banner`, e.g. `Banner.FirstRun.Title` / `.Text`); the unused-key test allows the area `Banner` until the component exists.
+  class's PROPERTY names: `Option.<Property>.Label` and `.Desc` for every public property of `OdUiSettings` (`RecorderEnabled`, `IntervalMinutes`, `BudgetMs`, `DaysKept`, `RecordPedestrians` ...
+  `RecordOther`, `ArcWidthPercent`, `ArcOpacityPercent`, `ArcRings`, `ArcDrape`, `ToggleBinding`, `ResetHotkey`, `ClearAllData`, `OpenDataFolder`, `ShowNoticeAgain`, `DataFolderPath`, `DemoData`), plus
+  `Option.ClearAllData.Warning` (the confirmation), `SettingsTab.Main`, `SettingsGroup.<group>` (Recorder, Classes = "Recorded movers", Overlays = "Overlay defaults", Hotkey, Data, Advanced), `Binding.CS2Od_Toggle`,
+  `Enum.DrapeStyle.Lifted` / `.Projected` (the drape dropdown), `Settings.Title`, and `Notice.Title` / `Notice.Text` (the first-run notification, registered under the fixed ids `OdNoticeIds.NoticeTitleId` /
+  `NoticeTextId` that `OdNoticeUiSystem` passes to `LocalizedString.IdWithFallback`, with `OdLocale.English(...)` as the fallback). `tests/test_od_settings.py` requires both tables to have the same rows,
+  every settings property to have its rows, and no row to name an option that does not exist.
+* The first-run banner and the empty state are panel components: their texts are the `Banner.*` and `Empty.*` entries of `ui/locales/*.json` (the notification and the banner say the same thing in two places,
+  so a change of wording is made in `OdLocale.cs` (`Notice.*`) and in `Banner.*`).
 
 ## 4. API (`ui/src/lib/i18n.js`, `ui/src/ui/i18nUi.js`)
 

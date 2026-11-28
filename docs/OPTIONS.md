@@ -72,7 +72,7 @@ Shown the first time the mod runs (no settings file), in two places, until the p
    game minutes; only totals are kept, on this PC, in the data folder; nothing leaves the PC and nothing is written into the save; it costs about the budget (2 ms) per tick at most; how to turn it off (a button right there, the Recorder tab, or Options, Mods, OD Analyzer).
    Buttons: Got it, Turn recording off, Open the options. N and the budget are the live values. If the recorder is already off the text says so.
 2. **A one-time game notification**, through `Game.PSI.NotificationSystem.Push`, the public static API the game itself uses for the "mod loading failed" and "key binding conflict" notifications (verified in `Game.PSI/NotificationSystem.cs`,
-   `Game.Modding/ModManager.cs`, `Game.Input/InputManager.cs`). Title and text come from locale entries with English fallbacks; clicking it opens this mod's options page (`OptionsUISystem.OpenPage`, same call the key conflict notification uses).
+   `Game.Modding/ModManager.cs`, `Game.Input/InputManager.cs`). Title and text are the `Notice.Title` / `Notice.Text` rows of `OdLocale.cs` (ids `OdNoticeIds.*`, English fallback from the same table); clicking it opens this mod's options page (`OptionsUISystem.OpenPage`, same call the key conflict notification uses).
    `Push` does nothing until the game's `NotificationUISystem` exists, so the push is checked with `Exist` and retried once a second (40 times); the flag `toast_shown` is saved only after it really exists. It removes itself after 90 s, when clicked, or when the notice is dismissed.
 
 Dismissal (`Got it`, `Turn recording off`) is saved in `notice_dismissed` and never shown again; the options page's "Show the first-run notice again" resets both flags. A user with an older settings file does not get the notice.
@@ -102,7 +102,7 @@ Dismissal (`Got it`, `Turn recording off`) is saved in `notice_dismissed` and ne
 
 Everything compiles (`dotnet build src/CS2Od -c Release -p:LocalModsPath=<scratch>`, 0 warnings, 0 errors) and the game-free logic is tested. Not run in the game:
 
-1. The options page renders: the tab, the groups and the labels (the locale texts are all present in the source, a test checks it), the sliders' ranges and steps, the enum dropdown texts, the advanced group appearing only with the advanced switch.
+1. The options page renders: the tab, the groups and the labels (every option, group, enum value, the binding name and the notice have their en-US and fr-FR texts in `src/CS2Od/Ui/OdLocale.cs`, a test checks it; see `LOCALISATION.md`), the sliders' ranges and steps, the enum dropdown texts, the advanced group appearing only with the advanced switch.
 2. A slider move reaches the recorder (`OdService.Configure`) and the panel's Recorder tab shows it within 3 s; the reverse direction.
 3. The hotkey rebinding and the reset button; the default Ctrl+Shift+O still fires after the change of the settings file location (`ModsSettings/CS2Od/CS2Od`; a hotkey saved under the old name `CS2OdUi` is not carried over).
 4. The confirmation dialog of "Clear all recorded data" shows our text; the deletion with a running recorder.

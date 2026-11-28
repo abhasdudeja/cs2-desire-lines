@@ -17,11 +17,8 @@ Placeholders below: `NEW` = the new identifier (no spaces, a valid C# identifier
 | `OdHost.ModName` default | `src/CS2Od/Od/OdModel.cs`, set in `Mod.cs` | `CS2Od` |
 | Log message prefixes | `Mod.log.*("CS2Od panel: ...")`, `"CS2Od world arcs: ..."`, `"CS2Od road flow ..."` in `Ui/`, `World/`, `Flow/` | `CS2Od ...` |
 | Settings file and hotkey action | `src/CS2Od/Ui/OdUiSettings.cs` (`[FileLocation("ModsSettings/CS2Od/CS2Od")]`, `kToggleAction = "CS2Od_Toggle"`), `OdUiRegistration.cs` (`LoadSettings("CS2OdUi", ...)`, a free key) | `ModsSettings/CS2Od/CS2Od`, `CS2Od_Toggle` |
-| Options page title (display name), notice texts | `OdUiSettings.cs` locale entry `"OD Analyzer"`, `OdUiLocaleEn.NoticeTitle`, `ui/src/ui/FirstRunBanner.js` ("Welcome to OD Analyzer") | `OD Analyzer` -> `New Name` |
+| Options page title (display name), option and notice texts | `src/CS2Od/Ui/OdLocale.cs` tables `EnUs` / `FrFr` (`Settings.Title`, `Notice.Title`, `Notice.Text`, the option rows), `ui/locales/*.json` (`Banner.Welcome`) | `OD Analyzer` -> `New Name` |
 | Notice bindings group, notification id | `src/CS2Od/Ui/OdNoticeUiSystem.cs` (`Group = "CS2OdNotice"`, `ToastId = "CS2Od.FirstRun"`), `ui/src/lib/notice.js` (`NOTICE_GROUP`) | `CS2OdNotice`, `CS2Od.FirstRun` |
-
-| Settings file and hotkey action | `src/CS2Od/Ui/OdUiSettings.cs` (`[FileLocation("CS2OdUi")]`, `kToggleAction = "CS2Od_Toggle"`), `OdUiRegistration.cs` (`LoadSettings("CS2OdUi", ...)`) | `CS2OdUi`, `CS2Od_Toggle` |
-| Options page title (display name) and the option texts | `src/CS2Od/Ui/OdLocale.cs` tables `EnUs` / `FrFr` (`Settings.Title`, the first-run text) | `OD Analyzer` -> `New Name` |
 | Localisation ids and resource names | `gameId()` in `ui/src/lib/i18n.js` and `OdLocale.GameId` (`CS2Od.<Area>[key]`), the embedded resource names `CS2Od.lang.<locale>.json` (`CS2Od.csproj`, `OdLocale.cs`); change both ends together (a test compares the formulas) | `CS2Od.` |
 
 ## 2. Binding groups: C# and JS must change TOGETHER (a mismatch leaves the panel blank)

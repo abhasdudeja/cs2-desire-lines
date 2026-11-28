@@ -78,10 +78,8 @@ tracker and trip-filter parity), and `node --test` in `ui/` (needs `npm install`
 * **`est` / `coverage`.** For walkers (any mover without a path duration) the expansion estimate equals the count, so coverage reads 1.0 trivially: it is not a completeness measure.
 * A recorder cycle is a snapshot: trips shorter than the interval can be missed. Entity ids change on a load, so a trip under way across a save load is counted again.
 * Data is not yet keyed by city or save: two cities, or a restored older save, mix in the same day file ([docs/TODO_RELEASE.md](docs/TODO_RELEASE.md) item 1). The synthetic demo city is
-  hidden in the game (a hidden advanced option; the panel shows an empty state instead). All text is English literals (no localisation yet). The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
-
-* Data is not yet keyed by city or save: two cities, or a restored older save, mix in the same day file ([docs/TODO_RELEASE.md](docs/TODO_RELEASE.md) item 1). The synthetic demo city is still
-  reachable when no real store exists. The panel and the options page are localised (en-US, plus a machine-translated fr-FR that still needs a human review: [docs/LOCALISATION.md](docs/LOCALISATION.md)); the game's language switch is not yet verified in the game. The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
+  hidden in the game (a hidden advanced option; the panel shows an empty state instead).
+* Localisation is done in code (en-US, plus a machine-translated fr-FR that still needs a human review: [docs/LOCALISATION.md](docs/LOCALISATION.md)); the settings page, the first-run notice and the language switch have not been seen in the game yet. The game-side parts were live-tested once (39 PASS, 0 FAIL, 12 manual items open).
 
 The full list: [docs/OD_STORE.md](docs/OD_STORE.md) section 5.
 
