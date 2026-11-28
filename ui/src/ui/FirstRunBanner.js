@@ -3,6 +3,7 @@
 import { h, useState, useEffect } from "./jsx.js";
 import { Btn } from "./widgets.js";
 import { noticeFacts } from "../lib/notice.js";
+import { t } from "./i18nUi.js";
 
 function useNotice(notice) {
   const [st, setSt] = useState(notice ? notice.getState() : { pending: false, info: null });
@@ -22,32 +23,30 @@ export default function FirstRunBanner({ store }) {
   const f = noticeFacts(st.info);
   return (
     <div style={{ margin: "8rem 6rem 0 6rem", padding: "10rem 14rem", borderRadius: "7rem", background: "rgba(90,169,255,.14)", border: "1rem solid #5aa9ff", color: "#e8edf7", fontSize: "13rem" }}>
-      <div style={{ fontSize: "14.5rem", fontWeight: 600, color: "#fff", marginBottom: "4rem" }}>Welcome to OD Analyzer</div>
+      <div style={{ fontSize: "14.5rem", fontWeight: 600, color: "#fff", marginBottom: "4rem" }}>{t("Banner.Welcome")}</div>
       <div>
-        {f.enabled
-          ? "This mod is recording where your citizens travel. Every " + f.interval + " game minutes it counts the trips between districts (how many, by what mode and purpose)."
-          : "This mod can record where your citizens travel, but the recorder is switched off at the moment. When it is on, every " + f.interval + " game minutes it counts the trips between districts."}
+        {t(f.enabled ? "Banner.Recording.On" : "Banner.Recording.Off", { INTERVAL: String(f.interval) })}
       </div>
       <div style={{ marginTop: "4rem" }}>
-        {"Only totals are kept, on this PC" + (f.folder ? " (" + f.folder + ")" : "") + ". Nothing leaves your computer and nothing is written into your save. Recording costs about " + f.budget + " ms per simulation tick at most."}
+        {t("Banner.Privacy", { FOLDER: f.folder ? " (" + f.folder + ")" : "", BUDGET: String(f.budget) })}
       </div>
       <div style={{ marginTop: "4rem" }}>
-        {"To turn it off: press the button below, use the Recorder tab, or open Options, Mods, OD Analyzer."}
+        {t("Banner.TurnOff")}
       </div>
       <div className="od-row" style={{ marginTop: "8rem" }}>
-        <Btn primary onClick={() => notice.dismiss()}>Got it</Btn>
+        <Btn primary onClick={() => notice.dismiss()}>{t("Banner.GotIt")}</Btn>
         {f.enabled ? (
           <Btn
             onClick={() => {
               store.setRecorder({ enabled: false });
               notice.dismiss();
             }}
-            title="Switch the recorder off now (you can switch it on again in the Recorder tab or the options)"
+            title={t("Banner.TurnOffNowTip")}
           >
-            Turn recording off
+            {t("Banner.TurnOffNow")}
           </Btn>
         ) : null}
-        <Btn onClick={() => notice.openOptions()}>Open the options</Btn>
+        <Btn onClick={() => notice.openOptions()}>{t("Banner.OpenOptions")}</Btn>
       </div>
     </div>
   );
