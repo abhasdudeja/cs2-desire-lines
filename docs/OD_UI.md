@@ -43,6 +43,11 @@ An in-game window (toolbar button at the top left + a hotkey) on top of the OD r
   of the same kind waits, the newest wins; a catalog request goes first), stale `seq` dropped, a 12 s watchdog, debounced re-reads (220 ms) and persistence (500 ms).
 * `src/lib/*.js` are pure: `filters.js` (model, `toQuery`), `aggregate.js` (table grouping, shares, compare lists), `spiderLayout.js` (node/edge geometry, strands per mode, label
   separation), `radar.js` (axes, geometry), `csv.js`, `views.js` (selectors and export text), `format.js`.
+* The **Grid** tab (0.9.1, `ui/GridView.js`, `lib/gridModel.js`, `lib/gridLayout.js`) is the small-multiples spider: one small map per zone, so every zone's top partners are visible at once.
+  It reads the OD table's matrix with every row asked for (`top` 5000, no extra server read; the store sends it with purpose "grid", so the answer sits in `state.matrix` like the table's)
+  and builds the cells in the browser. Rules: ONE line-width scale for all cells (the biggest partner value of the whole city), the SAME map layout in every cell (all zones at their map
+  positions as faint dots, the cell's zone as a ring), at most 3 labels per map, zones without a position (outside) on a dock at the right edge, trips with an unknown (`?`) end left out and counted
+  in a note, 12 zones at first and "Show more". Click a cell: that zone becomes the centre of the Spider tab. Direction follows the Spider tab's switch. Export: CSV / JSON of zone, partner, value, out, in, mode split.
 * `src/ui/*` only draw. Plain DOM + flexbox + inline SVG shapes, **no `<table>`, no symbol glyphs, no SVG text, no native `<select>` or text input** (the game's UI engine is not a browser: read [COHTML_NOTES.md](COHTML_NOTES.md) before adding a component) (typing into the game UI would also fire game hotkeys): dropdowns are
   our own, numbers are picked from lists. The frame is the game's `Panel` (draggable, header, close) when `window["cs2/ui"].Panel` exists, else a plain box (the preview).
 * The panel only ever calls `IOdUiData`. It opens no port and never writes game state (a test greps for both).
@@ -153,6 +158,9 @@ python -m unittest tests.test_od_ui          # node tests + bundle banner + C# h
 5. Pointer behaviour inside the game (dropdown overlay is `position: fixed` inside the panel; the game's `Panel` may transform, which then limits the click-away area to the panel).
 6. SVG details in cohtml: `stroke-dasharray`, shapes in the spider and radar. Chart labels are HTML over the SVG (not SVG text) since the first live look; see COHTML_NOTES.md section 5 for everything that still needs a look in the game.
 7. Export from the game writes to `ModsData/CS2Od/od_exports/` (the C# path is `Application.persistentDataPath`, the same root the monitors use).
+
+Grid tab, to confirm in the game: four cells per row at 1080p (cell 200 rem), the dashed dock line and the round line caps render, the label chips are readable at the cell size, a click opens the Spider tab on that zone,
+the read with 5000 rows is fast enough on a big city (the status line shows the ms).
 
 ## 10. LIVE TEST CHECKLIST (game open, a city loaded)
 

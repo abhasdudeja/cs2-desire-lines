@@ -73,6 +73,7 @@ function loadedStore(view) {
   host.reply("matrix", fx("matrix")); // lines
   store.setView(view);
   if (view === "spider" || view === "radar") host.reply("spider", fx("spider"));
+  if (view === "grid") host.reply("matrix", fx("matrix"));
   if (view === "compare") host.reply("compare", fx("compare"));
   if (view === "recorder") { host.reply("status", fx("status")); }
   return { store, host };
@@ -103,6 +104,18 @@ test("spider view draws one line and one node per partner", () => {
   assert.ok((html.match(/<circle/g) || []).length >= 8);
   assert.ok((html.match(/<line/g) || []).length >= 5);
   assert.ok(html.includes("Maple Junction"));
+});
+
+test("grid view draws one small map per zone, with the controls, the legend and no SVG text", () => {
+  const { store } = loadedStore("grid");
+  const html = render(store);
+  assert.ok(html.includes("Grid"), "the tab");
+  assert.ok(html.includes("od-gc"), "cells");
+  assert.ok((html.match(/class="od-gc"/g) || []).length >= 8, "a cell per zone (12 at most)");
+  assert.ok(html.includes("Downtown"));
+  assert.ok(html.includes("Busiest first") && html.includes("Lines per zone"));
+  assert.ok(html.includes("<svg") && !html.includes("<text"));
+  assert.ok(html.includes("Pedestrian"), "the mode legend");
 });
 
 test("radar view draws polygons", () => {

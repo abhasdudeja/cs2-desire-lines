@@ -178,6 +178,10 @@ export function createStore(host, opts = {}) {
       case "spider":
         if (f.centre) send("spider", "spider", toQuery(f, "spider", { radar: "centre" }));
         break;
+      case "grid":
+        // the zone grid reads the OD table's matrix with every row (the server's cap is 5000), then draws a small map per zone
+        send("matrix", "grid", toQuery(f, "matrix", { top: 5000 }));
+        break;
       case "radar":
         if (f.centre) send("spider", "radar", toQuery(f, "spider", { radar: "centre" }));
         break;

@@ -144,6 +144,14 @@ export const CSS = `
 .od-lab.end{justify-content:flex-end}
 .od-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .od-lab.click>span{pointer-events:auto;cursor:pointer}
+.od-grid{display:flex;flex-direction:row;flex-wrap:wrap;margin:4rem -3rem 0 -3rem}
+.od-gc{width:200rem;flex:0 0 200rem;margin:3rem;background:rgba(10,15,28,.55);border:1rem solid rgba(255,255,255,.07);border-radius:7rem;cursor:pointer;overflow:hidden}
+.od-gc:hover{border-color:rgba(90,169,255,.75)}
+.od-gc .od-svgbox{background:transparent;border-radius:0}
+.od-gh{display:flex;flex-direction:row;align-items:center;padding:4rem 7rem 1rem 7rem;font-size:12rem}
+.od-gh .nm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.od-gh .v{flex:0 0 auto;margin-left:6rem;color:#aeb9cf;font-variant-numeric:tabular-nums}
+.od-gf{padding:0 7rem 4rem 7rem;font-size:10rem;color:#8d9bb8;min-height:15rem}
 .od-legend{display:flex;flex-direction:row;flex-wrap:wrap;margin:4rem 0 2rem 0}
 .od-legend>div{display:flex;flex-direction:row;align-items:center;margin-right:12rem;font-size:11.5rem;color:#c3cde0}
 .od-kpis{display:flex;flex-direction:row;flex-wrap:wrap;margin:2rem 0 8rem 0}

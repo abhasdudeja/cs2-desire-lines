@@ -6,7 +6,7 @@ export const DIRECTIONS = ["out", "in", "both"];
 export const MEASURES = ["trips", "est", "pax"];
 export const GROUP_DIMS = ["purpose", "o_type", "d_type", "line", "slice"];
 // WORLD begin: "world" is the in-world overlays tab (ui/WorldView.js)
-export const VIEWS = ["table", "spider", "radar", "compare", "recorder", "world"];
+export const VIEWS = ["table", "spider", "grid", "radar", "compare", "recorder", "world"];
 // WORLD end
 
 export const DEFAULT_FILTER = Object.freeze({

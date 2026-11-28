@@ -1,6 +1,7 @@
 // Derived data of the views (selectors) and the export text of each view. Pure: both take the store state.
 import { buildTable, sortRows, buildCompare, sortCompare, modeTotals } from "./aggregate.js";
 import { mergePartners } from "./spiderLayout.js";
+import { buildGrid, gridExportRows } from "./gridModel.js";
 import { radarAxes } from "./radar.js";
 import { toCsv, toJsonExport, exportStem } from "./csv.js";
 import { describe, daySpec, toQuery } from "./filters.js";
@@ -35,6 +36,18 @@ export function selectCompare(state) {
   sortCompare(c.rows, s.col, s.dir);
   compareCache = { body, key, out: c };
   return c;
+}
+
+let gridCache = { body: null, key: "", out: null };
+
+/** The zone grid model: built from the matrix body the grid read returned (opts: sort, partners); cached while the body and the options stay the same. */
+export function selectGrid(state, opts = {}) {
+  const body = state.matrix.body;
+  const key = state.filter.direction + "|" + (opts.sort || "busiest") + "|" + (opts.partners ?? 5);
+  if (gridCache.body === body && gridCache.key === key && gridCache.out) return gridCache.out;
+  const out = buildGrid(body, { direction: state.filter.direction, sort: opts.sort, partners: opts.partners });
+  gridCache = { body, key, out };
+  return out;
 }
 
 export function selectSpider(state) {
@@ -107,6 +120,22 @@ export function buildExport(view, state) {
     if (!rows.length) return null;
     const cols = ["zone", "axis", "label", "out_share", "in_share", "out_n", "in_n"].map((k) => ({ key: k, title: k }));
     return { stem: stem("radar", state, daySpec(f.day)) + "_" + sp.body.zone, csv: toCsv(cols, rows), json: toJsonExport("radar", meta, state.source, state.queries.spider, sp.body), rows: rows.length };
+  }
+  if (view === "grid") {
+    if (!state.matrix.body || state.matrix.purpose !== "grid") return null;
+    const rows = gridExportRows(state.matrix.body, f.direction);
+    if (!rows.length) return null;
+    const present = MODES.filter((m) => rows.some((r) => r.modes[m] > 0));
+    const cols = [
+      { key: "zone", title: "zone" },
+      { key: "partner", title: "partner" },
+      { key: "value", title: f.measure },
+      { key: "out", title: "out" },
+      { key: "in", title: "in" },
+      { key: "dominant", title: "dominant_mode" },
+      ...present.map((m) => ({ get: (r) => Math.round((r.modes[m] || 0) * 10) / 10, title: "mode_" + m })),
+    ];
+    return { stem: stem("grid", state, daySpec(f.day)), csv: toCsv(cols, rows), json: toJsonExport("grid", meta, state.source, state.queries.matrix, state.matrix.body), rows: rows.length };
   }
   if (view === "compare") {
     const c = selectCompare(state);

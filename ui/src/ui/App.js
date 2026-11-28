@@ -5,6 +5,7 @@ import FilterPanel from "./FilterPanel.js";
 import { ScrollArea } from "./ScrollArea.js";
 import TableView from "./TableView.js";
 import SpiderView from "./SpiderView.js";
+import GridView from "./GridView.js";
 import RadarView from "./RadarView.js";
 import CompareView from "./CompareView.js";
 import RecorderView from "./RecorderView.js";
@@ -14,7 +15,7 @@ import EmptyState, { emptyReason } from "./EmptyState.js";
 import WorldView, { WORLD_TAB } from "./WorldView.js";
 // WORLD end
 import { injectCss } from "./styles.js";
-import { selectTable, selectCompare, buildExport } from "../lib/views.js";
+import { selectTable, selectCompare, selectGrid, buildExport } from "../lib/views.js";
 import { describe, daySpecLabel } from "../lib/filters.js";
 import { fmtInt, fmtMs, fmtBytes } from "./widgetsFormat.js";
 import { t, tRich, useGameLocalization } from "./i18nUi.js";
@@ -33,6 +34,7 @@ export function useStoreState(store) {
 const TABS = [
   { id: "table" },
   { id: "spider" },
+  { id: "grid" },
   { id: "radar" },
   { id: "compare" },
   { id: "recorder" },
@@ -55,6 +57,13 @@ function Summary({ st }) {
     if (b && b.found !== false && b.centre) parts.push(<div key="a">{tRich("Summary.Spider", { ZONE: <b>{b.zone}</b>, OUT: <b>{fmtInt(b.centre.total_out)}</b>, IN: <b>{fmtInt(b.centre.total_in)}</b>, CITY: fmtInt(b.city_total) })}</div>);
     ms = st.spider.ms;
     busy = st.spider.loading;
+  } else if (view === "grid") {
+    if (st.matrix.body && st.matrix.purpose === "grid") {
+      const g = selectGrid(st, {});
+      parts.push(<div key="a">{tRich("Summary.Grid", { ZONES: <b>{fmtInt(g.cells.length)}</b>, TOTAL: <b>{fmtInt(g.total)}</b>, UNIT: t("Unit.Lower." + f.measure) })}</div>);
+    }
+    ms = st.matrix.ms;
+    busy = st.matrix.loading;
   } else if (view === "compare") {
     const c = selectCompare(st);
     if (c) parts.push(<div key="a">{tRich("Summary.Compare", { A: daySpecLabel(f.cmpA), B: daySpecLabel(f.cmpB), TOTALA: <b>{fmtInt(c.totalA)}</b>, TOTALB: <b>{fmtInt(c.totalB)}</b> })}</div>);
@@ -150,6 +159,7 @@ function Body({ store, st }) {
             {empty ? <EmptyState reason={empty} store={store} /> : null}
             {!empty && view === "table" ? <TableView store={store} st={st} /> : null}
             {!empty && view === "spider" ? <SpiderView store={store} st={st} /> : null}
+            {!empty && view === "grid" ? <GridView store={store} st={st} /> : null}
             {!empty && view === "radar" ? <RadarView store={store} st={st} /> : null}
             {!empty && view === "compare" ? <CompareView store={store} st={st} /> : null}
             {view === "recorder" ? <RecorderView store={store} st={st} /> : null}
