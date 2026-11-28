@@ -259,10 +259,10 @@ test("French: separators, plural, units, translated vocabularies (the proof lang
   setLocale("fr-FR");
   try {
     assert.equal(getLocale(), "fr-FR");
-    assert.equal(fmtInt(1234567), "1 234 567");
+    assert.equal(fmtInt(1234567), "1 234 567");
     assert.equal(fmtNum(2.5), "2,5");
-    assert.equal(fmtPct(0.1234), "12,3 %");
-    assert.equal(fmtDeltaPct(5.55), "+" + (5.55).toFixed(1).replace(".", ",") + " %");
+    assert.equal(fmtPct(0.1234), "12,3 %");
+    assert.equal(fmtDeltaPct(5.55), "+" + (5.55).toFixed(1).replace(".", ",") + " %");
     assert.equal(fmtMs(3.14), "3,1 ms");
     assert.equal(fmtBytes(2048), "2,0 Ko");
     assert.equal(sliceRangeLabel(0, 11), "toute la journée");
@@ -270,8 +270,8 @@ test("French: separators, plural, units, translated vocabularies (the proof lang
     assert.equal(typeLabel("res_high"), "Rés. dense");
     assert.equal(modeLabel("hovercraft"), "Hovercraft", "an id without a text is capitalised, not lost");
     assert.equal(t("Export.Ready", { COUNT: 1 }).startsWith("1 ligne prête"), true);
-    assert.equal(t("Export.Ready", { COUNT: 1500 }).startsWith("1 500 lignes prêtes"), true);
-    assert.equal(t("Legend.Arcs.ModeLine", { PCT: "40", COUNT: 0 }), "40 % · 0 arc", "French: 0 is singular");
+    assert.equal(t("Export.Ready", { COUNT: 1500 }).startsWith("1 500 lignes prêtes"), true);
+    assert.equal(t("Legend.Arcs.ModeLine", { PCT: "40", COUNT: 0 }), "40 % - 0 arc", "French: 0 is singular");
     const f = newFilter();
     f.classes = ["car", "bus"];
     assert.ok(describeFilter(f).includes("mode Voiture, Bus"));
@@ -327,7 +327,7 @@ test("in the game: the text comes from the game's translate (with the en-US text
   try {
     assert.equal(t("Tab.table"), "Tableau OD");
     assert.ok(calls.includes("CS2Od.Tab[table]"));
-    assert.equal(fmtInt(1234567), "1 234 567", "separators come from the game's language through the catalogue's Meta entries");
+    assert.equal(fmtInt(1234567), "1 234 567", "separators come from the game's language through the catalogue's Meta entries");
     assert.equal(t("Export.Ready", { COUNT: 1 }).startsWith("1 ligne"), true);
     // a game without our fr entry (another language or a failed registration) falls back to the bundled English per key
     bindGameTranslate((id, fb) => (id === "CS2Od.Meta[Plural]" ? "ru" : fb === undefined ? null : fb));

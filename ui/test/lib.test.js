@@ -31,7 +31,7 @@ test("format helpers", () => {
   assert.equal(sliceRangeLabel(0, 11), "all day");
   assert.equal(sliceRangeLabel(3, 4), "06-10");
   assert.equal(sliceRangeLabel(5, 5), "10-12");
-  assert.equal(shortName("A very long district name indeed", 10), "A very lo…");
+  assert.equal(shortName("A very long district name indeed", 10), "A very ...");
   assert.equal(clampInt("abc", 1, 5, 3), 3);
   assert.equal(clampInt(99, 1, 5, 3), 5);
 });

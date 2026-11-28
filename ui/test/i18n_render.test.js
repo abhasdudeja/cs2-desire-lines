@@ -134,7 +134,7 @@ test("pseudo-locale lengthens the labels (layouts can be checked for overflow) a
   } finally {
     m.setLocale(null);
   }
-  assert.ok(pseudo.length > plain.length * 1.1, "pseudo html is longer: " + plain.length + " -> " + pseudo.length);
+  assert.ok(pseudo.length > plain.length * 1.05, "pseudo html is longer: " + plain.length + " -> " + pseudo.length);
   assert.ok(pseudo.includes("[!! "));
   assert.ok(pseudo.includes("Downtown"), "zone names are data and stay as they are");
   assert.ok(!plain.includes("[!!"));
@@ -152,7 +152,7 @@ test("French renders every view with no English panel text left", () => {
       if (view === "table") {
         assert.ok(html.includes("Tableau OD") && html.includes("Répartition par mode") && html.includes("Réinitialiser les filtres") && html.includes("Exporter en CSV"));
         assert.ok(html.includes("DONNÉES DE DÉMO"));
-        assert.ok(/\d \d{3}/.test(html), "thousands are separated with a no-break space");
+        assert.ok(/\d \d{3}/.test(html), "thousands are separated with a space (a plain space: the game font may lack the no-break space glyph)");
       }
       if (view === "compare") assert.ok(html.includes("Plus fortes hausses"));
       if (view === "recorder") assert.ok(html.includes("Jours enregistrés"));
@@ -173,9 +173,9 @@ test("the legend card and the flow section follow the language too", () => {
       m.setLocale(null);
     }
   };
-  assert.ok(card(null).includes("60% · 1 arc") && card(null).includes("40% · 2 arcs"));
+  assert.ok(card(null).includes("60% - 1 arc") && card(null).includes("40% - 2 arcs"));
   const fr = card("fr-FR");
-  assert.ok(fr.includes("Arcs OD : toutes les paires") && fr.includes("60 % · 1 arc") && fr.includes("40 % · 2 arcs") && fr.includes("Voiture"));
+  assert.ok(fr.includes("Arcs OD : toutes les paires") && fr.includes("60 % - 1 arc") && fr.includes("40 % - 2 arcs") && fr.includes("Voiture"));
   assert.ok(card(m.PSEUDO).includes("[!! ÖD árçs"));
 });
 

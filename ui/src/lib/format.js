@@ -133,7 +133,7 @@ export function clampInt(v, lo, hi, fallback) {
 /** Shortens a long zone name for a chart label. */
 export function shortName(name, max = 16) {
   const s = String(name ?? "");
-  return s.length <= max ? s : s.slice(0, max - 1) + "…";
+  return s.length <= max ? s : s.slice(0, Math.max(1, max - 3)) + "...";
 }
 
 /** Escapes text for the few places that build markup strings (none today; kept for exports that embed names in HTML). */
