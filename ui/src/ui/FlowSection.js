@@ -92,7 +92,9 @@ function OwnFilter({ flow, fs, st }) {
   const set = (p) => flow.setOwn(p);
   return (
     <div>
-      <div className="od-lbl">{t("Filter.Origin.Title")}</div>
+      {zoneOpts.length ? <div className="od-lbl">{t("Filter.Any.Title")}</div> : null}
+      {zoneOpts.length ? <MultiDropdown selected={o.anyZones} options={zoneOpts} onChange={(x) => set({ anyZones: x })} anyLabel={t("Filter.Any.AnyZone")} summaryKey="Widget.Zones" width={250} /> : null}
+      <div className="od-lbl" style={{ marginTop: "6rem" }}>{t("Filter.Origin.Title")}</div>
       <MultiDropdown selected={o.oTypes} options={typeOptions} onChange={(x) => set({ oTypes: x })} anyLabel={t("Filter.Origin.AnyType")} summaryKey="Widget.Types" width={250} />
       {zoneOpts.length ? <MultiDropdown selected={o.origins} options={zoneOpts} onChange={(x) => set({ origins: x })} anyLabel={t("Filter.Origin.AnyZone")} summaryKey="Widget.Zones" width={250} /> : null}
       <div className="od-lbl" style={{ marginTop: "6rem" }}>{t("Filter.Dest.Title")}</div>

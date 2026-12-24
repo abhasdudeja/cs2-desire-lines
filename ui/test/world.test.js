@@ -321,6 +321,7 @@ test("the World tab renders the switch, the mode, the centre zone and the legend
   assert.ok(html.includes("9 arcs, 120 segments"));
   assert.ok(html.includes("Centre zone") && html.includes("Direction") && html.includes("Partner zones"));
   assert.ok(html.includes("Line width") && html.includes("Opacity") && html.includes("Drawing style"));
+  assert.ok(html.includes("Previous: ") && html.includes("Next: "), "the district buttons");
   assert.ok(html.includes("Ring marker at each zone centre"));
   assert.ok(html.includes("dominant mode"));
 });

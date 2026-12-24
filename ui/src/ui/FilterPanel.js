@@ -88,6 +88,10 @@ export default function FilterPanel({ store, st }) {
         <SliceStrip from={f.sliceFrom} to={f.sliceTo} onChange={(a, b) => set({ sliceFrom: a, sliceTo: b })} />
       </Section>
 
+      <Section title={t("Filter.Any.Title")} right={<span className="od-small">{t("Filter.Any.Hint")}</span>}>
+        <MultiDropdown selected={f.anyZones} options={zoneOpts} onChange={(v) => set({ anyZones: v })} anyLabel={t("Filter.Any.AnyZone")} summaryKey="Widget.Zones" width={266} />
+      </Section>
+
       <Section title={t("Filter.Origin.Title")} right={<span className="od-small">{t("Filter.Origin.Hint")}</span>}>
         <MultiDropdown selected={f.origins} options={zoneOpts} onChange={(v) => set({ origins: v })} anyLabel={t("Filter.Origin.AnyZone")} summaryKey="Widget.Zones" width={266} />
         <MultiDropdown selected={f.oTypes} options={typeOptions} onChange={(v) => set({ oTypes: v })} anyLabel={t("Filter.Origin.AnyType")} summaryKey="Widget.Types" width={266} />

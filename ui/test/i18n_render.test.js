@@ -219,7 +219,7 @@ test("the road-flow section renders in pseudo and in French: every text is a cat
     flow.setMode("own");
     return flow;
   };
-  const st = { filter: { oTypes: ["res_high"], dTypes: ["commercial"], classes: ["car"], purposes: [], origins: [], dests: [], sliceFrom: 0, sliceTo: 11, line: "", measure: "trips", internal: true, minTrips: 0, groupBy: [], day: { from: "latest", to: null }, view: "table", direction: "both", topN: 12, tableTop: 600, centre: "" }, catalog: { zones: [{ zone: "Oak Hills", kind: "district" }, { zone: "outside", kind: "outside" }] } };
+  const st = { filter: { oTypes: ["res_high"], dTypes: ["commercial"], classes: ["car"], purposes: [], origins: [], dests: [], anyZones: [], sliceFrom: 0, sliceTo: 11, line: "", measure: "trips", internal: true, minTrips: 0, groupBy: [], day: { from: "latest", to: null }, view: "table", direction: "both", topN: 12, tableTop: 600, centre: "" }, catalog: { zones: [{ zone: "Oak Hills", kind: "district" }, { zone: "outside", kind: "outside" }] } };
   const html = (loc) => {
     m.setLocale(loc);
     try {

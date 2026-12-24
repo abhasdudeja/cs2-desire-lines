@@ -4,6 +4,7 @@ import { h, useState } from "./jsx.js";
 import { ScrollArea } from "./ScrollArea.js";
 import { modeColor, modeLabel, modeLabelOrder } from "./widgetsFormat.js";
 import { modeEntries } from "../lib/aggregate.js";
+import { stepZone } from "../lib/filters.js";
 import { t } from "./i18nUi.js";
 
 // Drawn symbols: the game's font has no arrow / check / swap / cross glyphs (they came out as empty boxes), so they are CSS shapes (see docs/COHTML_NOTES.md).
@@ -68,6 +69,24 @@ export function Btn({ children, onClick, primary, disabled, small, title }) {
   return (
     <div className={"od-btn" + (primary ? " pri" : "") + (disabled ? " off" : "") + (small ? " sm" : "")} onClick={disabled ? undefined : onClick} title={title}>
       {children}
+    </div>
+  );
+}
+
+/** Previous / next district buttons beside a zone dropdown; each tooltip names the district it goes to. */
+export function ZoneStepper({ zones, value, onChange }) {
+  const btn = (step, dir, key) => {
+    const to = stepZone(zones, value, step);
+    return (
+      <Btn small disabled={!to} onClick={() => onChange(to)} title={to ? t(key, { ZONE: to }) : undefined}>
+        <span className="od-step"><Chev dir={dir} /></span>
+      </Btn>
+    );
+  };
+  return (
+    <div className="od-row" style={{ marginLeft: "6rem", flex: "0 0 auto" }}>
+      {btn(-1, "left", "Widget.PrevZone")}
+      {btn(1, "right", "Widget.NextZone")}
     </div>
   );
 }

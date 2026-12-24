@@ -230,6 +230,8 @@ export function createStore(host, opts = {}) {
     /** Applies a partial filter and refreshes the active view after a short pause (so typing a number does not fire a read per key). */
     setFilter(patch) {
       const f = { ...cloneFilter(state.filter), ...patch };
+      // one district in the either-end filter is also the centre: another centre would only show the trips between the two
+      if (patch.anyZones && patch.anyZones.length === 1) f.centre = patch.anyZones[0];
       set({ filter: sanitizeFilter(f) });
       persist();
       scheduleRefresh();
@@ -256,6 +258,7 @@ export function createStore(host, opts = {}) {
     setCentre(zone, view) {
       const f = cloneFilter(state.filter);
       f.centre = zone;
+      if (f.anyZones.length === 1) f.anyZones = [zone]; // and the filter moves with the centre, so the road flow follows too
       if (view) f.view = view;
       set({ filter: f });
       persist();

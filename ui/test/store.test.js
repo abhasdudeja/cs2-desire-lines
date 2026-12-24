@@ -245,3 +245,18 @@ test("a different loaded city drops what the panel holds and reads again", () =>
   host.emit("city", "bbb:2");
   assert.equal(host.log.requests.filter((r) => r.kind === "days").length, before + 1, "a second change while the first read is in flight queues no extra read");
 });
+
+test("one district in the either-end filter is the centre, and moves with it", () => {
+  const { store } = setup();
+  store.setFilter({ anyZones: ["Downtown"] });
+  assert.equal(store.getState().filter.centre, "Downtown");
+  store.setCentre("Westside");
+  assert.deepEqual(store.getState().filter.anyZones, ["Westside"]);
+  store.setFilter({ anyZones: ["Westside", "Downtown"] });
+  store.setCentre("Harbor East");
+  assert.deepEqual(store.getState().filter.anyZones, ["Westside", "Downtown"], "several districts stay as chosen");
+  store.setFilter({ anyZones: [] });
+  store.setCentre("Downtown");
+  assert.deepEqual(store.getState().filter.anyZones, [], "no filter: only the centre moves");
+  assert.equal(store.getState().filter.centre, "Downtown");
+});

@@ -355,3 +355,11 @@ test("the section descriptor is what a world tab lists", () => {
   assert.equal(typeof mod.flowSection.Component, "function");
   assert.equal(mod.default, mod.FlowSection);
 });
+
+test("the either-end district filter reaches the road flow, in follow mode and in the own filter", () => {
+  const f = newFilter();
+  f.anyZones = ["Cedar Brook"];
+  assert.deepEqual(panelFlowQuery(f), { any_zone: ["Cedar Brook"] });
+  assert.deepEqual(ownFlowQuery({ anyZones: ["Cedar Brook", 5] }), { any_zone: ["Cedar Brook"] });
+  assert.equal(describeQuery({ any_zone: ["Cedar Brook"] }), "zone Cedar Brook");
+});

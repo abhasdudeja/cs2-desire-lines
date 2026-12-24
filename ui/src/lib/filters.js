@@ -17,6 +17,7 @@ export const DEFAULT_FILTER = Object.freeze({
   sliceTo: 11,
   origins: [],
   dests: [],
+  anyZones: [], // either end: trips that start OR end in one of these zones
   classes: [],
   purposes: [],
   oTypes: [],
@@ -46,6 +47,7 @@ export function cloneFilter(f) {
     cmpB: cloneDay(f.cmpB),
     origins: [...f.origins],
     dests: [...f.dests],
+    anyZones: [...f.anyZones],
     classes: [...f.classes],
     purposes: [...f.purposes],
     oTypes: [...f.oTypes],
@@ -87,6 +89,7 @@ export function sanitizeFilter(raw) {
   if (f.sliceFrom > f.sliceTo) [f.sliceFrom, f.sliceTo] = [f.sliceTo, f.sliceFrom];
   f.origins = strList(raw.origins);
   f.dests = strList(raw.dests);
+  f.anyZones = strList(raw.anyZones);
   f.classes = strList(raw.classes);
   f.purposes = strList(raw.purposes);
   f.oTypes = strList(raw.oTypes);
@@ -138,6 +141,7 @@ function shared(f) {
   if (f.line.trim()) q.line = f.line.trim();
   if (f.origins.length) q.origin = f.origins;
   if (f.dests.length) q.dest = f.dests;
+  if (f.anyZones.length) q.any_zone = f.anyZones;
   if (f.measure !== "trips") q.measure = f.measure;
   if (f.minTrips > 0) q.min = f.minTrips;
   return q;
@@ -197,6 +201,7 @@ export function describe(f) {
   if (!isFullDay(f)) out.push(t("Describe.Time", { RANGE: sliceRangeLabel(f.sliceFrom, f.sliceTo) }));
   if (f.origins.length) out.push(t("Describe.From", { LIST: list(f.origins) }));
   if (f.dests.length) out.push(t("Describe.To", { LIST: list(f.dests) }));
+  if (f.anyZones.length) out.push(t("Describe.AnyZone", { LIST: list(f.anyZones) }));
   if (f.oTypes.length) out.push(t("Describe.OriginType", { LIST: list(f.oTypes, typeLabel) }));
   if (f.dTypes.length) out.push(t("Describe.DestType", { LIST: list(f.dTypes, typeLabel) }));
   if (f.classes.length) out.push(t("Describe.Mode", { LIST: list(f.classes, modeLabel) }));
@@ -211,7 +216,7 @@ export function describe(f) {
 export function isDefaultFilters(f) {
   const d = DEFAULT_FILTER;
   return (
-    daySpec(f.day) === daySpec(d.day) && isFullDay(f) && !f.origins.length && !f.dests.length && !f.classes.length && !f.purposes.length &&
+    daySpec(f.day) === daySpec(d.day) && isFullDay(f) && !f.origins.length && !f.dests.length && !f.anyZones.length && !f.classes.length && !f.purposes.length &&
     !f.oTypes.length && !f.dTypes.length && !f.line.trim() && f.minTrips === 0 && f.internal && f.measure === "trips"
   );
 }
@@ -243,6 +248,19 @@ export function ensureCentre(f, zoneNames) {
   const g = cloneFilter(f);
   g.centre = zoneNames[0];
   return g;
+}
+
+/**
+ * The zone before (step -1) or after (step 1) the current one, by name and wrapping around: districts only, or every zone when the city has no districts.
+ * From a zone outside the list (a grid cell, outside) it enters the list at its start or end. null when there is no other zone to go to.
+ */
+export function stepZone(zones, current, step) {
+  const districts = zones.filter((z) => z.kind === "district");
+  const names = (districts.length ? districts : zones).map((z) => z.zone).sort((a, b) => a.localeCompare(b));
+  if (!names.length) return null;
+  const i = names.indexOf(current);
+  const next = i < 0 ? (step > 0 ? names[0] : names[names.length - 1]) : names[(i + step + names.length) % names.length];
+  return next === current ? null : next;
 }
 
 /** Toggles a value in a list field, returning a new list. */
