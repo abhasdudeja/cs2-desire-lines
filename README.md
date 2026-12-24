@@ -8,6 +8,10 @@ The final name is not chosen: the working name is `Desire Lines`, the assembly a
 This repository was extracted from a private research repository (a game-analysis lab with an HTTP bridge) at commit `af807a2` (tag `od-fork-point`), keeping only what the OD mod needs.
 It is now the source of truth for the OD code. Release blockers and open decisions: [docs/TODO_RELEASE.md](docs/TODO_RELEASE.md).
 
+## Issues and feature requests
+
+Bugs and ideas are welcome: [open an issue](https://github.com/abhasdudeja/cs2-desire-lines/issues). For a bug, please give the game version, the mod version, a rough city size and the steps that lead to it.
+
 ## Features
 
 * **Recorder.** ON by default (a first-run notice says what it records and what it costs). Every N game minutes (default 20) it visits ALL movers of the wanted classes, time-sliced under a per-tick budget (default 2 ms, at most 3 ms), decodes class, purpose, origin and

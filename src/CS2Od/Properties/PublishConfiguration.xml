@@ -35,6 +35,12 @@ Open the panel with the toolbar button or **Ctrl+Shift+O** (you can rebind it in
 * The transit line shown for a trip is only known for part of the riders. Use the line filter as a guide, not as ridership counts.
 * Tested on the current game version with cities up to about 160,000 inhabitants. Please report problems with larger cities.
 
+## Feedback and source code
+
+Found a bug or have an idea for a feature? Please open an issue on GitHub: https://github.com/abhasdudeja/cs2-desire-lines/issues
+
+For a bug, please say what you did, what you expected and what happened, with your game version, the mod version and a rough city size.
+
 ## Credits and licence
 
 Free and open source under the MIT licence.
@@ -70,5 +76,5 @@ Free and open source under the MIT licence.
 * First public beta: OD table, spider map, radar, compare days, recorder, desire lines and road flow in the city, options page, English and French.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "twitter", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme", "bluesky"-->
-	<ExternalLink Type="" Url="" />
+	<ExternalLink Type="github" Url="https://github.com/abhasdudeja/cs2-desire-lines" />
 </Publish>
