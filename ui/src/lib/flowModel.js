@@ -66,7 +66,7 @@ export function panelFlowQuery(filter) {
 }
 
 export function defaultOwn() {
-  return { sliceFrom: 0, sliceTo: 11, origins: [], dests: [], classes: [], purposes: [], oTypes: [], dTypes: [], line: "", measure: "trips" };
+  return { sliceFrom: 0, sliceTo: 11, origins: [], dests: [], anyZones: [], classes: [], purposes: [], oTypes: [], dTypes: [], line: "", measure: "trips" };
 }
 
 function strList(v) {
@@ -81,6 +81,7 @@ export function sanitizeOwn(raw) {
   if (o.sliceFrom > o.sliceTo) [o.sliceFrom, o.sliceTo] = [o.sliceTo, o.sliceFrom];
   o.origins = strList(raw.origins);
   o.dests = strList(raw.dests);
+  o.anyZones = strList(raw.anyZones);
   o.classes = strList(raw.classes);
   o.purposes = strList(raw.purposes);
   o.oTypes = strList(raw.oTypes);
@@ -102,6 +103,7 @@ export function ownFlowQuery(own) {
   if (o.line.trim()) q.line = o.line.trim();
   if (o.origins.length) q.origin = o.origins;
   if (o.dests.length) q.dest = o.dests;
+  if (o.anyZones.length) q.any_zone = o.anyZones;
   if (o.measure !== "trips") q.measure = o.measure;
   return q;
 }

@@ -2,7 +2,7 @@
 // array of components, rendered in order with the same props ({ store, st, world, ws }); other features that belong to the in-world overlays (the road-flow section, ...) push their
 // own component onto it from their module. ArcsSection below is this feature's section and has no dependency on the others.
 import { h, useState, useEffect } from "./jsx.js";
-import { Section, Btn, Seg, Dropdown, Check } from "./widgets.js";
+import { ZoneStepper, Section, Btn, Seg, Dropdown, Check } from "./widgets.js";
 import { modeColor, MODES, modeLabel, fmtInt } from "./widgetsFormat.js";
 import { WIDTH_STEPS, OPACITY_STEPS, PARTNER_STEPS, MAX_ARCS, MODES as ARC_MODES, DRAPES, describeStatus, legendText, nearestStep } from "../lib/world.js";
 import { DIRECTIONS } from "../lib/filters.js";
@@ -101,6 +101,7 @@ export function ArcsSection({ store, st, world, ws }) {
           <Lbl>{t("Spider.Centre.Label")}</Lbl>
           <div className="od-row">
             <Dropdown value={centreKnown ? f.centre : null} options={zoneOptions} onChange={(z) => store.setCentre(z)} width={230} placeholder={t("World.Centre.Placeholder")} />
+            <ZoneStepper zones={zones} value={f.centre} onChange={(z) => store.setCentre(z)} />
           </div>
           <Lbl>{t("Filter.Direction.Label")}</Lbl>
           <Seg

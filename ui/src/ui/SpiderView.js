@@ -2,7 +2,7 @@
 // is drawn as parallel strands, one per mode). Click a node or a list row to make that zone the centre.
 import { h, useState } from "./jsx.js";
 import { ChartBox, Lab } from "./chartBox.js";
-import { Dropdown, Seg, Check, ModeLegend, ModeBar, Message } from "./widgets.js";
+import { ZoneStepper, Dropdown, Seg, Check, ModeLegend, ModeBar, Message } from "./widgets.js";
 import { layoutSpider } from "../lib/spiderLayout.js";
 import { selectSpider } from "../lib/views.js";
 import { modeEntries } from "../lib/aggregate.js";
@@ -19,6 +19,7 @@ export function CentrePicker({ store, st }) {
     <div className="od-row">
       <span className="od-lbl">{t("Spider.Centre.Label")}</span>
       <Dropdown value={st.filter.centre} options={zones} onChange={(v) => store.setCentre(v)} width={190} placeholder={t("Spider.Centre.Placeholder")} />
+      <ZoneStepper zones={st.catalog.zones} value={st.filter.centre} onChange={(v) => store.setCentre(v)} />
     </div>
   );
 }

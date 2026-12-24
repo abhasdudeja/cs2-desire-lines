@@ -20,6 +20,7 @@ export const CSS = `
 .od-chev.up{transform:rotate(-135deg)}
 .od-chev.right{transform:rotate(-45deg)}
 .od-chev.left{transform:rotate(135deg)}
+.od-step{display:flex;align-items:center;justify-content:center;width:10rem;height:14rem}
 .od-gc.sorted .od-chev{border-color:#fff}
 .od-tick{display:block;width:4rem;height:8rem;flex:0 0 8rem;margin-top:-2rem;border-right:2rem solid #fff;border-bottom:2rem solid #fff;transform:rotate(45deg)}
 .od-swap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:10rem;height:14rem;margin-right:8rem;flex:0 0 10rem}

@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 
 import { fmtInt, fmtPct, fmtDelta, fmtDeltaPct, sliceRangeLabel, shortName, clampInt, fmtNum } from "../src/lib/format.js";
 import {
-  newFilter, sanitizeFilter, toQuery, daySpec, describe, swapOD, fillCompareDays, matrixDims, toggled, isDefaultFilters, isFullDay,
+  newFilter, sanitizeFilter, toQuery, daySpec, describe, swapOD, fillCompareDays, matrixDims, toggled, isDefaultFilters, isFullDay, stepZone,
 } from "../src/lib/filters.js";
 import { buildTable, sortRows, modeEntries, zoneCatalog, buildCompare, sortCompare, lineNames } from "../src/lib/aggregate.js";
 import { layoutSpider, mergePartners, strands, separateLabels } from "../src/lib/spiderLayout.js";
@@ -57,6 +57,7 @@ test("origin and destination typologies, zones, time, mode and purpose reach the
   f.dTypes = ["commercial"];
   f.origins = ["Downtown", "Harbor East"];
   f.dests = ["Westside"];
+  f.anyZones = ["Old Town", "Midtown"];
   f.classes = ["car", "bus"];
   f.purposes = ["work"];
   f.line = " Bus 12 ";
@@ -70,6 +71,8 @@ test("origin and destination typologies, zones, time, mode and purpose reach the
   assert.deepEqual(q.d_type, ["commercial"]);
   assert.deepEqual(q.origin, ["Downtown", "Harbor East"]);
   assert.deepEqual(q.dest, ["Westside"]);
+  assert.deepEqual(q.any_zone, ["Old Town", "Midtown"]);
+  for (const kind of ["spider", "compare"]) assert.deepEqual(toQuery(f, kind).any_zone, ["Old Town", "Midtown"], kind);
   assert.deepEqual(q.class, ["car", "bus"]);
   assert.deepEqual(q.purpose, ["work"]);
   assert.equal(q.line, "Bus 12");
@@ -300,4 +303,25 @@ test("isDefaultFilters notices a change", () => {
   const f = newFilter();
   f.line = "x";
   assert.ok(!isDefaultFilters(f));
+});
+
+test("the either-end district filter: sanitised, cloned, described, counted as a filter", () => {
+  const f = sanitizeFilter({ anyZones: ["Downtown", 7, ""] });
+  assert.deepEqual(f.anyZones, ["Downtown"]);
+  assert.deepEqual(sanitizeFilter({ origins: ["Downtown"] }).anyZones, [], "a state saved by an older version has no such field");
+  assert.ok(!isDefaultFilters(f));
+  assert.ok(describe(f).includes("either end Downtown"));
+  assert.equal(toQuery(newFilter(), "matrix").any_zone, undefined);
+});
+
+test("stepZone walks the districts by name, wraps, and skips cells and outside", () => {
+  const zones = [["outside", "outside"], ["Westside", "district"], ["cell_3_-2", "cell"], ["Downtown", "district"], ["Harbor", "district"]].map(([zone, kind]) => ({ zone, kind }));
+  assert.equal(stepZone(zones, "Downtown", 1), "Harbor");
+  assert.equal(stepZone(zones, "Westside", 1), "Downtown");
+  assert.equal(stepZone(zones, "Downtown", -1), "Westside");
+  assert.equal(stepZone(zones, "outside", 1), "Downtown");
+  assert.equal(stepZone(zones, "", -1), "Westside");
+  assert.equal(stepZone([], "", 1), null);
+  assert.equal(stepZone([zones[1]], "Westside", 1), null, "nowhere to go");
+  assert.equal(stepZone([zones[0], zones[2]], "outside", 1), "cell_3_-2", "no districts: every zone");
 });

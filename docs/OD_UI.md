@@ -73,6 +73,7 @@ The panel's own filter model (`src/lib/filters.js`, `DEFAULT_FILTER`) and its ma
 | `day {from,to}` | `day` | `latest`, `N`, `N-M`, `all`; compare uses `cmpA` / `cmpB` -> `day_a` / `day_b` (defaults: the two latest CLOSED days) |
 | `sliceFrom, sliceTo` | `slice` | `N` or `N-M`, 0..11 (two game hours each); omitted when the whole day |
 | `origins`, `dests` | `origin`, `dest` | district names; `outside` is a zone too |
+| `anyZones` | `any_zone` | the "Whole district" filter: trips that start OR end there, trips inside included; applies to every view, the arcs and the road flow. With exactly ONE district it and `centre` are kept equal (`store.setFilter` / `setCentre`), so the previous / next buttons move the road flow too |
 | `oTypes`, `dTypes` | `o_type`, `d_type` | `res` (any residential), `res_low res_medium res_high res_row res_mixed commercial industrial office service transit_stop transit_station outside other` |
 | `classes`, `purposes` | `class`, `purpose` | modes; purpose groups `work school shopping home leisure service other` |
 | `line` | `line` | substring of a line name (the dropdown lists the names read with `by=line`) |

@@ -101,6 +101,8 @@ test("spider view draws one line and one node per partner", () => {
   const html = render(store);
   assert.ok(html.includes("<svg"));
   assert.ok(html.includes("Top partners of Downtown"));
+  assert.ok(html.includes("Whole district"), "the either-end filter is in the sidebar");
+  assert.ok(html.includes("Previous: ") && html.includes("Next: "), "the district buttons name where they go");
   assert.ok((html.match(/<circle/g) || []).length >= 8);
   assert.ok((html.match(/<line/g) || []).length >= 5);
   assert.ok(html.includes("Maple Junction"));
