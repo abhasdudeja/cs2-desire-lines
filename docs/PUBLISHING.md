@@ -20,7 +20,7 @@ The CONTENT is the folder the build deploys to: `%CSII_LOCALMODSPATH%\CS2Od` (`C
 4. **Only Desire Lines in the Mods folder.** The lab mod `CS2Bridge` registers its own OD panel and hotkey. To disable a local mod put a dot before its folder name (`Mods\.CS2Bridge`), as the wiki says; a folder with another name under the game's data folder can still be scanned.
 5. **Images:** each file must be **under 2.1 MB** (the publisher says "Image size should not exceed 2.1 MB"; the test keeps them under 2 MB). `Thumbnail.png` is 800x450, the screenshots 1280-1600 px wide. The files are interim captures from the game: replace them with the final set, staying under the limit.
 6. **Tags** are empty on purpose: the wiki does not list the allowed tag names (the publisher adds "Code Mod" itself). Add the ones the Paradox Mods page offers later with `Update`.
-7. Read the listing once more: `DisplayName`, `ShortDescription`, `LongDescription` (markdown subset: headings, bullets, bold; no indentation), `ModVersion` 0.9.0, `GameVersion` 1.6.*.
+7. Read the listing once more: `DisplayName`, `ShortDescription`, `LongDescription` (markdown subset: headings, bullets, bold; no indentation), `ModVersion` 0.9.5, `GameVersion` 1.6.*.
 
 ## How to run the publisher (what worked)
 `dotnet publish -p:PublishProfile=...` and `--no-build` both went wrong here: a second build running at the same time hung the Unity post-processor, and `--no-build` left the content folder empty (`-c ""`). So: build once, alone, with the game closed, then run `ModPublisher.exe` yourself **from `src\CS2Od`**. The publisher resolves the image paths in the listing against the CURRENT directory, so running it from the repository root fails with "could not find ...\Properties\Screenshots\...".

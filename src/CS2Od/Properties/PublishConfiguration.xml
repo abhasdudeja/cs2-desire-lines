@@ -50,7 +50,7 @@ Free and open source under the MIT licence.
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="0.9.0" />
+	<ModVersion Value="0.9.5" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.6.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -59,6 +59,12 @@ Free and open source under the MIT licence.
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
+# 0.9.5
+
+* New "Whole district" filter: every trip that starts or ends in the chosen district, in all views, the desire lines and the road flow.
+* Previous and next buttons beside the centre district, to step through your districts one by one. With one district in the new filter, the filter moves along with them.
+* New Grid tab: one small spider map per district, side by side. Click one to open it in the Spider map.
+
 # 0.9.0
 
 * First public beta: OD table, spider map, radar, compare days, recorder, desire lines and road flow in the city, options page, English and French.
