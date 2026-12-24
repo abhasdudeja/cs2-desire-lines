@@ -22,6 +22,15 @@ The CONTENT is the folder the build deploys to: `%CSII_LOCALMODSPATH%\CS2Od` (`C
 6. **Tags** are empty on purpose: the wiki does not list the allowed tag names (the publisher adds "Code Mod" itself). Add the ones the Paradox Mods page offers later with `Update`.
 7. Read the listing once more: `DisplayName`, `ShortDescription`, `LongDescription` (markdown subset: headings, bullets, bold; no indentation), `ModVersion` 0.9.5, `GameVersion` 1.6.*.
 
+## Release script (the short way)
+Raise `ModVersion`, add a `# <version>` entry at the top of `ChangeLog`, commit and push to `main`, close the game, then from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\release.ps1
+```
+
+`release.ps1` updates `main`, runs the tests, moves your other local mods out of the Mods folder, builds the panel and the DLL, checks the deployed files, shows the change log and uploads only after you type the version number. Then it deletes the local `CS2Od` build and moves the other mods back (also when a step fails). A failed step stops it before the upload. `-NoPublish` only tests and builds, to try the mod in the game; `-SkipTests` leaves the tests out; `-KeepLocal` keeps the local build; `-PublisherPath` names `ModPublisher.exe` when `CSII_MODPUBLISHERPATH` is not set. The steps by hand are below.
+
 ## How to run the publisher (what worked)
 `dotnet publish -p:PublishProfile=...` and `--no-build` both went wrong here: a second build running at the same time hung the Unity post-processor, and `--no-build` left the content folder empty (`-c ""`). So: build once, alone, with the game closed, then run `ModPublisher.exe` yourself **from `src\CS2Od`**. The publisher resolves the image paths in the listing against the CURRENT directory, so running it from the repository root fails with "could not find ...\Properties\Screenshots\...".
 
